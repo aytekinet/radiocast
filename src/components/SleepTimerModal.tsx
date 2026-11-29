@@ -41,17 +41,17 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[10000] animate-fadeIn"
+      className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[10000] animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-5"
+        className="bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 rounded-xl w-full max-w-sm p-6 space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/25 rounded-lg text-emerald-600 dark:text-emerald-400">
               <Timer className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <div>
@@ -69,7 +69,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
 
         {/* Active Timer Display or End of Episode Display */}
         {sleepOnEpisodeEnd ? (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2.5">
+          <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2.5">
             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider block">
               Bölüm Sonu Zamanlayıcısı Aktif
             </span>
@@ -84,7 +84,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
             </button>
           </div>
         ) : activeTimerSeconds !== null && activeTimerSeconds > 0 ? (
-          <div className="p-5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
+          <div className="p-5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider block">
               Geri Sayım Devam Ediyor
             </span>
@@ -125,7 +125,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                     onSetEndOfEpisodeTimer();
                     onClose();
                   }}
-                  className="w-full py-2.5 px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center justify-between active:scale-[0.98] transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center justify-between active:scale-[0.98] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4" strokeWidth={1.5} />
@@ -151,7 +151,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                       onStartTimer(m);
                       onClose();
                     }}
-                    className="py-2.5 rounded-xl bg-zinc-100 dark:bg-[#121215] hover:bg-emerald-500 hover:text-zinc-950 hover:border-emerald-500 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors flex flex-col items-center justify-center gap-0.5 active:scale-95 cursor-pointer font-mono tabular-nums"
+                    className="py-2.5 rounded-lg bg-zinc-100 dark:bg-[#121215] hover:bg-emerald-500 hover:text-zinc-950 hover:border-emerald-500 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors flex flex-col items-center justify-center gap-0.5 active:scale-95 cursor-pointer font-mono tabular-nums"
                   >
                     <span>{m}</span>
                     <span className="text-[9px] font-sans opacity-75">dk</span>
@@ -173,7 +173,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                     max="360"
                     value={customMinutes}
                     onChange={(e) => setCustomMinutes(e.target.value)}
-                    className="w-full pl-3.5 pr-8 py-2.5 bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-3.5 pr-8 py-2.5 bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                     placeholder="Dakika"
                   />
                   <Clock className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
@@ -186,7 +186,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                       onClose();
                     }
                   }}
-                  className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-xl transition-colors active:scale-95 cursor-pointer"
+                  className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors active:scale-95 cursor-pointer"
                 >
                   Başlat
                 </button>

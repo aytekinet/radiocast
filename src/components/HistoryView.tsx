@@ -38,7 +38,7 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
         {historyItems.length > 0 && (
           <button
             onClick={handleClear}
-            className="px-4 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Geçmişi Temizle</span>
@@ -47,7 +47,7 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
       </div>
 
       {historyItems.length === 0 ? (
-        <div className="text-center py-20 p-8 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
+        <div className="text-center py-20 p-8 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
           <Clock className="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" strokeWidth={1.5} />
           <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Henüz dinleme geçmişiniz yok</h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
@@ -93,7 +93,7 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
                 </div>
 
                 <button
-                  className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#222226] group-hover:bg-emerald-500 text-zinc-700 dark:text-zinc-200 group-hover:text-zinc-950 flex items-center justify-center transition-colors shrink-0 ml-4"
+                  className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-[#222226] group-hover:bg-emerald-500 text-zinc-700 dark:text-zinc-200 group-hover:text-zinc-950 flex items-center justify-center transition-colors shrink-0 ml-4"
                   title="Tekrar Dinle"
                 >
                   <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />

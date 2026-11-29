@@ -270,7 +270,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
         <button
           type="button"
           onClick={handleBackClose}
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#202024] active:scale-95 transition-colors cursor-pointer"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#202024] active:scale-95 transition-colors cursor-pointer"
           aria-label="Aramayı Kapat ve Geri Dön"
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
@@ -288,7 +288,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             onKeyDown={handleKeyDown}
             placeholder="Radyo veya podcast ara..."
             style={{ fontSize: '16px' }}
-            className="w-full h-11 pl-10 pr-10 rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 text-base focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full h-11 pl-10 pr-10 rounded-lg bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 text-base focus:outline-none focus:border-emerald-500 transition-colors"
           />
 
           {searchQuery && (
@@ -311,7 +311,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
           <button
             type="button"
             onClick={handleSubmitSearch}
-            className="h-11 px-4 min-h-[44px] rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 active:scale-95 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="h-11 px-4 min-h-[44px] rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 active:scale-95 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <span>Ara</span>
             <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -346,7 +346,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                     setSearchQuery(chip);
                     inputRef.current?.focus();
                   }}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer active:scale-95"
+                  className="px-3.5 py-2 min-h-[40px] rounded-lg bg-white dark:bg-[#18181B] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer active:scale-95"
                 >
                   {chip}
                 </button>
@@ -354,7 +354,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             </div>
 
             {/* Quick Hints */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <div className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
               <p className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 Hızlı Arama İpuçları
@@ -369,7 +369,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             {/* "Tüm Sonuçları Gör" Prominent Action Card */}
             <div
               onClick={handleSubmitSearch}
-              className="p-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-colors"
+              className="p-3.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
@@ -402,7 +402,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                           onPlayStation(station);
                           handleBackClose();
                         }}
-                        className="p-3 rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
+                        className="p-3 rounded-lg bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-10 h-10 min-w-[40px] rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-bold text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
@@ -419,7 +419,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                         </div>
 
                         {/* Play Button */}
-                        <div className="w-8 h-8 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-500 text-zinc-950 flex items-center justify-center shrink-0">
                           <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.5} />
                         </div>
                       </div>
@@ -450,7 +450,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                         }
                         handleBackClose();
                       }}
-                      className="p-3 rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
+                      className="p-3 rounded-lg bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {/* Podcast Cover or Monogram */}
@@ -496,7 +496,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                 <button
                   type="button"
                   onClick={handleSubmitSearch}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
                 >
                   Geniş Kapsamlı Arama Yap
                 </button>

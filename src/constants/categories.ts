@@ -14,21 +14,21 @@ export interface SubCategoryDef {
 }
 
 export const GENRE_CATEGORIES: GenreCategory[] = [
-  { id: 'all', name: 'Tüm', tag: '', iconName: 'Radio', color: 'from-amber-500 to-orange-600' },
-  { id: 'populer', name: 'Popüler İlk 20', tag: 'populer', iconName: 'Sparkles', color: 'from-yellow-400 to-amber-600' },
-  { id: 'turkce_pop', name: 'Türkçe Pop', tag: 'turkce_pop', tags: ['pop', 'turkish pop'], iconName: 'Music', color: 'from-pink-500 to-rose-600' },
-  { id: 'yabanci_pop', name: 'Yabancı Pop', tag: 'yabanci_pop', tags: ['pop', 'top 40', 'hits'], iconName: 'Globe', color: 'from-violet-500 to-cyan-500' },
-  { id: 'slow', name: 'Slow', tag: 'slow', tags: ['slow', 'love', 'romantic', 'ballads'], iconName: 'HeartHandshake', color: 'from-purple-500 to-indigo-600' },
-  { id: 'arabesk', name: 'Arabesk', tag: 'arabesk', tags: ['arabesk', 'folk'], iconName: 'Flame', color: 'from-fuchsia-600 to-purple-800' },
-  { id: 'halk_yoresel', name: 'Halk & Yöresel', tag: 'halk_yoresel', tags: ['folk', 'traditional', 'ethnic'], iconName: 'BoomBox', color: 'from-emerald-600 to-green-700' },
-  { id: 'nostalji_tsm', name: 'Nostalji & TSM', tag: 'nostalji_tsm', tags: ['oldies', 'retro', '80s', '90s'], iconName: 'Disc', color: 'from-orange-500 to-amber-700' },
-  { id: 'haber_spor', name: 'Haber & Spor', tag: 'haber_spor', tags: ['news', 'talk', 'sport', 'sports'], iconName: 'Newspaper', color: 'from-blue-600 to-cyan-700' },
-  { id: 'dini', name: 'Dini', tag: 'dini', tags: ['religious', 'islamic', 'christian', 'gospel'], iconName: 'Sun', color: 'from-sky-500 to-indigo-600' },
-  { id: 'rock_rap', name: 'Rock & Rap', tag: 'rock_rap', tags: ['rock', 'alternative', 'rap', 'hiphop'], iconName: 'Guitar', color: 'from-red-600 to-orange-700' },
-  { id: 'dans_caz_klasik', name: 'Dans, Caz & Klasik', tag: 'dans_caz_klasik', tags: ['dance', 'electronic', 'jazz', 'classical'], iconName: 'Disc', color: 'from-cyan-500 to-blue-600' },
-  { id: 'kurtce', name: 'Kürtçe', tag: 'kurtce', tags: ['kurdish'], iconName: 'Radio', color: 'from-lime-600 to-green-700' },
-  { id: 'kampus_cocuk', name: 'Kampüs & Çocuk', tag: 'kampus_cocuk', tags: ['university', 'college', 'kids', 'children'], iconName: 'Wifi', color: 'from-teal-500 to-cyan-600' },
-  { id: 'yerel_genel', name: 'Yerel & Genel', tag: 'yerel_genel', tags: ['local', 'variety', 'culture'], iconName: 'Radio', color: 'from-stone-600 to-zinc-800' }
+  { id: 'all', name: 'Tüm', tag: '', iconName: 'Radio', color: 'bg-emerald-500/10' },
+  { id: 'populer', name: 'Popüler İlk 20', tag: 'populer', iconName: 'Sparkles', color: 'bg-emerald-500/10' },
+  { id: 'turkce_pop', name: 'Türkçe Pop', tag: 'turkce_pop', tags: ['pop', 'turkish pop'], iconName: 'Music', color: 'bg-emerald-500/10' },
+  { id: 'yabanci_pop', name: 'Yabancı Pop', tag: 'yabanci_pop', tags: ['pop', 'top 40', 'hits'], iconName: 'Globe', color: 'bg-emerald-500/10' },
+  { id: 'slow', name: 'Slow', tag: 'slow', tags: ['slow', 'love', 'romantic', 'ballads'], iconName: 'HeartHandshake', color: 'bg-emerald-500/10' },
+  { id: 'arabesk', name: 'Arabesk', tag: 'arabesk', tags: ['arabesk', 'folk'], iconName: 'Flame', color: 'bg-emerald-500/10' },
+  { id: 'halk_yoresel', name: 'Halk & Yöresel', tag: 'halk_yoresel', tags: ['folk', 'traditional', 'ethnic'], iconName: 'BoomBox', color: 'bg-emerald-500/10' },
+  { id: 'nostalji_tsm', name: 'Nostalji & TSM', tag: 'nostalji_tsm', tags: ['oldies', 'retro', '80s', '90s'], iconName: 'Disc', color: 'bg-emerald-500/10' },
+  { id: 'haber_spor', name: 'Haber & Spor', tag: 'haber_spor', tags: ['news', 'talk', 'sport', 'sports'], iconName: 'Newspaper', color: 'bg-emerald-500/10' },
+  { id: 'dini', name: 'Dini', tag: 'dini', tags: ['religious', 'islamic', 'christian', 'gospel'], iconName: 'Sun', color: 'bg-emerald-500/10' },
+  { id: 'rock_rap', name: 'Rock & Rap', tag: 'rock_rap', tags: ['rock', 'alternative', 'rap', 'hiphop'], iconName: 'Guitar', color: 'bg-emerald-500/10' },
+  { id: 'dans_caz_klasik', name: 'Dans, Caz & Klasik', tag: 'dans_caz_klasik', tags: ['dance', 'electronic', 'jazz', 'classical'], iconName: 'Disc', color: 'bg-emerald-500/10' },
+  { id: 'kurtce', name: 'Kürtçe', tag: 'kurtce', tags: ['kurdish'], iconName: 'Radio', color: 'bg-emerald-500/10' },
+  { id: 'kampus_cocuk', name: 'Kampüs & Çocuk', tag: 'kampus_cocuk', tags: ['university', 'college', 'kids', 'children'], iconName: 'Wifi', color: 'bg-emerald-500/10' },
+  { id: 'yerel_genel', name: 'Yerel & Genel', tag: 'yerel_genel', tags: ['local', 'variety', 'culture'], iconName: 'Radio', color: 'bg-emerald-500/10' }
 ];
 
 export const SUBCATEGORIES: SubCategoryDef[] = [

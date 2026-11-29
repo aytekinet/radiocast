@@ -235,7 +235,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
             aria-label="Radyo ülkesi"
             value={selectedCountry}
             onChange={(e) => setSelectedCountry(e.target.value)}
-            className="pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-zinc-100 dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer"
+            className="pl-8 pr-7 py-2 text-xs font-medium rounded-lg bg-zinc-100 dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer"
           >
             <option value="TR">🇹🇷 Türkiye</option>
             {ALL_COUNTRIES.filter(c => c.code !== 'TR').map((c) => (
@@ -292,12 +292,12 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                     <div className="w-20 h-2.5 rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                <div className="w-9 h-9 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
               </div>
             ))}
           </div>
         ) : !isLoading && !isTurkey && stations.length === 0 ? (
-          <div className="p-10 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+          <div className="p-10 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
             <Radio className="w-8 h-8 text-zinc-400 dark:text-zinc-500 mx-auto" strokeWidth={1.5} />
             <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Bu ülkede radyo istasyonu bulunamadı</h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
@@ -305,7 +305,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
             </p>
             <button
               onClick={() => setSelectedCountry('TR')}
-              className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
             >
               Türkiye Radyolarına Dön
             </button>
@@ -332,12 +332,9 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                   >
                     {/* Left: Artwork/Monogram + Info */}
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="relative shrink-0">
-                        {isPlayingThis && (
-                          <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
-                        )}
+                      <div className="shrink-0">
                         <div
-                          className={`relative w-11 h-11 rounded-xl flex items-center justify-center font-semibold text-[11px] tracking-tight text-center leading-tight px-1 transition-colors ${
+                          className={`w-11 h-11 rounded-lg flex items-center justify-center font-semibold text-[11px] tracking-tight text-center leading-tight px-1 transition-colors ${
                             isCurrent
                               ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                               : 'bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-200'
@@ -368,7 +365,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                           e.stopPropagation();
                           onToggleFavorite(radio);
                         }}
-                        className="p-2 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-rose-500 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-rose-500 transition-colors cursor-pointer"
                         title={isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
                       >
                         <Heart strokeWidth={1.5} className={`w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : ''}`} />
@@ -379,7 +376,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                           e.stopPropagation();
                           onPlayStation(radio, queue);
                         }}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                           isPlayingThis
                             ? 'bg-emerald-500 text-zinc-950'
                             : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
@@ -402,7 +399,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
               <div className="flex justify-center pt-1">
                 <button
                   onClick={() => setShowAllPriority(!showAllPriority)}
-                  className="px-5 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-2 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   {showAllPriority ? (
                     <>

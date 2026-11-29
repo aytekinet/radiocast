@@ -272,7 +272,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
   return (
     <div className="space-y-8 pb-24 max-w-7xl mx-auto">
       {/* Search Header Banner & Refined Input */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
+      <div className="p-6 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -312,7 +312,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
                 if (onUpdateQuery) onUpdateQuery(e.target.value);
               }}
               placeholder="Radyo istasyonu, podcast, tür veya sanatçı ara..."
-              className="w-full pl-11 pr-24 py-3 text-sm rounded-xl bg-zinc-100 dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 transition-colors"
+              className="w-full pl-11 pr-24 py-3 text-sm rounded-lg bg-zinc-100 dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 transition-colors"
             />
             <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
               {query && (
@@ -338,7 +338,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
           <div className="flex items-center gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab('all')}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
+              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'all'
                   ? 'bg-emerald-500 text-zinc-950'
                   : 'bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -350,7 +350,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
             <button
               onClick={() => setActiveTab('radio')}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
+              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'radio'
                   ? 'bg-emerald-500 text-zinc-950'
                   : 'bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -362,7 +362,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
             <button
               onClick={() => setActiveTab('podcast')}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
+              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'podcast'
                   ? 'bg-emerald-500 text-zinc-950'
                   : 'bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -384,8 +384,8 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
       {/* Empty State when no results found */}
       {!isLoading && query && scoredRadios.length === 0 && scoredPodcasts.length === 0 && (
-        <div className="py-16 px-6 text-center rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mx-auto text-zinc-500 dark:text-zinc-400">
+        <div className="py-16 px-6 text-center rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-5">
+          <div className="w-14 h-14 rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mx-auto text-zinc-500 dark:text-zinc-400">
             <Search className="w-6 h-6" strokeWidth={1.5} />
           </div>
           <div className="space-y-1.5">
@@ -509,7 +509,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
             <div className="flex items-center gap-1.5 text-xs">
               <button
                 onClick={() => setRadioFilter('all')}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                   radioFilter === 'all'
                     ? 'bg-emerald-500 text-zinc-950'
                     : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
@@ -519,7 +519,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               </button>
               <button
                 onClick={() => setRadioFilter('popular')}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                   radioFilter === 'popular'
                     ? 'bg-emerald-500 text-zinc-950'
                     : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
@@ -529,7 +529,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               </button>
               <button
                 onClick={() => setRadioFilter('aac')}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                   radioFilter === 'aac'
                     ? 'bg-emerald-500 text-zinc-950'
                     : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
@@ -576,7 +576,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               <span className="text-zinc-500 text-[11px] font-medium hidden sm:inline">Sıralama:</span>
               <button
                 onClick={() => setPodcastSort('newest')}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   podcastSort === 'newest'
                     ? 'bg-emerald-500 text-zinc-950'
                     : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
@@ -587,7 +587,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               </button>
               <button
                 onClick={() => setPodcastSort('popular')}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                   podcastSort === 'popular'
                     ? 'bg-emerald-500 text-zinc-950'
                     : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
@@ -597,7 +597,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               </button>
               <button
                 onClick={() => setPodcastSort('az')}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                   podcastSort === 'az'
                     ? 'bg-emerald-500 text-zinc-950'
                     : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
@@ -638,11 +638,11 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
   return (
     <div
       onClick={onOpen}
-      className="group p-4 rounded-2xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors duration-200 cursor-pointer flex flex-col justify-between relative"
+      className="group p-4 rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors duration-200 cursor-pointer flex flex-col justify-between relative"
     >
       <div className="space-y-3.5">
         {/* Cover artwork with overlay button */}
-        <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
+        <div className="relative aspect-square rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
           {podcast.coverUrl && !imgError ? (
             <img
               src={podcast.coverUrl}
@@ -663,7 +663,7 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
 
           {/* Hover play button overlay */}
           <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <span className="w-11 h-11 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center transform translate-y-1 group-hover:translate-y-0 transition-transform">
+            <span className="w-11 h-11 rounded-lg bg-emerald-500 text-zinc-950 flex items-center justify-center transform translate-y-1 group-hover:translate-y-0 transition-transform">
               <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.5} />
             </span>
           </div>
@@ -674,10 +674,10 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
               e.stopPropagation();
               onToggleFavorite();
             }}
-            className={`absolute top-2.5 left-2.5 p-1.5 rounded-full backdrop-blur-md transition-colors z-10 cursor-pointer ${
+            className={`absolute top-2.5 left-2.5 p-1.5 rounded-lg border transition-colors z-10 cursor-pointer ${
               isFavorite
-                ? 'bg-rose-500 text-white'
-                : 'bg-black/55 text-white/80 hover:text-white hover:bg-rose-500'
+                ? 'bg-rose-500 border-rose-500 text-white'
+                : 'bg-zinc-950/80 border-zinc-800 text-white/80 hover:text-white hover:bg-rose-500 hover:border-rose-500'
             }`}
             title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
           >
@@ -686,7 +686,7 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
 
           {/* Category Tag on cover */}
           <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-black/75 text-emerald-400 backdrop-blur-md border border-white/10 uppercase">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-zinc-950/85 text-emerald-400 border border-zinc-800 uppercase">
               {podcast.category || 'Podcast'}
             </span>
           </div>

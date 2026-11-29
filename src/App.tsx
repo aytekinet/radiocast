@@ -1344,8 +1344,8 @@ export default function App() {
 
       {/* Floating Notification Toast */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-6 bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-medium px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+        <div className="fixed bottom-20 right-6 bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-medium px-4 py-3 rounded-lg z-50 flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-sm bg-emerald-500 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

@@ -415,7 +415,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
           {viewMode === 'stations' ? (
             <button
               onClick={() => setViewMode('countries')}
-              className="px-4 py-2 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-emerald-600 dark:text-emerald-400 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-emerald-600 dark:text-emerald-400 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Globe2 className="w-4 h-4" strokeWidth={1.5} />
               <span>Ülke Değiştir ({allCountries.length || 190}+)</span>
@@ -423,7 +423,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
           ) : (
             <button
               onClick={() => setViewMode('stations')}
-              className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 hover:bg-emerald-400 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 hover:bg-emerald-400 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
               <span>{countryName} Radyolarına Dön</span>
@@ -436,7 +436,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
       {viewMode === 'stations' && (
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           {/* Desktop Left Category Tree Sidebar */}
-          <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-3 lg:sticky lg:top-0 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto no-scrollbar">
+          <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3 lg:sticky lg:top-0 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto no-scrollbar">
             <div className="flex items-center justify-between px-2.5 pb-2.5 mb-2 border-b border-zinc-100 dark:border-zinc-800">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
@@ -465,7 +465,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                   value={stationLocalSearch}
                   onChange={(e) => setStationLocalSearch(e.target.value)}
                   placeholder={`${countryName} radyolarında ara (ad, tür, il)...`}
-                  className="w-full pl-10 pr-8 py-2.5 text-xs rounded-xl bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-10 pr-8 py-2.5 text-xs rounded-lg bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500"
                 />
                 {stationLocalSearch && (
                   <button
@@ -483,7 +483,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                 <button
                   type="button"
                   onClick={() => setMobileCategoryOpen((prev) => !prev)}
-                  className={`lg:hidden flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  className={`lg:hidden flex-1 sm:flex-initial px-3.5 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     mobileCategoryOpen || (selectedCategory && selectedCategory !== 'all')
                       ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                       : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
@@ -506,7 +506,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                 <button
                   type="button"
                   onClick={() => setSortMode((m) => (m === 'popular' ? 'az' : 'popular'))}
-                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+                  className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer shrink-0"
                 >
                   <ArrowUpDown className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                   <span>{sortMode === 'popular' ? 'Popüler' : 'A–Z'}</span>
@@ -515,7 +515,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
             </div>
 
             {mobileCategoryOpen && (
-              <div className="lg:hidden bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3">
+              <div className="lg:hidden bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-3">
                 <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Kategori ve Alt Tür Seçin
@@ -581,12 +581,12 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                         <div className="w-20 h-2.5 rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
                       </div>
                     </div>
-                    <div className="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="w-9 h-9 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
                   </div>
                 ))}
               </div>
             ) : displayedStations.length === 0 ? (
-              <div className="p-12 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+              <div className="p-12 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
                 <Radio className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
                 <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                   Bu kategoride radyo bulunamadı
@@ -599,7 +599,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                     setSelectedCategory('');
                     setStationLocalSearch('');
                   }}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
                 >
                   Tüm İstasyonları Göster
                 </button>
@@ -635,12 +635,9 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                         }`}
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="relative shrink-0">
-                            {isPlayingThis && (
-                              <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
-                            )}
+                          <div className="shrink-0">
                             <div
-                              className={`relative w-11 h-11 rounded-xl flex items-center justify-center font-semibold text-xs tracking-wider ${
+                              className={`w-11 h-11 rounded-lg flex items-center justify-center font-semibold text-xs tracking-wider ${
                                 isCurrent
                                   ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                                   : 'bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-200'
@@ -670,7 +667,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                               e.stopPropagation();
                               onToggleFavorite(station);
                             }}
-                            className="p-2 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-rose-500 transition-colors cursor-pointer"
+                            className="p-2 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-rose-500 transition-colors cursor-pointer"
                             title={isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
                           >
                             <Heart
@@ -688,7 +685,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                               e.stopPropagation();
                               onPlayStation(station, displayedStations);
                             }}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                               isPlayingThis
                                 ? 'bg-emerald-500 text-zinc-950'
                                 : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
@@ -712,7 +709,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                     <button
                       onClick={onLoadMore}
                       disabled={isLoadingMore}
-                      className="px-6 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+                      className="px-6 py-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {isLoadingMore ? 'Yükleniyor...' : 'Daha Fazla İstasyon Yükle'}
                     </button>
@@ -734,7 +731,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
               value={countrySearch}
               onChange={(e) => setCountrySearch(e.target.value)}
               placeholder="Ülke adı veya ISO kodu ara (örn: Almanya, DE, Fransa)..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-lg bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500"
             />
           </div>
 

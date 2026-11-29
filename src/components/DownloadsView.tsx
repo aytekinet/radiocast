@@ -159,7 +159,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
         {downloadedItems.length > 0 && (
           <button
             onClick={handleClearAll}
-            className="self-start md:self-auto px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+            className="self-start md:self-auto px-4 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Trash2 className="w-4 h-4" strokeWidth={1.5} />
             <span>Tüm İndirilenleri Sil</span>
@@ -168,10 +168,10 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
       </div>
 
       {/* Device Storage Status Card */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
+      <div className="p-6 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
           <div className="flex items-center gap-4">
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 shrink-0">
               <HardDrive className="w-7 h-7" strokeWidth={1.5} />
             </div>
             <div>
@@ -253,9 +253,9 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                       İptal
                     </button>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-sm bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                      className="h-full bg-emerald-500 rounded-sm transition-all duration-300"
                       style={{ width: `${dl.progressPct}%` }}
                     />
                   </div>
@@ -282,7 +282,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
               placeholder="İndirilen bölümlerde ara (başlık, podcast adı...)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-colors"
             />
           </div>
         )}
@@ -293,8 +293,8 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             <p className="text-xs">Çevrimdışı dosyalar taranıyor...</p>
           </div>
         ) : downloadedItems.length === 0 ? (
-          <div className="p-8 md:p-12 rounded-2xl bg-white dark:bg-[#18181B] border border-dashed border-zinc-300 dark:border-zinc-800 text-center flex flex-col items-center justify-center space-y-4">
-            <div className="p-4 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <div className="p-8 md:p-12 rounded-xl bg-white dark:bg-[#18181B] border border-dashed border-zinc-300 dark:border-zinc-800 text-center flex flex-col items-center justify-center space-y-4">
+            <div className="p-4 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
               <DownloadCloud className="w-9 h-9" strokeWidth={1.5} />
             </div>
             <div className="max-w-md">
@@ -308,7 +308,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             {onNavigateToPodcasts && (
               <button
                 onClick={onNavigateToPodcasts}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Mic className="w-4 h-4" strokeWidth={1.5} />
                 <span>Podcast'leri Keşfet</span>
@@ -328,7 +328,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
               return (
                 <div
                   key={episode.id}
-                  className={`p-4 rounded-2xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 group ${
+                  className={`p-4 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 group ${
                     isCurrent
                       ? 'bg-emerald-500/10 dark:bg-emerald-500/[0.08] border-emerald-500/40'
                       : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024]'
@@ -336,33 +336,24 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                 >
                   <div className="flex items-center gap-4 min-w-0">
                     <div className="relative shrink-0">
-                      {/* Ambient glow strictly behind active playing cover */}
-                      {isPlaying && episode.coverUrl && (
-                        <img
-                          src={episode.coverUrl}
-                          alt=""
-                          aria-hidden="true"
-                          className="absolute inset-0 w-14 h-14 rounded-xl object-cover blur-xl opacity-35 scale-125 pointer-events-none"
-                        />
-                      )}
                       {episode.coverUrl ? (
                         <img
                           src={episode.coverUrl}
                           alt={episode.title}
-                          className="relative z-10 w-14 h-14 rounded-xl object-cover border border-zinc-200 dark:border-zinc-800"
+                          className="w-14 h-14 rounded-lg object-cover border border-zinc-200 dark:border-zinc-800"
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="relative z-10 w-14 h-14 rounded-xl bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-emerald-500">
+                        <div className="w-14 h-14 rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-emerald-500">
                           <Mic className="w-6 h-6" strokeWidth={1.5} />
                         </div>
                       )}
                       <button
                         onClick={() => handlePlayEpisode(episode)}
-                        className={`relative z-20 absolute inset-0 m-auto w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        className={`absolute inset-0 m-auto w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                           isPlaying
-                            ? 'bg-emerald-500 text-zinc-950 scale-100'
-                            : 'bg-zinc-950/70 text-white opacity-0 group-hover:opacity-100 backdrop-blur-sm'
+                            ? 'bg-emerald-500 text-zinc-950'
+                            : 'bg-zinc-950/80 text-white opacity-0 group-hover:opacity-100'
                         }`}
                       >
                         {isPlaying ? <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} /> : <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />}
@@ -399,7 +390,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                   <div className="flex items-center justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-200 dark:border-zinc-800 shrink-0">
                     <button
                       onClick={() => handlePlayEpisode(episode)}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                         isPlaying
                           ? 'bg-emerald-500 text-zinc-950'
                           : 'bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500 hover:text-zinc-950 text-zinc-800 dark:text-zinc-200'
@@ -412,7 +403,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                     <button
                       onClick={() => handleDeleteItem(episode.id)}
                       title="Cihazdan Sil"
-                      className="p-2 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="p-2 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                     </button>

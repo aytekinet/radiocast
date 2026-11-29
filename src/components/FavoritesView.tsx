@@ -56,13 +56,10 @@ const StationCardBadge: React.FC<{ station: RadioStation; isActive: boolean; isP
   const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="relative shrink-0">
-      {isPlaying && (
-        <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
-      )}
+    <div className="shrink-0">
       {station.favicon && !imgError ? (
         <div
-          className={`relative w-11 h-11 rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226] border flex items-center justify-center ${
+          className={`w-11 h-11 rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border flex items-center justify-center ${
             isActive ? 'border-emerald-500/50' : 'border-zinc-200 dark:border-zinc-700/60'
           }`}
         >
@@ -78,7 +75,7 @@ const StationCardBadge: React.FC<{ station: RadioStation; isActive: boolean; isP
         </div>
       ) : (
         <div
-          className={`relative w-11 h-11 rounded-xl flex items-center justify-center font-semibold text-[11px] tracking-tight text-center leading-tight px-1 ${
+          className={`w-11 h-11 rounded-lg flex items-center justify-center font-semibold text-[11px] tracking-tight text-center leading-tight px-1 ${
             isActive
               ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
               : 'bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-200'
@@ -93,16 +90,12 @@ const StationCardBadge: React.FC<{ station: RadioStation; isActive: boolean; isP
 
 const ArtworkWithFallback: React.FC<{ src?: string; alt: string; isPlaying?: boolean }> = ({
   src,
-  alt,
-  isPlaying
+  alt
 }) => {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="relative shrink-0">
-      {isPlaying && (
-        <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
-      )}
+    <div className="shrink-0">
       {src && !imgError ? (
         <img
           src={src}
@@ -111,10 +104,10 @@ const ArtworkWithFallback: React.FC<{ src?: string; alt: string; isPlaying?: boo
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="relative w-11 h-11 rounded-xl object-cover border border-zinc-200 dark:border-zinc-700/60 bg-zinc-100 dark:bg-[#222226]"
+          className="w-11 h-11 rounded-lg object-cover border border-zinc-200 dark:border-zinc-700/60 bg-zinc-100 dark:bg-[#222226]"
         />
       ) : (
-        <div className="relative w-11 h-11 rounded-xl border border-zinc-200 dark:border-zinc-700/60 bg-zinc-100 dark:bg-[#222226] flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+        <div className="w-11 h-11 rounded-lg border border-zinc-200 dark:border-zinc-700/60 bg-zinc-100 dark:bg-[#222226] flex items-center justify-center text-emerald-600 dark:text-emerald-400">
           <Mic className="w-5 h-5" strokeWidth={1.5} />
         </div>
       )}
@@ -221,7 +214,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
           </p>
         </div>
 
-        <div className="grid grid-cols-3 sm:inline-flex sm:items-center gap-1 p-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl text-[11px] sm:text-xs shrink-0 w-full sm:w-auto">
+        <div className="grid grid-cols-3 sm:inline-flex sm:items-center gap-1 p-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-lg text-[11px] sm:text-xs shrink-0 w-full sm:w-auto">
           <button
             onClick={() => setActiveFavTab('radios')}
             className={`px-2 sm:px-3.5 py-2 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
@@ -275,7 +268,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                 ? 'Favori podcastler arasında ara...'
                 : 'Favori bölümler arasında ara...'
             }
-            className="w-full pl-10 pr-8 py-2.5 text-xs rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full pl-10 pr-8 py-2.5 text-xs rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
           />
           {filterQuery && (
             <button
@@ -291,11 +284,11 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
 
         {activeFavTab === 'radios' && cleanRadios.length > 0 && (
           <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-            <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-1 text-xs">
+            <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-lg p-1 text-xs">
               <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 ml-1.5" strokeWidth={1.5} />
               <button
                 onClick={() => setSortBy('recent')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   sortBy === 'recent'
                     ? 'bg-emerald-500 text-zinc-950 font-semibold'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -305,7 +298,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
               </button>
               <button
                 onClick={() => setSortBy('name')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   sortBy === 'name'
                     ? 'bg-emerald-500 text-zinc-950 font-semibold'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -317,7 +310,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
 
             <button
               onClick={onClearAllFavorites}
-              className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Favori radyoları temizle"
             >
               <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -331,7 +324,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
       {activeFavTab === 'radios' && (
         <>
           {cleanRadios.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 p-8">
               <Radio className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
               <div>
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -343,7 +336,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
               </div>
             </div>
           ) : sortedRadios.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800">
               Aramanızla eşleşen favori radyo bulunamadı.
             </div>
           ) : (
@@ -421,7 +414,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                             }}
                             title="Çalma Listesine Ekle"
                             aria-label="Çalma Listesine Ekle"
-                            className="p-2 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-white transition-colors cursor-pointer"
+                            className="p-2 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-white transition-colors cursor-pointer"
                           >
                             <ListPlus className="w-4 h-4" strokeWidth={1.5} />
                           </button>
@@ -429,7 +422,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                           {isMenuOpen && (
                             <div
                               onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-9 z-30 w-48 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-2xl py-1.5 text-xs"
+                              className="absolute right-0 top-9 z-30 w-48 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 py-1.5 text-xs"
                             >
                               <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                                 Listeye Ekle
@@ -464,7 +457,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                         }}
                         title="Favorilerden Çıkar"
                         aria-label="Favorilerden Çıkar"
-                        className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
                         <Heart className="w-4 h-4 fill-current" strokeWidth={1.5} />
                       </button>
@@ -477,7 +470,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                         }}
                         title={isPlayingThis ? 'Durdur' : 'Oynat'}
                         aria-label={isPlayingThis ? 'Durdur' : 'Oynat'}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                           isPlayingThis || isBuffering
                             ? 'bg-emerald-500 text-zinc-950'
                             : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
@@ -504,7 +497,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
       {activeFavTab === 'podcasts' && (
         <>
           {favoritePodcasts.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 p-8">
               <Mic className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
               <div>
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -516,7 +509,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
               </div>
             </div>
           ) : filteredPodcasts.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800">
               Aramanızla eşleşen favori podcast bulunamadı.
             </div>
           ) : (
@@ -550,13 +543,13 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                         }}
                         title="Favorilerden Çıkar"
                         aria-label="Favorilerden Çıkar"
-                        className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
                         <Heart className="w-4 h-4 fill-current" strokeWidth={1.5} />
                       </button>
                     )}
 
-                    <div className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950 flex items-center justify-center transition-all">
+                    <div className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950 flex items-center justify-center transition-colors">
                       <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                     </div>
                   </div>
@@ -571,7 +564,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
       {activeFavTab === 'episodes' && (
         <>
           {favoriteEpisodes.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 p-8">
               <Headphones className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
               <div>
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -583,7 +576,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
               </div>
             </div>
           ) : filteredEpisodes.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800">
               Aramanızla eşleşen favori bölüm bulunamadı.
             </div>
           ) : (
@@ -648,7 +641,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                           }}
                           title="Favorilerden Çıkar"
                           aria-label="Favorilerden Çıkar"
-                          className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         >
                           <Heart className="w-4 h-4 fill-current" strokeWidth={1.5} />
                         </button>
@@ -663,7 +656,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                           }}
                           title={isThisPlaying ? 'Duraklat' : 'Dinle'}
                           aria-label={isThisPlaying ? 'Duraklat' : 'Dinle'}
-                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                             isThisPlaying
                               ? 'bg-emerald-500 text-zinc-950'
                               : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'

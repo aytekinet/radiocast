@@ -136,17 +136,17 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-xl bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 rounded-xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-[#121215]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
               <Sparkles className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <div>
@@ -160,7 +160,7 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-zinc-100 dark:bg-[#222226] hover:bg-zinc-200 dark:hover:bg-[#27272A] text-zinc-400 hover:text-zinc-800 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-zinc-100 dark:bg-[#222226] hover:bg-zinc-200 dark:hover:bg-[#27272A] text-zinc-400 hover:text-zinc-800 dark:hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
@@ -170,7 +170,7 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6 text-zinc-800 dark:text-zinc-200">
           {/* Main Hero Summary Cards */}
           <div className="grid grid-cols-2 gap-3.5">
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-1.5">
                 <Clock className="w-4 h-4" strokeWidth={1.5} />
                 <span>Toplam Dinleme</span>
@@ -183,7 +183,7 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-1.5">
                 <Flame className="w-4 h-4" strokeWidth={1.5} />
                 <span>Aktif Dinleme Serisi</span>
@@ -198,7 +198,7 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
           </div>
 
           {/* Listening Pulse Heatmap (Son 30 Gün Isı Haritası) */}
-          <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
+          <div className="p-4 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BarChart2 className="w-4 h-4 text-emerald-500" strokeWidth={1.5} />
@@ -243,26 +243,18 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
           </div>
 
           {/* Top Podcast Card */}
-          <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+          <div className="p-4 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               {stats.topShow.coverUrl && !imgError ? (
-                <div className="relative shrink-0">
-                  <img
-                    src={stats.topShow.coverUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 w-12 h-12 rounded-xl object-cover blur-xl opacity-30 scale-125 pointer-events-none"
-                  />
-                  <img
-                    src={stats.topShow.coverUrl}
-                    alt={stats.topShow.title}
-                    className="relative z-10 w-12 h-12 rounded-xl object-cover border border-zinc-200 dark:border-zinc-800"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgError(true)}
-                  />
-                </div>
+                <img
+                  src={stats.topShow.coverUrl}
+                  alt={stats.topShow.title}
+                  className="w-12 h-12 rounded-lg object-cover border border-zinc-200 dark:border-zinc-800 shrink-0"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                />
               ) : (
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0">
                   <Mic className="w-6 h-6" strokeWidth={1.5} />
                 </div>
               )}
@@ -279,7 +271,7 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               <Award className="w-5 h-5" strokeWidth={1.5} />
             </div>
           </div>
@@ -294,7 +286,7 @@ export const ListeningWrappedModal: React.FC<ListeningWrappedModalProps> = ({
 
           <button
             onClick={handleCopyShare}
-            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
           >
             {copied ? <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} /> : <Share2 className="w-4 h-4" strokeWidth={1.5} />}
             <span>{copied ? 'Kopyalandı!' : 'Özeti Paylaş'}</span>

@@ -55,7 +55,7 @@ export const StationCard: React.FC<StationCardProps> = memo(({
     <div
       data-station-card="true"
       onClick={() => onPlay(station)}
-      className={`group relative rounded-2xl p-4 transition-all duration-200 ease-out flex flex-col cursor-pointer cv-auto select-none ${
+      className={`group relative rounded-xl p-4 transition-colors duration-200 ease-out flex flex-col cursor-pointer cv-auto select-none ${
         isCurrentStation
           ? 'bg-emerald-500/[0.08] border border-emerald-500/40'
           : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -63,18 +63,7 @@ export const StationCard: React.FC<StationCardProps> = memo(({
     >
       {/* Artwork Cover Box */}
       <div className="relative mb-3 shrink-0">
-        {isCurrentlyActive && (
-          station.favicon && !imgError ? (
-            <div
-              className="absolute -inset-2 rounded-2xl bg-cover bg-center opacity-20 blur-xl pointer-events-none"
-              style={{ backgroundImage: `url(${station.favicon})` }}
-            />
-          ) : (
-            <div className="absolute -inset-2 rounded-2xl bg-emerald-500/15 blur-xl pointer-events-none" />
-          )
-        )}
-
-        <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center">
+        <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center">
           {station.favicon && !imgError ? (
             <img
               src={station.favicon}
@@ -99,12 +88,12 @@ export const StationCard: React.FC<StationCardProps> = memo(({
           {/* Top Badges: Live / Codec */}
           <div className="absolute top-2 left-2 flex items-center gap-1 pointer-events-none z-10">
             {isCurrentlyActive ? (
-              <span className="inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-zinc-950">
+              <span className="inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950">
                 <Volume2 className="w-2.5 h-2.5 animate-pulse" strokeWidth={1.5} />
                 <span>YAYINDA</span>
               </span>
             ) : station.codec ? (
-              <span className="text-[9px] font-mono font-medium uppercase px-1.5 py-0.5 rounded-md bg-black/60 text-zinc-100 backdrop-blur-md">
+              <span className="text-[9px] font-mono font-medium uppercase px-1.5 py-0.5 rounded-md bg-zinc-950/80 text-zinc-100 border border-zinc-800">
                 {station.codec}
               </span>
             ) : null}
@@ -117,10 +106,10 @@ export const StationCard: React.FC<StationCardProps> = memo(({
                 e.stopPropagation();
                 onToggleFavorite(station);
               }}
-              className={`p-1.5 rounded-full backdrop-blur-md transition-all duration-150 cursor-pointer ${
+              className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                 isFavorite
                   ? 'bg-rose-500 text-white'
-                  : 'bg-black/50 hover:bg-black/70 text-white/80 hover:text-rose-400 opacity-0 group-hover:opacity-100 hover:scale-105'
+                  : 'bg-zinc-950/75 hover:bg-zinc-950 text-white/85 hover:text-rose-400 opacity-0 group-hover:opacity-100'
               }`}
               title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
             >
@@ -133,7 +122,7 @@ export const StationCard: React.FC<StationCardProps> = memo(({
                   e.stopPropagation();
                   setShowPlaylistMenu(!showPlaylistMenu);
                 }}
-                className="p-1.5 rounded-full bg-black/50 hover:bg-black/70 text-white/80 hover:text-white opacity-0 group-hover:opacity-100 hover:scale-105 backdrop-blur-md transition-all duration-150 cursor-pointer"
+                className="p-1.5 rounded-lg bg-zinc-950/75 hover:bg-zinc-950 text-white/85 hover:text-white opacity-0 group-hover:opacity-100 transition-colors duration-150 cursor-pointer"
                 title="Çalma Listesine Ekle"
               >
                 <ListPlus className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -142,7 +131,7 @@ export const StationCard: React.FC<StationCardProps> = memo(({
               {showPlaylistMenu && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-full mt-1.5 w-52 bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl p-2 z-50 space-y-1"
+                  className="absolute right-0 top-full mt-1.5 w-52 bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 rounded-lg p-2 z-50 space-y-1"
                 >
                   <div className="flex items-center justify-between pb-1.5 mb-1 border-b border-zinc-100 dark:border-zinc-800">
                     <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider px-1">
@@ -205,10 +194,10 @@ export const StationCard: React.FC<StationCardProps> = memo(({
               e.stopPropagation();
               onPlay(station);
             }}
-            className={`absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 z-20 shadow-xl cursor-pointer ${
+            className={`absolute bottom-2.5 right-2.5 w-10 h-10 rounded-lg flex items-center justify-center transition-colors duration-200 z-20 cursor-pointer ${
               isCurrentlyActive
-                ? 'bg-emerald-500 text-zinc-950 scale-100 opacity-100'
-                : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 translate-y-2 hover:scale-105 active:scale-95'
+                ? 'bg-emerald-500 text-zinc-950 opacity-100'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 opacity-0 group-hover:opacity-100'
             }`}
             title={isCurrentlyActive ? 'Durdur' : 'Dinle'}
           >

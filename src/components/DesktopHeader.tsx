@@ -131,7 +131,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
   };
 
   return (
-    <header className="h-16 pt-[env(safe-area-inset-top,0px)] box-content bg-white dark:bg-[#0E0E10] border-b border-zinc-200 dark:border-zinc-800/80 px-4 sm:px-8 flex items-center justify-between gap-3 sm:gap-5 select-none shrink-0 z-30 transition-colors">
+    <header className="h-16 pt-[env(safe-area-inset-top,0px)] box-content bg-white dark:bg-[#0E0E10] border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-8 flex items-center justify-between gap-3 sm:gap-5 select-none shrink-0 z-30 transition-colors">
       {/* Mobile Brand Icon */}
       <div
         onClick={() => onNavigateToDiscover?.()}
@@ -158,7 +158,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
             onFocus={() => setIsSearchOpen(true)}
             onKeyDown={handleKeyDown}
             placeholder="Radyo veya podcast ara..."
-            className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-zinc-100 dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/25 transition-all"
+            className="w-full pl-10 pr-10 py-2.5 text-xs rounded-lg bg-zinc-100 dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 transition-colors"
           />
 
           {searchQuery && (
@@ -177,7 +177,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
 
         {/* Search Suggestion Popover */}
         {isSearchOpen && normalizedQuery && (
-          <div className="absolute left-0 right-0 top-full mt-2 w-full max-h-[420px] overflow-y-auto bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl z-50 p-4 space-y-4">
+          <div className="absolute left-0 right-0 top-full mt-2 w-full max-h-[420px] overflow-y-auto bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-lg z-50 p-4 space-y-4">
             {topResult && (
               <div className="space-y-1.5">
                 <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider px-1">
@@ -192,7 +192,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
                     }
                     setIsSearchOpen(false);
                   }}
-                  className="p-3 rounded-xl bg-zinc-50 dark:bg-[#202024] hover:bg-emerald-500/10 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 flex items-center justify-between cursor-pointer transition-all"
+                  className="p-3 rounded-lg bg-zinc-50 dark:bg-[#202024] hover:bg-emerald-500/10 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 flex items-center justify-between cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-lg bg-zinc-200 dark:bg-[#121215] border border-zinc-300 dark:border-zinc-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 font-semibold text-xs">
@@ -207,7 +207,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
                       </p>
                     </div>
                   </div>
-                  <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500 text-zinc-950 flex items-center justify-center shrink-0">
                     <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.5} />
                   </div>
                 </div>
@@ -287,7 +287,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
           onClick={() => {
             if (onOpenSearch) onOpenSearch();
           }}
-          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-[#202024] flex items-center justify-center transition-all cursor-pointer active:scale-95"
+          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-[#202024] flex items-center justify-center transition-colors cursor-pointer active:scale-95"
           aria-label="Arama Yap"
           title="Radyo veya podcast ara"
         >
@@ -298,7 +298,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
           type="button"
           onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
           title={themeMode === 'dark' ? 'Açık Temaya Geç' : 'Koyu Temaya Geç'}
-          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-[#202024] flex items-center justify-center transition-all cursor-pointer active:scale-95"
+          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-[#202024] flex items-center justify-center transition-colors cursor-pointer active:scale-95"
           aria-label="Tema Değiştir"
         >
           {themeMode === 'dark' ? (
@@ -318,7 +318,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
             title="Radyo ülkesi"
             value={selectedCountry}
             onChange={(e) => setSelectedCountry(e.target.value)}
-            className="pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-zinc-100 dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer hover:bg-zinc-200 dark:hover:bg-[#202024] transition-colors"
+            className="pl-8 pr-7 py-2 text-xs font-medium rounded-lg bg-zinc-100 dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer hover:bg-zinc-200 dark:hover:bg-[#202024] transition-colors"
           >
             <option value="TR">Türkiye</option>
             {ALL_COUNTRIES.filter(c => c.code !== 'TR').map((c) => (
@@ -333,7 +333,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = memo(({
         <button
           onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
           title={themeMode === 'dark' ? 'Açık Temaya Geç' : 'Koyu Temaya Geç'}
-          className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-[#202024] flex items-center justify-center transition-all cursor-pointer"
+          className="w-9 h-9 rounded-lg bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-[#202024] flex items-center justify-center transition-colors cursor-pointer"
         >
           {themeMode === 'dark' ? (
             <Moon className="w-4 h-4 text-zinc-300" strokeWidth={1.5} />

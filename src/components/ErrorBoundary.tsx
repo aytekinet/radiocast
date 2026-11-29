@@ -53,8 +53,8 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#0E0E10] text-zinc-100 flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-[#18181B] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full bg-[#18181B] border border-zinc-800 rounded-xl p-6 sm:p-8 space-y-6 text-center">
+            <div className="w-16 h-16 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-8 h-8" strokeWidth={1.5} />
             </div>
 
@@ -66,7 +66,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {this.state.error && (
-              <div className="p-3 bg-[#121215] rounded-xl border border-zinc-800 text-left overflow-hidden">
+              <div className="p-3 bg-[#121215] rounded-lg border border-zinc-800 text-left overflow-hidden">
                 <p className="text-[11px] font-mono text-rose-400 break-words line-clamp-3">
                   {this.state.error.toString()}
                 </p>
@@ -76,7 +76,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="space-y-2.5 pt-2">
               <button
                 onClick={this.handleReload}
-                className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                className="w-full py-3 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-98"
               >
                 <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                 <span>Sayfayı Yenile</span>
@@ -84,7 +84,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
               <button
                 onClick={this.handleResetAndReload}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#222226] hover:bg-[#2a2a30] border border-zinc-700 text-zinc-300 font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                className="w-full py-2.5 px-4 rounded-lg bg-[#222226] hover:bg-[#2a2a30] border border-zinc-700 text-zinc-300 font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-98"
               >
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Önbelleği Sıfırla ve Yeniden Başlat</span>

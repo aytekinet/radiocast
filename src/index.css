@@ -81,6 +81,59 @@ svg.lucide {
   stroke-width: 1.5;
 }
 
+/* Standardized Matte Range Sliders (Zero browser default bubble/glow) */
+input[type="range"].matte-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+html.light input[type="range"].matte-slider {
+  background: #E4E4E7;
+}
+
+html.dark input[type="range"].matte-slider {
+  background: #27272A;
+}
+
+input[type="range"].matte-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #10B981;
+  border: 1px solid #09090B;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+html.light input[type="range"].matte-slider::-webkit-slider-thumb {
+  background: #059669;
+  border: 1px solid #FFFFFF;
+}
+
+input[type="range"].matte-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].matte-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #10B981;
+  border: 1px solid #09090B;
+  cursor: pointer;
+}
+
+html.light input[type="range"].matte-slider::-moz-range-thumb {
+  background: #059669;
+  border: 1px solid #FFFFFF;
+}
+
 /* Scrollbar styling that adapts to active theme */
 ::-webkit-scrollbar {
   width: 6px;
@@ -93,7 +146,7 @@ html.light ::-webkit-scrollbar-track {
 
 html.light ::-webkit-scrollbar-thumb {
   background: #D4D4D8;
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 html.light ::-webkit-scrollbar-thumb:hover {
@@ -106,7 +159,7 @@ html.dark ::-webkit-scrollbar-track {
 
 html.dark ::-webkit-scrollbar-thumb {
   background: #27272A;
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 html.dark ::-webkit-scrollbar-thumb:hover {

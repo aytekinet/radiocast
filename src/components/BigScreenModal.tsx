@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PlayableItem } from '../types';
 import { audioEngine, PlaybackStatus } from '../services/audioEngine';
 import { AppLocale, getTranslation } from '../services/localization';
-import { Play, Pause, Volume2, VolumeX, X, Radio, Disc3, Maximize, Minimize } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, X, Radio, Disc3, Maximize, Minimize, RefreshCw } from 'lucide-react';
 
 interface BigScreenModalProps {
   isOpen: boolean;
@@ -134,9 +134,9 @@ export function BigScreenModal({
       className="fixed inset-0 z-50 bg-[#FAFAFA] dark:bg-[#0E0E10] text-zinc-900 dark:text-zinc-50 flex flex-col justify-between p-6 md:p-12 select-none overflow-hidden"
     >
       {/* Top Bar */}
-      <div className="flex items-center justify-between relative z-10">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
             <Radio className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <div>
@@ -145,10 +145,10 @@ export function BigScreenModal({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {isRadio && isPlaying && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-sm bg-emerald-500 animate-pulse" />
               {getTranslation('live', locale)}
             </div>
           )}
@@ -156,7 +156,7 @@ export function BigScreenModal({
           <button
             onClick={toggleFullscreen}
             title="Tam Ekran"
-            className="p-2.5 rounded-xl bg-zinc-200/80 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-300 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#222226] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
             aria-label="Tam Ekran"
           >
             {isFullscreen ? <Minimize className="w-5 h-5" strokeWidth={1.5} /> : <Maximize className="w-5 h-5" strokeWidth={1.5} />}
@@ -165,7 +165,7 @@ export function BigScreenModal({
           <button
             onClick={onClose}
             title={getTranslation('escapeToExit', locale)}
-            className="p-2.5 rounded-xl bg-zinc-200/80 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 hover:bg-rose-500/15 hover:text-rose-500 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+            className="p-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-rose-500/10 hover:text-rose-500 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
             aria-label="Kapat"
           >
             <X className="w-5 h-5" strokeWidth={1.5} />
@@ -174,27 +174,17 @@ export function BigScreenModal({
       </div>
 
       {/* Center Display */}
-      <div className="flex flex-col items-center justify-center my-auto text-center max-w-4xl mx-auto w-full relative z-10">
+      <div className="flex flex-col items-center justify-center my-auto text-center max-w-4xl mx-auto w-full">
         <div className="mb-8 select-none">
           <div className="font-mono tabular-nums text-6xl sm:text-8xl md:text-9xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-baseline justify-center gap-2.5">
             <span>{timeStr}</span>
-            <span className="text-2xl sm:text-4xl text-emerald-600 dark:text-emerald-400/85 font-normal">{secondsStr}</span>
+            <span className="text-2xl sm:text-4xl text-emerald-600 dark:text-emerald-400 font-normal">{secondsStr}</span>
           </div>
         </div>
 
-        {/* Media Artwork with Soft Low-Opacity Ambient Glow ONLY behind active playing artwork */}
-        <div className="relative mb-7">
-          {isPlaying && (
-            coverUrl && !imgError ? (
-              <div
-                className="absolute -inset-8 rounded-full bg-cover bg-center opacity-[0.14] blur-3xl pointer-events-none"
-                style={{ backgroundImage: `url(${coverUrl})` }}
-              />
-            ) : (
-              <div className="absolute -inset-6 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
-            )
-          )}
-          <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl relative bg-zinc-100 dark:bg-[#18181B] flex items-center justify-center">
+        {/* Crisp Framed Media Artwork */}
+        <div className="mb-7">
+          <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex items-center justify-center">
             {coverUrl && !imgError ? (
               <img
                 src={coverUrl}
@@ -223,7 +213,7 @@ export function BigScreenModal({
       </div>
 
       {/* Bottom Controls Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-zinc-200 dark:border-zinc-800/80 relative z-10">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
         <span className="text-xs text-zinc-500 hidden sm:block">
           {getTranslation('escapeToExit', locale)} · Space: {isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)} · M: Sessiz
         </span>
@@ -232,11 +222,11 @@ export function BigScreenModal({
           <button
             onClick={() => audioEngine.togglePlayPause()}
             disabled={isConnecting}
-            className="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 flex items-center justify-center shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/30 cursor-pointer"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
             aria-label={isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)}
           >
             {isConnecting ? (
-              <div className="w-6 h-6 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
+              <RefreshCw className="w-6 h-6 animate-spin" strokeWidth={1.5} />
             ) : isPlaying ? (
               <Pause className="w-7 h-7 fill-current" strokeWidth={1.5} />
             ) : (
@@ -264,7 +254,7 @@ export function BigScreenModal({
             step="0.01"
             value={isMuted ? 0 : volume}
             onChange={handleVolumeChange}
-            className="w-24 sm:w-32 accent-emerald-500 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
+            className="matte-slider w-24 sm:w-32"
             aria-label={getTranslation('volume', locale)}
           />
         </div>

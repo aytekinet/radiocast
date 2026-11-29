@@ -745,7 +745,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={handleBackToShows}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold transition-all shadow-sm active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 text-emerald-500" strokeWidth={1.5} />
             <span>Tüm Podcast Serilerine Dön</span>
@@ -766,24 +766,13 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         </div>
 
         {/* Show Banner Info */}
-        <div className="relative overflow-hidden p-6 md:p-7 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col md:flex-row items-start md:items-center gap-6">
-          <div className="relative w-32 h-32 md:w-40 md:h-40 shrink-0">
-            {activePlayingInShow && selectedShow.coverUrl && (
-              <img
-                src={selectedShow.coverUrl}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                className="absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] object-cover blur-2xl opacity-30 scale-110 pointer-events-none rounded-3xl"
-              />
-            )}
-            <div className="relative z-10 w-full h-full rounded-xl overflow-hidden shadow-md border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#222226]">
-              <PodcastArtwork
-                src={selectedShow.coverUrl}
-                alt={selectedShow.title}
-                iconClassName="w-10 h-10 text-zinc-400 dark:text-zinc-500"
-              />
-            </div>
+        <div className="relative overflow-hidden p-6 md:p-7 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex flex-col md:flex-row items-start md:items-center gap-6">
+          <div className={`relative w-32 h-32 md:w-40 md:h-40 shrink-0 rounded-xl overflow-hidden border bg-zinc-100 dark:bg-[#222226] ${activePlayingInShow ? 'border-emerald-500/60' : 'border-zinc-200 dark:border-zinc-800'}`}>
+            <PodcastArtwork
+              src={selectedShow.coverUrl}
+              alt={selectedShow.title}
+              iconClassName="w-10 h-10 text-zinc-400 dark:text-zinc-500"
+            />
           </div>
 
           <div className="relative z-10 space-y-3 flex-1 min-w-0">
@@ -803,7 +792,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               {showEpisodes.length > 0 && (
                 <button
                   onClick={() => onPlayEpisode(showEpisodes[0], showEpisodes)}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-colors active:scale-95 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                   <span>En Son Bölümü Dinle ({showEpisodes[0].publishedDate || 'Güncel'})</span>
@@ -813,7 +802,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               {onToggleFavoritePodcast && (
                 <button
                   onClick={() => onToggleFavoritePodcast(selectedShow)}
-                  className={`px-4 py-2.5 rounded-xl border text-xs md:text-sm font-semibold flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${
+                  className={`px-4 py-2.5 rounded-lg border text-xs md:text-sm font-semibold flex items-center gap-2 transition-colors active:scale-95 cursor-pointer ${
                     favoritePodcasts.some(p => (p.id || p.feedUrl) === (selectedShow.id || selectedShow.feedUrl))
                       ? 'bg-rose-500/15 border-rose-500/40 text-rose-500 hover:bg-rose-500/25'
                       : 'bg-zinc-100 dark:bg-[#222226] border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:text-rose-500'
@@ -829,7 +818,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
         {/* Smart Banner: Active Resume or Next Recommended Episode */}
         {activeResumeEp && (
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#18181B] border border-emerald-500/35 shadow-sm space-y-3">
+          <div className="p-5 rounded-xl bg-white dark:bg-[#18181B] border border-emerald-500/35 space-y-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1.5 flex-1 min-w-0">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500 text-zinc-950 font-bold text-[10px] uppercase tracking-wider">
@@ -844,20 +833,20 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               </div>
               <button
                 onClick={() => onPlayEpisode(activeResumeEp, showEpisodes)}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-all active:scale-95 shrink-0 cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-colors active:scale-95 shrink-0 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                 <span>Devam Et ({formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)})</span>
               </button>
             </div>
-            <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full transition-all duration-300" style={{ width: `${getEpisodeState(activeResumeEp).pct}%` }} />
+            <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
+              <div className="h-full bg-emerald-500 rounded-sm transition-all duration-300" style={{ width: `${getEpisodeState(activeResumeEp).pct}%` }} />
             </div>
           </div>
         )}
 
         {!activeResumeEp && recommendedNextEp && (
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1.5 flex-1 min-w-0">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold text-[10px] uppercase tracking-wider">
                 <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Sıradaki Bölüm Önerisi
@@ -871,7 +860,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             </div>
             <button
               onClick={() => onPlayEpisode(recommendedNextEp!, showEpisodes)}
-              className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-colors active:scale-95 shrink-0 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
               <span>Sonraki Bölümü Başlat</span>
@@ -890,7 +879,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 dark:bg-[#121215] rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 dark:bg-[#121215] rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs">
               <button
                 onClick={() => setEpisodeFilter('all')}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
@@ -942,18 +931,18 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
           <div className="space-y-3.5">
             {episodeStatus === 'loading' && (
-              <div className="p-12 text-center text-emerald-500 font-semibold flex flex-col items-center gap-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
+              <div className="p-12 text-center text-emerald-500 font-semibold flex flex-col items-center gap-3 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800">
                 <RefreshCw className="w-8 h-8 animate-spin" strokeWidth={1.5} />
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">Bölümler yükleniyor...</p>
               </div>
             )}
 
             {episodeStatus === 'failed' && (
-              <div className="p-10 text-center bg-rose-500/10 rounded-2xl border border-rose-500/30 space-y-3">
+              <div className="p-10 text-center bg-rose-500/10 rounded-xl border border-rose-500/30 space-y-3">
                 <p className="font-semibold text-rose-500 text-sm">Bölümler yüklenemedi. Yayıncının RSS sunucusuna veya akışına ulaşılamadı.</p>
                 <button
                   onClick={() => loadEpisodesForShow(selectedShow)}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs inline-flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs inline-flex items-center gap-2 transition-colors active:scale-95 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                   <span>Tekrar Dene</span>
@@ -962,18 +951,18 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             )}
 
             {episodeStatus === 'empty' && (
-              <div className="p-12 text-center bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-1">
+              <div className="p-12 text-center bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-1">
                 <p className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm">Bu podcast kanalında henüz yayınlanmış bölüm bulunmuyor.</p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">Yayıncı henüz RSS akışına geçerli bir ses dosyası eklememiş olabilir.</p>
               </div>
             )}
 
             {episodeStatus === 'success' && filteredEpisodes.length === 0 && (
-              <div className="p-10 text-center bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-3">
+              <div className="p-10 text-center bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <p className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm">Bu filtreye uygun bölüm bulunamadı.</p>
                 <button
                   onClick={() => setEpisodeFilter('all')}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer"
                 >
                   Tüm Bölümleri Göster
                 </button>
@@ -988,7 +977,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               return (
                 <div
                   key={ep.id}
-                  className={`p-4 md:p-5 rounded-2xl border transition-all ${
+                  className={`p-4 md:p-5 rounded-xl border transition-colors ${
                     isThisPlaying
                       ? 'bg-emerald-500/10 border-emerald-500/60'
                       : epState.hasProgress
@@ -1052,7 +1041,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                                 cancelDownloadEpisode(ep.id);
                               }}
                               title={`İndiriliyor: %${activeDl.progressPct} (İptal etmek için tıkla)`}
-                              className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-rose-500/20 border border-emerald-500/40 hover:border-rose-500/40 text-emerald-500 hover:text-rose-500 font-mono tabular-nums text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                              className="px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-rose-500/20 border border-emerald-500/40 hover:border-rose-500/40 text-emerald-500 hover:text-rose-500 font-mono tabular-nums text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500" strokeWidth={1.5} />
                               <span>%{activeDl.progressPct} (Dur)</span>
@@ -1064,7 +1053,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                           <button
                             onClick={(e) => handleDownloadToggle(ep, e)}
                             title={isDownloaded ? "Çevrimdışı İndirildi (Tıkla ve Sil)" : "Çevrimdışı İndir (İnternetsiz Dinle)"}
-                            className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
+                            className={`p-2.5 rounded-lg border transition-colors cursor-pointer ${
                               isDownloaded
                                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
                                 : 'bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 hover:text-emerald-500 border-zinc-200 dark:border-zinc-700'
@@ -1083,7 +1072,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                             onToggleFavoriteEpisode(ep);
                           }}
                           title={(favoriteEpisodes || []).some(e => e && e.id === ep.id) ? "Favorilerden Çıkar" : "Favorilere Ekle"}
-                          className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
+                          className={`p-2.5 rounded-lg border transition-colors cursor-pointer ${
                             (favoriteEpisodes || []).some(e => e && e.id === ep.id)
                               ? 'bg-rose-500/15 text-rose-500 border-rose-500/40 hover:bg-rose-500/25'
                               : 'bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 hover:text-rose-500 border-zinc-200 dark:border-zinc-700'
@@ -1097,7 +1086,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       <button
                         onClick={(e) => handleToggleCompleted(ep, e)}
                         title={epState.isCompleted ? "Tamamlandı olarak işaretlendi (Tıkla ve sıfırla)" : "Tamamlandı olarak işaretle"}
-                        className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        className={`p-2.5 rounded-lg border transition-colors cursor-pointer ${
                           epState.isCompleted
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
                             : 'bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 hover:text-emerald-500 border-zinc-200 dark:border-zinc-700'
@@ -1109,7 +1098,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       {/* Main Play/Resume Button */}
                       <button
                         onClick={() => onPlayEpisode(ep, showEpisodes)}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 active:scale-95 cursor-pointer ${
+                        className={`px-4 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors shrink-0 active:scale-95 cursor-pointer ${
                           isThisPlaying || epState.hasProgress
                             ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
                             : 'bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500 hover:text-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500'
@@ -1151,9 +1140,9 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                         )}
                         <span>%{epState.pct}</span>
                       </div>
-                      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
                         <div
-                          className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                          className="h-full bg-emerald-500 rounded-sm transition-all duration-300"
                           style={{ width: `${epState.pct}%` }}
                         />
                       </div>
@@ -1174,7 +1163,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-10 max-w-7xl mx-auto pb-56 sm:pb-48 md:pb-40">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-white dark:bg-[#18181B] p-6 md:p-8 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+      <div className="rounded-xl bg-white dark:bg-[#18181B] p-6 md:p-8 border border-zinc-200 dark:border-zinc-800">
         <div className="max-w-3xl space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wide border border-emerald-500/25">
@@ -1183,7 +1172,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
             <button
               onClick={() => setIsWrappedOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500/15 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500/35 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500/15 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500/35 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-xs flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer"
             >
               <BarChart2 className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} />
               <span>Podcast Wrapped & Isı Haritası</span>
@@ -1207,12 +1196,12 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Podcast veya konu ara (örn: felsefe, haber)..."
-                className="w-full pl-10 pr-4 py-2.5 bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-colors"
               />
             </div>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm rounded-xl transition-all active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
+              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm rounded-lg transition-colors active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
             >
               Ara
             </button>
@@ -1226,7 +1215,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 <button
                   key={cat.id}
                   onClick={() => handleCategorySelect(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all active:scale-95 border cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors active:scale-95 border cursor-pointer ${
                     isActive
                       ? 'bg-emerald-500 text-zinc-950 border-emerald-500 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] hover:bg-zinc-200/80 dark:hover:bg-[#2a2a30] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700/80'
@@ -1245,7 +1234,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         {/* Header & Controls Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
               <Clock className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <div>
@@ -1261,10 +1250,10 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
           {savedHistoryList.length > 0 && (
             <div className="flex items-center gap-2 self-start sm:self-auto">
               {/* Layout toggle */}
-              <div className="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+              <div className="flex items-center p-1 rounded-lg bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
                 <button
                   onClick={() => setHistoryLayout('carousel')}
-                  className={`p-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                     historyLayout === 'carousel'
                       ? 'bg-emerald-500 text-zinc-950'
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1275,7 +1264,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 </button>
                 <button
                   onClick={() => setHistoryLayout('grid')}
-                  className={`p-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                     historyLayout === 'grid'
                       ? 'bg-emerald-500 text-zinc-950'
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1288,7 +1277,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
               <button
                 onClick={handleClearAllHistory}
-                className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Tüm dinleme geçmişini sıfırla"
               >
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -1299,7 +1288,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         </div>
 
         {savedHistoryList.length === 0 ? (
-          <div className="bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 text-center space-y-2 shadow-sm">
+          <div className="bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-8 text-center space-y-2">
             <Clock className="w-8 h-8 text-zinc-400 mx-auto opacity-60" strokeWidth={1.5} />
             <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               Henüz dinlenmiş podcast bölümünüz bulunmuyor
@@ -1312,32 +1301,21 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
           <div className="space-y-5">
             {/* Featured "Son Kaldığın Bölüm" Hero Resume Card */}
             {latestResumeItem && historyFilter !== 'completed' && (
-              <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#18181B] border border-emerald-500/35 p-5 shadow-sm group">
+              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#18181B] border border-emerald-500/35 p-5 group">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0">
-                      {currentEpisodeId === latestResumeItem.episode.id && isPlaying && latestResumeItem.episode.coverUrl && (
-                        <img
-                          src={latestResumeItem.episode.coverUrl}
-                          alt=""
-                          aria-hidden="true"
-                          referrerPolicy="no-referrer"
-                          className="absolute -inset-2 w-[calc(100%+1rem)] h-[calc(100%+1rem)] object-cover blur-xl opacity-35 pointer-events-none rounded-2xl"
-                        />
-                      )}
-                      <div className="relative z-10 w-full h-full rounded-xl overflow-hidden shadow-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-[#222226]">
-                        <PodcastArtwork
-                          src={latestResumeItem.episode.coverUrl}
-                          alt={latestResumeItem.episode.title}
-                          iconClassName="w-7 h-7 text-zinc-400 dark:text-zinc-500"
-                        />
-                        <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                          {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
-                            <Pause className="w-7 h-7 text-emerald-400 fill-current" strokeWidth={1.5} />
-                          ) : (
-                            <Play className="w-7 h-7 text-white fill-current ml-0.5" strokeWidth={1.5} />
-                          )}
-                        </div>
+                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-[#222226]">
+                      <PodcastArtwork
+                        src={latestResumeItem.episode.coverUrl}
+                        alt={latestResumeItem.episode.title}
+                        iconClassName="w-7 h-7 text-zinc-400 dark:text-zinc-500"
+                      />
+                      <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+                        {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
+                          <Pause className="w-7 h-7 text-emerald-400 fill-current" strokeWidth={1.5} />
+                        ) : (
+                          <Play className="w-7 h-7 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                        )}
                       </div>
                     </div>
 
@@ -1360,9 +1338,9 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
                       {/* Progress bar */}
                       <div className="pt-1 space-y-1 max-w-md">
-                        <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
                           <div
-                            className="h-full bg-emerald-500 rounded-full transition-all"
+                            className="h-full bg-emerald-500 rounded-sm transition-all"
                             style={{
                               width: `${Math.min(99, Math.round(((latestResumeItem.entry?.timeSeconds || 0) / (latestResumeItem.episode.durationSeconds || latestResumeItem.entry?.durationSeconds || 1)) * 100))}%`
                             }}
@@ -1382,7 +1360,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-200 dark:border-zinc-800">
                     <button
                       onClick={() => onPlayEpisode(latestResumeItem.episode)}
-                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
                         <>
@@ -1398,7 +1376,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                     </button>
                     <button
                       onClick={(e) => handleRemoveHistoryItem(latestResumeItem.episode.id, e)}
-                      className="p-2.5 rounded-xl bg-zinc-100 dark:bg-[#222226] hover:bg-rose-500/15 hover:text-rose-500 text-zinc-400 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-lg bg-zinc-100 dark:bg-[#222226] hover:bg-rose-500/15 hover:text-rose-500 text-zinc-400 transition-colors cursor-pointer"
                       title="Geçmişten Kaldır"
                     >
                       <X className="w-4 h-4" strokeWidth={1.5} />
@@ -1413,7 +1391,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full touch-pan-x overscroll-x-contain">
                 <button
                   onClick={() => setHistoryFilter('in-progress')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
                     historyFilter === 'in-progress'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1425,7 +1403,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
                 <button
                   onClick={() => setHistoryFilter('completed')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
                     historyFilter === 'completed'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1437,7 +1415,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
                 <button
                   onClick={() => setHistoryFilter('all')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
                     historyFilter === 'all'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1493,7 +1471,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                     <div
                       key={ep.id}
                       onClick={() => onPlayEpisode(ep)}
-                      className={`w-64 md:w-72 shrink-0 snap-start flex flex-col justify-between p-4 rounded-2xl border cursor-pointer transition-all relative group shadow-sm ${
+                      className={`w-64 md:w-72 shrink-0 snap-start flex flex-col justify-between p-4 rounded-xl border cursor-pointer transition-colors relative group ${
                         isThisPlaying
                           ? 'bg-emerald-500/10 border-emerald-500/60'
                           : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border-zinc-200 dark:border-zinc-800'
@@ -1509,31 +1487,20 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       </button>
 
                       <div className="flex items-center gap-3">
-                        <div className="relative w-12 h-12 shrink-0">
-                          {isThisPlaying && ep.coverUrl && (
-                            <img
-                              src={ep.coverUrl}
-                              alt=""
-                              aria-hidden="true"
-                              referrerPolicy="no-referrer"
-                              className="absolute -inset-1.5 w-[calc(100%+0.75rem)] h-[calc(100%+0.75rem)] object-cover blur-lg opacity-40 pointer-events-none rounded-2xl"
-                            />
-                          )}
-                          <div className="relative z-10 w-full h-full rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226]">
-                            <PodcastArtwork
-                              src={ep.coverUrl}
-                              alt={ep.title}
-                              iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
-                            />
-                            <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                              {isThisPlaying ? (
-                                <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
-                              ) : isCompleted ? (
-                                <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
-                              ) : (
-                                <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
-                              )}
-                            </div>
+                        <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
+                          <PodcastArtwork
+                            src={ep.coverUrl}
+                            alt={ep.title}
+                            iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
+                          />
+                          <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+                            {isThisPlaying ? (
+                              <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
+                            ) : isCompleted ? (
+                              <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                            ) : (
+                              <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                            )}
                           </div>
                         </div>
 
@@ -1548,9 +1515,9 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       </div>
 
                       <div className="mt-3.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                        <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
                           <div
-                            className="h-full bg-emerald-500 rounded-full"
+                            className="h-full bg-emerald-500 rounded-sm"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -1590,37 +1557,26 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       <div
                         key={ep.id}
                         onClick={() => onPlayEpisode(ep)}
-                        className={`flex items-center gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all relative group shadow-sm ${
+                        className={`flex items-center gap-3.5 p-3.5 rounded-xl border cursor-pointer transition-colors relative group ${
                           isThisPlaying
                             ? 'bg-emerald-500/10 border-emerald-500/60'
                             : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border-zinc-200 dark:border-zinc-800'
                         }`}
                       >
-                        <div className="relative w-12 h-12 shrink-0">
-                          {isThisPlaying && ep.coverUrl && (
-                            <img
-                              src={ep.coverUrl}
-                              alt=""
-                              aria-hidden="true"
-                              referrerPolicy="no-referrer"
-                              className="absolute -inset-1.5 w-[calc(100%+0.75rem)] h-[calc(100%+0.75rem)] object-cover blur-lg opacity-40 pointer-events-none rounded-2xl"
-                            />
-                          )}
-                          <div className="relative z-10 w-full h-full rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226]">
-                            <PodcastArtwork
-                              src={ep.coverUrl}
-                              alt={ep.title}
-                              iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
-                            />
-                            <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                              {isThisPlaying ? (
-                                <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
-                              ) : isCompleted ? (
-                                <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
-                              ) : (
-                                <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
-                              )}
-                            </div>
+                        <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
+                          <PodcastArtwork
+                            src={ep.coverUrl}
+                            alt={ep.title}
+                            iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
+                          />
+                          <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+                            {isThisPlaying ? (
+                              <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
+                            ) : isCompleted ? (
+                              <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                            ) : (
+                              <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                            )}
                           </div>
                         </div>
 
@@ -1632,9 +1588,9 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                             {ep.showTitle || 'Podcast'}
                           </p>
                           <div className="space-y-1">
-                            <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                            <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
                               <div
-                                className="h-full bg-emerald-500 rounded-full"
+                                className="h-full bg-emerald-500 rounded-sm"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -1671,7 +1627,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   <div className="text-center pt-2">
                     <button
                       onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-                      className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-[#222226] dark:hover:bg-[#2a2a30] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-[#222226] dark:hover:bg-[#2a2a30] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {isHistoryExpanded ? (
                         <>Daralt</>
@@ -1689,15 +1645,15 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
       {loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="bg-white dark:bg-[#18181B] rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800 animate-pulse space-y-3">
-              <div className="aspect-square bg-zinc-200 dark:bg-[#222226] rounded-xl" />
+            <div key={n} className="bg-white dark:bg-[#18181B] rounded-xl p-4 border border-zinc-200 dark:border-zinc-800 animate-pulse space-y-3">
+              <div className="aspect-square bg-zinc-200 dark:bg-[#222226] rounded-lg" />
               <div className="h-4 bg-zinc-200 dark:bg-[#222226] rounded w-3/4" />
               <div className="h-3 bg-zinc-200 dark:bg-[#222226] rounded w-1/2" />
             </div>
           ))}
         </div>
       ) : podcasts.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-3 p-8">
+        <div className="text-center py-16 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3 p-8">
           <Mic className="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
           <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Podcast Bulunamadı</h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Arama sorgunuzu değiştirmeyi deneyin.</p>
@@ -1721,7 +1677,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 <span className="text-zinc-400 text-[11px] font-medium hidden sm:inline mr-1">Sıralama:</span>
                 <button
                   onClick={() => setCatalogSort('newest')}
-                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     catalogSort === 'newest'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1732,7 +1688,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 </button>
                 <button
                   onClick={() => setCatalogSort('popular')}
-                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                     catalogSort === 'popular'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1742,7 +1698,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 </button>
                 <button
                   onClick={() => setCatalogSort('az')}
-                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                     catalogSort === 'az'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -1763,10 +1719,10 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   <div
                     key={show.id}
                     onClick={() => handleOpenShow(show)}
-                    className="group bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between relative overflow-hidden"
+                    className="group bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-xl p-4 transition-colors duration-200 cursor-pointer flex flex-col justify-between relative overflow-hidden"
                   >
                     <div className="space-y-3">
-                      <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226]">
+                      <div className="relative aspect-square rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
                         <PodcastArtwork
                           src={show.coverUrl}
                           alt={show.title}
@@ -1775,14 +1731,14 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                           iconClassName="w-12 h-12 text-zinc-400 dark:text-zinc-500"
                         />
                         <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="w-12 h-12 bg-emerald-500 text-zinc-950 rounded-full shadow-lg flex items-center justify-center transform translate-y-2 group-hover:translate-y-0 transition-all font-bold">
+                          <span className="w-11 h-11 bg-emerald-500 text-zinc-950 rounded-lg flex items-center justify-center transform translate-y-1 group-hover:translate-y-0 transition-transform font-bold">
                             <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.5} />
                           </span>
                         </div>
 
                         {/* Category badge on cover */}
                         <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-black/75 text-emerald-400 border border-white/10 uppercase tracking-wide">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-zinc-950/85 text-emerald-400 border border-zinc-800 uppercase tracking-wide">
                             {show.category || 'Podcast'}
                           </span>
                         </div>
@@ -1795,10 +1751,10 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                               onToggleFavoritePodcast(show);
                             }}
                             title={favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl)) ? "Favorilerden Çıkar" : "Favorilere Ekle"}
-                            className={`absolute top-2.5 left-2.5 p-2 rounded-full transition-all z-10 cursor-pointer ${
+                            className={`absolute top-2.5 left-2.5 p-2 rounded-lg border transition-colors z-10 cursor-pointer ${
                               favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl))
-                                ? 'bg-rose-500 text-white'
-                                : 'bg-black/60 hover:bg-rose-500 text-white opacity-85 hover:opacity-100'
+                                ? 'bg-rose-500 border-rose-500 text-white'
+                                : 'bg-zinc-950/80 border-zinc-800 hover:bg-rose-500 hover:border-rose-500 text-white opacity-90 hover:opacity-100'
                             }`}
                           >
                             <Heart className={`w-3.5 h-3.5 ${favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl)) ? 'fill-current' : ''}`} strokeWidth={1.5} />
@@ -1811,7 +1767,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                             <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> {completedInShow.length} Dinlendi
                           </div>
                         ) : listenedInShow.length > 0 ? (
-                          <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 text-emerald-400 border border-emerald-500/35 font-semibold text-[10px] flex items-center gap-1">
+                          <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-zinc-950/85 text-emerald-400 border border-emerald-500/35 font-semibold text-[10px] flex items-center gap-1">
                             <Clock className="w-3 h-3" strokeWidth={1.5} /> Devam Ediyor
                           </div>
                         ) : null}
@@ -1848,7 +1804,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 <button
                   onClick={loadMorePodcasts}
                   disabled={loadingMore}
-                  className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-bold rounded-xl transition-all inline-flex items-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
+                  className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-bold rounded-lg transition-colors inline-flex items-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
                 >
                   {loadingMore ? (
                     <>

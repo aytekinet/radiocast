@@ -222,11 +222,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[10000] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-2xl bg-white dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-700 rounded-xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Search Input Bar */}
@@ -297,7 +297,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           onPlayStation(station);
                           onClose();
                         }}
-                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
+                        className="flex items-center justify-between p-3 rounded-lg bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {station.favicon ? (
@@ -359,7 +359,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                             window.dispatchEvent(new CustomEvent('openPodcastShow', { detail: { show: targetShow } }));
                             onClose();
                           }}
-                          className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
+                          className="flex items-center justify-between p-3 rounded-lg bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             {pod.coverUrl ? (
@@ -410,7 +410,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           onSelectCountry(c.code);
                           onClose();
                         }}
-                        className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
+                        className="flex items-center gap-2.5 p-3 rounded-lg bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
                       >
                         <span className="text-lg">{c.flag}</span>
                         <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">

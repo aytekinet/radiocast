@@ -12,17 +12,17 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-6 text-zinc-900 dark:text-zinc-100 overflow-hidden"
+        className="relative w-full max-w-md bg-white dark:bg-[#18181B] rounded-xl border border-zinc-300 dark:border-zinc-700 p-6 space-y-6 text-zinc-900 dark:text-zinc-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 shrink-0">
               <Smartphone className="w-6 h-6" strokeWidth={1.5} />
             </div>
             <div>
@@ -36,7 +36,7 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-zinc-100 dark:bg-[#222226] text-zinc-400 hover:text-zinc-700 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-zinc-100 dark:bg-[#222226] text-zinc-400 hover:text-zinc-700 dark:hover:text-white transition-colors cursor-pointer"
             title="Kapat"
           >
             <X className="w-5 h-5" strokeWidth={1.5} />
@@ -44,7 +44,7 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
         </div>
 
         {/* Informative alert box */}
-        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
+        <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
           <p className="font-semibold">Apple iOS (Safari) Güvenlik Gereksinimi:</p>
           <p className="leading-relaxed opacity-90">
             iPhone cihazlarda uygulamalar doğrudan yükleme butonu yerine Safari'nin <b>"Ana Ekrana Ekle"</b> özelliği ile kurulur.
@@ -54,8 +54,8 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
         {/* Steps */}
         <div className="space-y-3 pt-1">
           {/* Step 1 */}
-          <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
-            <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
+          <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
               1
             </div>
             <div className="space-y-1 text-xs">
@@ -69,8 +69,8 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
           </div>
 
           {/* Step 2 */}
-          <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
-            <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
+          <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
               2
             </div>
             <div className="space-y-1 text-xs">
@@ -84,8 +84,8 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
           </div>
 
           {/* Step 3 */}
-          <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
-            <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
+          <div className="flex items-start gap-3.5 p-3.5 rounded-lg bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
               3
             </div>
             <div className="space-y-1 text-xs">
@@ -109,7 +109,7 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
         {/* Action button */}
         <button
           onClick={onClose}
-          className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold text-xs transition-colors cursor-pointer"
+          className="w-full py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold text-xs transition-colors cursor-pointer"
         >
           Anladım, Kapat
         </button>
