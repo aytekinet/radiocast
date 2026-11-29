@@ -68,6 +68,40 @@ function formatPodcastCardDate(millis?: number): string {
   }
 }
 
+const PodcastArtwork: React.FC<{
+  src?: string;
+  alt: string;
+  className?: string;
+  iconClassName?: string;
+  loading?: 'lazy' | 'eager';
+}> = ({ src, alt, className = 'w-full h-full object-cover', iconClassName = 'w-8 h-8 text-zinc-400 dark:text-zinc-500', loading }) => {
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  if (!src || hasError) {
+    return (
+      <div className="w-full h-full bg-zinc-200 dark:bg-[#222226] flex items-center justify-center">
+        <Mic className={iconClassName} strokeWidth={1.5} />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setHasError(true)}
+      className={className}
+    />
+  );
+};
+
 interface PodcastViewProps {
   currentEpisodeId: string | null;
   isPlaying: boolean;
@@ -255,7 +289,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
       title: 'Podcast Serisi',
       publisher: 'Podcast',
       feedUrl: '',
-      coverUrl: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&q=80',
+      coverUrl: '',
       category: 'Podcast',
       description: 'Podcast bölümleri yükleniyor...',
       episodes: []
@@ -611,7 +645,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             showTitle: recentMatch.subtitle || 'Podcast',
             description: recentMatch.podcastEpisode?.description || '',
             audioUrl: recentMatch.podcastEpisode?.audioUrl || '',
-            coverUrl: recentMatch.coverUrl || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80',
+            coverUrl: recentMatch.coverUrl || '',
             durationSeconds: entry?.durationSeconds || recentMatch.podcastEpisode?.durationSeconds || 0,
             publishedDate: recentMatch.podcastEpisode?.publishedDate || '',
             category: recentMatch.podcastEpisode?.category || 'Podcast'
@@ -626,7 +660,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             showTitle: 'Podcast',
             description: '',
             audioUrl: '',
-            coverUrl: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80',
+            coverUrl: '',
             durationSeconds: entry?.durationSeconds || 0,
             publishedDate: '',
             category: 'Podcast'
@@ -703,26 +737,28 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
       }
     }
 
+    const activePlayingInShow = showEpisodes.some(ep => ep.id === currentEpisodeId && isPlaying);
+
     return (
-      <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto pb-56 sm:pb-48 md:pb-40">
+      <div className="p-4 md:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto pb-56 sm:pb-48 md:pb-40">
         {/* Back Button & General Stats */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={handleBackToShows}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-amber-500 text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold transition-all shadow-sm active:scale-95 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 text-amber-500" />
+            <ArrowLeft className="w-4 h-4 text-emerald-500" strokeWidth={1.5} />
             <span>Tüm Podcast Serilerine Dön</span>
           </button>
 
           {(completedCount > 0 || inProgressCount > 0) && (
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-teal-500 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> {completedCount} Tamamlandı
+            <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} /> {completedCount} Tamamlandı
               </span>
               {inProgressCount > 0 && (
-                <span className="font-bold text-amber-500 flex items-center gap-1">
-                  • <Clock className="w-3.5 h-3.5" /> {inProgressCount} Devam Ediyor
+                <span className="font-semibold text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+                  • <Clock className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> {inProgressCount} Devam Ediyor
                 </span>
               )}
             </div>
@@ -730,23 +766,35 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         </div>
 
         {/* Show Banner Info */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 shadow-md flex flex-col md:flex-row items-start md:items-center gap-6">
-          <img
-            src={selectedShow.coverUrl}
-            alt={selectedShow.title}
-            referrerPolicy="no-referrer"
-            onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&q=80'; }}
-            className="w-32 h-32 md:w-40 md:h-40 rounded-2xl object-cover shadow-lg shrink-0 border border-zinc-200 dark:border-zinc-800"
-          />
-          <div className="space-y-3 flex-1 min-w-0">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold border border-amber-500/30">
-              <Mic className="w-3.5 h-3.5 text-amber-500" />
+        <div className="relative overflow-hidden p-6 md:p-7 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col md:flex-row items-start md:items-center gap-6">
+          <div className="relative w-32 h-32 md:w-40 md:h-40 shrink-0">
+            {activePlayingInShow && selectedShow.coverUrl && (
+              <img
+                src={selectedShow.coverUrl}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] object-cover blur-2xl opacity-30 scale-110 pointer-events-none rounded-3xl"
+              />
+            )}
+            <div className="relative z-10 w-full h-full rounded-xl overflow-hidden shadow-md border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#222226]">
+              <PodcastArtwork
+                src={selectedShow.coverUrl}
+                alt={selectedShow.title}
+                iconClassName="w-10 h-10 text-zinc-400 dark:text-zinc-500"
+              />
+            </div>
+          </div>
+
+          <div className="relative z-10 space-y-3 flex-1 min-w-0">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/25">
+              <Mic className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} />
               <span>{selectedShow.publisher || 'Podcast Serisi'}</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-black text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
               {selectedShow.title}
             </h1>
-            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3">
+            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-3">
               {selectedShow.description}
             </p>
 
@@ -755,9 +803,9 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               {showEpisodes.length > 0 && (
                 <button
                   onClick={() => onPlayEpisode(showEpisodes[0], showEpisodes)}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
                 >
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                  <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                   <span>En Son Bölümü Dinle ({showEpisodes[0].publishedDate || 'Güncel'})</span>
                 </button>
               )}
@@ -765,13 +813,13 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               {onToggleFavoritePodcast && (
                 <button
                   onClick={() => onToggleFavoritePodcast(selectedShow)}
-                  className={`px-4 py-2.5 rounded-xl border text-xs md:text-sm font-bold flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${
+                  className={`px-4 py-2.5 rounded-xl border text-xs md:text-sm font-semibold flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${
                     favoritePodcasts.some(p => (p.id || p.feedUrl) === (selectedShow.id || selectedShow.feedUrl))
-                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-500 hover:bg-rose-500/25 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:text-rose-500'
+                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-500 hover:bg-rose-500/25'
+                      : 'bg-zinc-100 dark:bg-[#222226] border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:text-rose-500'
                   }`}
                 >
-                  <Heart className={`w-4 h-4 ${favoritePodcasts.some(p => (p.id || p.feedUrl) === (selectedShow.id || selectedShow.feedUrl)) ? 'fill-rose-500 text-rose-500' : ''}`} />
+                  <Heart className={`w-4 h-4 ${favoritePodcasts.some(p => (p.id || p.feedUrl) === (selectedShow.id || selectedShow.feedUrl)) ? 'fill-rose-500 text-rose-500' : ''}`} strokeWidth={1.5} />
                   <span>{favoritePodcasts.some(p => (p.id || p.feedUrl) === (selectedShow.id || selectedShow.feedUrl)) ? 'Favorilerimde' : 'Favorilere Ekle'}</span>
                 </button>
               )}
@@ -781,73 +829,73 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
         {/* Smart Banner: Active Resume or Next Recommended Episode */}
         {activeResumeEp && (
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border border-amber-500/40 shadow-sm space-y-3">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#18181B] border border-emerald-500/35 shadow-sm space-y-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-1 flex-1 min-w-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider shadow-sm">
-                  <Clock className="w-3 h-3 fill-current" /> Kaldığın Yerden Devam Et
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500 text-zinc-950 font-bold text-[10px] uppercase tracking-wider">
+                  <Clock className="w-3 h-3" strokeWidth={1.5} /> Kaldığın Yerden Devam Et
                 </span>
-                <h3 className="text-sm md:text-base font-black text-zinc-900 dark:text-zinc-100 line-clamp-1">
+                <h3 className="text-sm md:text-base font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1">
                   {activeResumeEp.title}
                 </h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Kaldığın yer: <strong className="text-amber-500">{formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)}</strong> / {formatDuration(activeResumeEp.durationSeconds)} (%{getEpisodeState(activeResumeEp).pct} tamamlandı)
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
+                  Kaldığın yer: <strong className="text-emerald-600 dark:text-emerald-400">{formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)}</strong> / {formatDuration(activeResumeEp.durationSeconds)} (%{getEpisodeState(activeResumeEp).pct})
                 </p>
               </div>
               <button
                 onClick={() => onPlayEpisode(activeResumeEp, showEpisodes)}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all active:scale-95 shrink-0 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-all active:scale-95 shrink-0 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-current ml-0.5" />
-                <span>Kaldığın Yerden Devam Et ({formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)})</span>
+                <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
+                <span>Devam Et ({formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)})</span>
               </button>
             </div>
-            <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-              <div className="h-full bg-amber-500 rounded-full transition-all duration-300" style={{ width: `${getEpisodeState(activeResumeEp).pct}%` }} />
+            <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+              <div className="h-full bg-emerald-500 rounded-full transition-all duration-300" style={{ width: `${getEpisodeState(activeResumeEp).pct}%` }} />
             </div>
           </div>
         )}
 
         {!activeResumeEp && recommendedNextEp && (
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-teal-500/15 via-teal-500/5 to-transparent border border-teal-500/40 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1 flex-1 min-w-0">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-teal-500 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider shadow-sm">
-                <CheckCircle2 className="w-3 h-3 fill-current" /> Sıradaki Bölüm Önerisi
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold text-[10px] uppercase tracking-wider">
+                <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Sıradaki Bölüm Önerisi
               </span>
-              <h3 className="text-sm md:text-base font-black text-zinc-900 dark:text-zinc-100 line-clamp-1">
+              <h3 className="text-sm md:text-base font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1">
                 {recommendedNextEp.title}
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                Önceki bölümü başarıyla tamamladınız. Bir sonraki bölüme doğrudan geçebilirsiniz!
+                Önceki bölümü başarıyla tamamladınız. Bir sonraki bölüme doğrudan geçebilirsiniz.
               </p>
             </div>
             <button
               onClick={() => onPlayEpisode(recommendedNextEp!, showEpisodes)}
-              className="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-zinc-950 font-black text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-teal-500/20 transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-all active:scale-95 shrink-0 cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current ml-0.5" />
+              <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
               <span>Sonraki Bölümü Başlat</span>
             </button>
           </div>
         )}
 
         {/* Episodes List Section */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-zinc-200 dark:border-zinc-800/80">
-            <div className="flex items-center gap-2">
-              <Headphones className="w-5 h-5 text-amber-500" />
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center gap-2.5">
+              <Headphones className="w-5 h-5 text-emerald-500" strokeWidth={1.5} />
               <h2 className="text-base md:text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 Podcast Bölümleri
               </h2>
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 dark:bg-[#121215] rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
               <button
                 onClick={() => setEpisodeFilter('all')}
-                className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
                   episodeFilter === 'all'
-                    ? 'bg-amber-500 text-zinc-950 shadow-sm'
+                    ? 'bg-emerald-500 text-zinc-950'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
@@ -856,33 +904,33 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               {inProgressCount > 0 && (
                 <button
                   onClick={() => setEpisodeFilter('in-progress')}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     episodeFilter === 'in-progress'
-                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
-                      : 'text-amber-600 dark:text-amber-400 hover:bg-amber-500/10'
+                      ? 'bg-emerald-500 text-zinc-950'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400'
                   }`}
                 >
-                  <Clock className="w-3 h-3" /> Yarıda Kalan ({inProgressCount})
+                  <Clock className="w-3.5 h-3.5" strokeWidth={1.5} /> Yarıda Kalan ({inProgressCount})
                 </button>
               )}
               {completedCount > 0 && (
                 <button
                   onClick={() => setEpisodeFilter('completed')}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     episodeFilter === 'completed'
-                      ? 'bg-teal-500 text-zinc-950 shadow-sm'
-                      : 'text-teal-600 dark:text-teal-400 hover:bg-teal-500/10'
+                      ? 'bg-emerald-500 text-zinc-950'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400'
                   }`}
                 >
-                  <CheckCircle2 className="w-3 h-3" /> Tamamlanan ({completedCount})
+                  <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Tamamlanan ({completedCount})
                 </button>
               )}
               {unplayedCount > 0 && (
                 <button
                   onClick={() => setEpisodeFilter('unplayed')}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
                     episodeFilter === 'unplayed'
-                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
+                      ? 'bg-emerald-500 text-zinc-950'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
@@ -892,40 +940,40 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {episodeStatus === 'loading' && (
-              <div className="p-12 text-center text-amber-500 font-bold flex flex-col items-center gap-3 bg-white dark:bg-zinc-900/50 rounded-2xl border border-zinc-200 dark:border-zinc-800">
-                <RefreshCw className="w-8 h-8 animate-spin" />
-                <p className="text-sm">Bölümler yükleniyor...</p>
+              <div className="p-12 text-center text-emerald-500 font-semibold flex flex-col items-center gap-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
+                <RefreshCw className="w-8 h-8 animate-spin" strokeWidth={1.5} />
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">Bölümler yükleniyor...</p>
               </div>
             )}
 
             {episodeStatus === 'failed' && (
-              <div className="p-10 text-center bg-red-500/10 rounded-2xl border border-red-500/30 space-y-3">
-                <p className="font-bold text-red-500 text-sm">Bölümler yüklenemedi. Yayıncının RSS sunucusuna veya akışına ulaşılamadı.</p>
+              <div className="p-10 text-center bg-rose-500/10 rounded-2xl border border-rose-500/30 space-y-3">
+                <p className="font-semibold text-rose-500 text-sm">Bölümler yüklenemedi. Yayıncının RSS sunucusuna veya akışına ulaşılamadı.</p>
                 <button
                   onClick={() => loadEpisodesForShow(selectedShow)}
-                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs inline-flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs inline-flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                   <span>Tekrar Dene</span>
                 </button>
               </div>
             )}
 
             {episodeStatus === 'empty' && (
-              <div className="p-12 text-center bg-zinc-50 dark:bg-zinc-900/50 rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-1">
-                <p className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">Bu podcast kanalında henüz yayınlanmış bölüm bulunmuyor.</p>
+              <div className="p-12 text-center bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-1">
+                <p className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm">Bu podcast kanalında henüz yayınlanmış bölüm bulunmuyor.</p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">Yayıncı henüz RSS akışına geçerli bir ses dosyası eklememiş olabilir.</p>
               </div>
             )}
 
             {episodeStatus === 'success' && filteredEpisodes.length === 0 && (
-              <div className="p-10 text-center bg-zinc-50 dark:bg-zinc-900/50 rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <p className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">Bu filtreye uygun bölüm bulunamadı.</p>
+              <div className="p-10 text-center bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-3">
+                <p className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm">Bu filtreye uygun bölüm bulunamadı.</p>
                 <button
                   onClick={() => setEpisodeFilter('all')}
-                  className="px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer"
                 >
                   Tüm Bölümleri Göster
                 </button>
@@ -940,49 +988,49 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               return (
                 <div
                   key={ep.id}
-                  className={`p-4 rounded-2xl border transition-all ${
+                  className={`p-4 md:p-5 rounded-2xl border transition-all ${
                     isThisPlaying
-                      ? 'bg-amber-500/10 border-amber-500 shadow-md shadow-amber-500/10'
-                      : epState.isCompleted
-                      ? 'bg-teal-500/5 dark:bg-teal-950/20 border-teal-500/30'
+                      ? 'bg-emerald-500/10 border-emerald-500/60'
                       : epState.hasProgress
-                      ? 'bg-amber-500/5 dark:bg-amber-950/20 border-amber-500/30'
-                      : 'bg-white dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700'
+                      ? 'bg-white dark:bg-[#18181B] border-emerald-500/30 hover:bg-zinc-50 dark:hover:bg-[#202024]'
+                      : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="space-y-1.5 flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
                         {idxInFullList === 0 ? (
-                          <span className="font-bold text-[10px] px-2 py-0.5 rounded-md bg-amber-500 text-zinc-950 flex items-center gap-1 shadow-sm">
-                            <Sparkles className="w-3 h-3 fill-current" /> En Son Bölüm (Güncel)
+                          <span className="font-bold text-[10px] px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 flex items-center gap-1">
+                            <Sparkles className="w-3 h-3" strokeWidth={1.5} /> En Son Bölüm
                           </span>
                         ) : (
-                          <span className="font-bold text-amber-500">Bölüm {showEpisodes.length - idxInFullList}</span>
+                          <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                            Bölüm {showEpisodes.length - idxInFullList}
+                          </span>
                         )}
 
                         {/* Status Badges */}
                         {epState.isCompleted ? (
-                          <span className="font-bold text-[10px] px-2.5 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-teal-500" /> Tamamlandı
+                          <span className="font-semibold text-[10px] px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-[#222226] text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-500" strokeWidth={1.5} /> Tamamlandı
                           </span>
                         ) : epState.hasProgress ? (
-                          <span className="font-bold text-[10px] px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-amber-500" /> Kaldığın Yer: {formatDuration(epState.savedSecs)} (%{epState.pct})
+                          <span className="font-mono tabular-nums font-semibold text-[10px] px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-emerald-500" strokeWidth={1.5} /> {formatDuration(epState.savedSecs)} (%{epState.pct})
                           </span>
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
+                          <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/80">
                             Dinlenmedi
                           </span>
                         )}
 
                         <span>•</span>
-                        <span className="flex items-center gap-1"><Calendar className="w-3 h-3 text-zinc-400" /> {ep.publishedDate}</span>
+                        <span className="flex items-center gap-1"><Calendar className="w-3 h-3 text-zinc-400" strokeWidth={1.5} /> {ep.publishedDate}</span>
                         <span>•</span>
-                        <span className="flex items-center gap-1"><Clock className="w-3 h-3 text-zinc-400" /> {formatDuration(ep.durationSeconds)}</span>
+                        <span className="flex items-center gap-1 font-mono tabular-nums"><Clock className="w-3 h-3 text-zinc-400" strokeWidth={1.5} /> {formatDuration(ep.durationSeconds)}</span>
                       </div>
 
-                      <h3 className={`text-sm md:text-base font-bold ${isThisPlaying ? 'text-amber-500' : epState.isCompleted ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-900 dark:text-zinc-100'}`}>
+                      <h3 className={`text-sm md:text-base font-bold ${isThisPlaying ? 'text-emerald-600 dark:text-emerald-400' : epState.isCompleted ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-900 dark:text-zinc-100'}`}>
                         {ep.title}
                       </h3>
                       <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
@@ -1004,9 +1052,9 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                                 cancelDownloadEpisode(ep.id);
                               }}
                               title={`İndiriliyor: %${activeDl.progressPct} (İptal etmek için tıkla)`}
-                              className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-red-500/20 border border-amber-500/40 hover:border-red-500/40 text-amber-500 hover:text-red-500 font-mono text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                              className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-rose-500/20 border border-emerald-500/40 hover:border-rose-500/40 text-emerald-500 hover:text-rose-500 font-mono tabular-nums text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
                             >
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500" strokeWidth={1.5} />
                               <span>%{activeDl.progressPct} (Dur)</span>
                             </button>
                           );
@@ -1018,11 +1066,11 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                             title={isDownloaded ? "Çevrimdışı İndirildi (Tıkla ve Sil)" : "Çevrimdışı İndir (İnternetsiz Dinle)"}
                             className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                               isDownloaded
-                                ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/40 hover:bg-teal-500/25'
-                                : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-400 hover:text-amber-500 border-zinc-200 dark:border-zinc-700'
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
+                                : 'bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 hover:text-emerald-500 border-zinc-200 dark:border-zinc-700'
                             }`}
                           >
-                            <DownloadCloud className={`w-4 h-4 ${isDownloaded ? 'text-teal-500' : ''}`} />
+                            <DownloadCloud className={`w-4 h-4 ${isDownloaded ? 'text-emerald-500' : ''}`} strokeWidth={1.5} />
                           </button>
                         );
                       })()}
@@ -1038,10 +1086,10 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                           className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                             (favoriteEpisodes || []).some(e => e && e.id === ep.id)
                               ? 'bg-rose-500/15 text-rose-500 border-rose-500/40 hover:bg-rose-500/25'
-                              : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-400 hover:text-rose-500 border-zinc-200 dark:border-zinc-700'
+                              : 'bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 hover:text-rose-500 border-zinc-200 dark:border-zinc-700'
                           }`}
                         >
-                          <Heart className={`w-4 h-4 ${(favoriteEpisodes || []).some(e => e && e.id === ep.id) ? 'fill-rose-500 text-rose-500' : ''}`} />
+                          <Heart className={`w-4 h-4 ${(favoriteEpisodes || []).some(e => e && e.id === ep.id) ? 'fill-rose-500 text-rose-500' : ''}`} strokeWidth={1.5} />
                         </button>
                       )}
 
@@ -1051,41 +1099,37 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                         title={epState.isCompleted ? "Tamamlandı olarak işaretlendi (Tıkla ve sıfırla)" : "Tamamlandı olarak işaretle"}
                         className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                           epState.isCompleted
-                            ? 'bg-teal-500/20 text-teal-600 dark:text-teal-400 border-teal-500/40 hover:bg-teal-500/30'
-                            : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-400 hover:text-teal-500 border-zinc-200 dark:border-zinc-700'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
+                            : 'bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 hover:text-emerald-500 border-zinc-200 dark:border-zinc-700'
                         }`}
                       >
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />
                       </button>
 
                       {/* Main Play/Resume Button */}
                       <button
                         onClick={() => onPlayEpisode(ep, showEpisodes)}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 active:scale-95 shadow-md cursor-pointer ${
-                          isThisPlaying
-                            ? 'bg-amber-500 text-zinc-950 shadow-amber-500/30'
-                            : epState.hasProgress
-                            ? 'bg-amber-500 text-zinc-950 hover:bg-amber-400 shadow-amber-500/20'
-                            : epState.isCompleted
-                            ? 'bg-zinc-100 dark:bg-zinc-800 hover:bg-teal-500 hover:text-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700'
-                            : 'bg-zinc-100 dark:bg-zinc-800 hover:bg-amber-500 hover:text-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700'
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 active:scale-95 cursor-pointer ${
+                          isThisPlaying || epState.hasProgress
+                            ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
+                            : 'bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500 hover:text-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500'
                         }`}
                       >
                         {isThisPlaying ? (
                           <>
-                            <Pause className="w-4 h-4 fill-current" /> Duraklat
+                            <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} /> Duraklat
                           </>
                         ) : epState.hasProgress ? (
                           <>
-                            <RotateCcw className="w-4 h-4" /> Devam Et ({formatDuration(epState.savedSecs)})
+                            <RotateCcw className="w-4 h-4" strokeWidth={1.5} /> Devam Et ({formatDuration(epState.savedSecs)})
                           </>
                         ) : epState.isCompleted ? (
                           <>
-                            <RotateCcw className="w-4 h-4" /> Yeniden Dinle
+                            <RotateCcw className="w-4 h-4" strokeWidth={1.5} /> Yeniden Dinle
                           </>
                         ) : (
                           <>
-                            <Play className="w-4 h-4 fill-current ml-0.5" /> Bölümü Dinle
+                            <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} /> Bölümü Dinle
                           </>
                         )}
                       </button>
@@ -1094,24 +1138,22 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
                   {/* Progress bar under episode */}
                   {(epState.hasProgress || epState.isCompleted) && (
-                    <div className="mt-3 pt-2 border-t border-zinc-200 dark:border-zinc-800/60 space-y-1">
-                      <div className="flex justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+                    <div className="mt-3.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
+                      <div className="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-medium font-mono tabular-nums">
                         {epState.isCompleted ? (
-                          <span className="text-teal-500 font-bold flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" /> Tüm bölüm dinlendi (%100)
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Tüm bölüm dinlendi (%100)
                           </span>
                         ) : (
-                          <span className="text-amber-500 font-bold flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> Kaldığın Yer: {formatDuration(epState.savedSecs)}
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                            <Clock className="w-3 h-3" strokeWidth={1.5} /> Kaldığın Yer: {formatDuration(epState.savedSecs)}
                           </span>
                         )}
                         <span>%{epState.pct}</span>
                       </div>
                       <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            epState.isCompleted ? 'bg-teal-500' : 'bg-amber-500'
-                          }`}
+                          className="h-full bg-emerald-500 rounded-full transition-all duration-300"
                           style={{ width: `${epState.pct}%` }}
                         />
                       </div>
@@ -1130,62 +1172,64 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
   // MAIN PODCAST SHOWS CATALOG VIEW
   // -------------------------------------------------------------
   return (
-    <div className="p-4 md:p-6 space-y-8 max-w-7xl mx-auto pb-56 sm:pb-48 md:pb-40">
+    <div className="p-4 md:p-6 lg:p-8 space-y-10 max-w-7xl mx-auto pb-56 sm:pb-48 md:pb-40">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-white/80 dark:bg-white/[0.03] p-6 md:p-8 border border-zinc-200/70 dark:border-white/[0.06] shadow-sm">
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 text-xs font-bold tracking-wide uppercase border border-teal-500/30">
-              <Mic className="w-3.5 h-3.5 text-teal-500" /> Canlı Apple Podcast Ağı
+      <div className="rounded-2xl bg-white dark:bg-[#18181B] p-6 md:p-8 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="max-w-3xl space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wide border border-emerald-500/25">
+              <Mic className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> Canlı Apple Podcast Ağı
             </div>
 
             <button
               onClick={() => setIsWrappedOpen(true)}
-              className="px-3.5 py-1.5 rounded-full bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 text-teal-600 dark:text-teal-300 font-bold text-xs flex items-center space-x-1.5 transition-all shadow-sm active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500/15 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500/35 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
             >
-              <BarChart2 className="w-3.5 h-3.5 text-teal-500" />
+              <BarChart2 className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} />
               <span>Podcast Wrapped & Isı Haritası</span>
             </button>
           </div>
-          <h1 className="text-2xl md:text-4xl font-black text-zinc-900 dark:text-white tracking-tight">
-            Türkiye Podcast Yayınları
-          </h1>
-          <p className="text-zinc-600 dark:text-zinc-300 text-xs md:text-sm leading-relaxed">
-            Popüler Türkçe podcast serilerini ve güncel bölümlerini doğrudan dinleyin. İleri-geri sarma, bölüm takip durumu ve otomatik kaldığın yerden devam etme özelliğinin tadını çıkarın.
-          </p>
+          <div className="space-y-2">
+            <h1 className="text-2xl md:text-4xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
+              Türkiye Podcast Yayınları
+            </h1>
+            <p className="text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed max-w-2xl">
+              Popüler Türkçe podcast serilerini ve güncel bölümlerini doğrudan dinleyin. İleri-geri sarma, bölüm takip durumu ve otomatik kaldığın yerden devam etme özelliğinin tadını çıkarın.
+            </p>
+          </div>
 
           {/* Search Box */}
-          <form onSubmit={handleSearch} className="flex items-center gap-2 pt-2 max-w-md">
+          <form onSubmit={handleSearch} className="flex items-center gap-2.5 pt-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" strokeWidth={1.5} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Podcast veya konu ara (örn: felsefe, haber)..."
-                className="w-full pl-10 pr-4 py-2.5 bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] rounded-full text-xs md:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-teal-500 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-all"
               />
             </div>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-teal-500 hover:bg-teal-400 text-zinc-950 font-bold text-xs md:text-sm rounded-full transition-all shadow-md active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
+              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm rounded-xl transition-all active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
             >
               Ara
             </button>
           </form>
 
           {/* Category Chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             {PODCAST_CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat.id;
               return (
                 <button
                   key={cat.id}
                   onClick={() => handleCategorySelect(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all active:scale-95 border cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all active:scale-95 border cursor-pointer ${
                     isActive
-                      ? 'bg-teal-500 text-zinc-950 border-teal-500 font-bold shadow-md shadow-teal-500/20'
-                      : 'bg-white dark:bg-white/[0.05] hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 border-zinc-200/70 dark:border-white/[0.06]'
+                      ? 'bg-emerald-500 text-zinc-950 border-emerald-500 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] hover:bg-zinc-200/80 dark:hover:bg-[#2a2a30] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700/80'
                   }`}
                 >
                   {cat.name}
@@ -1197,15 +1241,15 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
       </div>
 
       {/* Quick Resume & Podcast History Widget (At Top) */}
-      <section className="space-y-6 pb-6 border-b border-zinc-200 dark:border-zinc-800/80">
+      <section className="space-y-6 pb-8 border-b border-zinc-200 dark:border-zinc-800">
         {/* Header & Controls Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-500 dark:bg-amber-500/20">
-              <Clock className="w-5 h-5" />
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <Clock className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-zinc-100">
                 Dinleme Geçmişi ve Kaldığın Yerler
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -1217,37 +1261,37 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
           {savedHistoryList.length > 0 && (
             <div className="flex items-center gap-2 self-start sm:self-auto">
               {/* Layout toggle */}
-              <div className="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/60">
+              <div className="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
                 <button
                   onClick={() => setHistoryLayout('carousel')}
-                  className={`p-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`p-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     historyLayout === 'carousel'
-                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                   title="Yatay Kaydırıcı Görünümü"
                 >
-                  <List className="w-4 h-4" />
+                  <List className="w-4 h-4" strokeWidth={1.5} />
                 </button>
                 <button
                   onClick={() => setHistoryLayout('grid')}
-                  className={`p-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`p-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     historyLayout === 'grid'
-                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                   title="Kompakt Izgara Görünümü"
                 >
-                  <LayoutGrid className="w-4 h-4" />
+                  <LayoutGrid className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
 
               <button
                 onClick={handleClearAllHistory}
-                className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
                 title="Tüm dinleme geçmişini sıfırla"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Sıfırla</span>
               </button>
             </div>
@@ -1255,8 +1299,8 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         </div>
 
         {savedHistoryList.length === 0 ? (
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 text-center space-y-2 shadow-sm">
-            <Clock className="w-8 h-8 text-zinc-400 mx-auto opacity-50" />
+          <div className="bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 text-center space-y-2 shadow-sm">
+            <Clock className="w-8 h-8 text-zinc-400 mx-auto opacity-60" strokeWidth={1.5} />
             <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               Henüz dinlenmiş podcast bölümünüz bulunmuyor
             </p>
@@ -1266,38 +1310,48 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
           </div>
         ) : (
           <div className="space-y-5">
-            {/* Featured "Son Kaldığın Bölüm" Hero Resume Card (If active in-progress exists) */}
+            {/* Featured "Son Kaldığın Bölüm" Hero Resume Card */}
             {latestResumeItem && historyFilter !== 'completed' && (
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent dark:from-amber-500/20 dark:via-zinc-900/90 dark:to-zinc-900/60 border border-amber-500/30 p-4 md:p-5 shadow-sm group">
+              <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#18181B] border border-emerald-500/35 p-5 shadow-sm group">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 shadow-md border border-amber-500/20">
-                      <img
-                        src={latestResumeItem.episode.coverUrl || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80'}
-                        alt={latestResumeItem.episode.title}
-                        className="w-full h-full object-cover"
-                        onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80'; }}
-                      />
-                      <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                        {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
-                          <Pause className="w-7 h-7 text-amber-400 fill-current" />
-                        ) : (
-                          <Play className="w-7 h-7 text-white fill-current ml-0.5" />
-                        )}
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0">
+                      {currentEpisodeId === latestResumeItem.episode.id && isPlaying && latestResumeItem.episode.coverUrl && (
+                        <img
+                          src={latestResumeItem.episode.coverUrl}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          className="absolute -inset-2 w-[calc(100%+1rem)] h-[calc(100%+1rem)] object-cover blur-xl opacity-35 pointer-events-none rounded-2xl"
+                        />
+                      )}
+                      <div className="relative z-10 w-full h-full rounded-xl overflow-hidden shadow-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-[#222226]">
+                        <PodcastArtwork
+                          src={latestResumeItem.episode.coverUrl}
+                          alt={latestResumeItem.episode.title}
+                          iconClassName="w-7 h-7 text-zinc-400 dark:text-zinc-500"
+                        />
+                        <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+                          {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
+                            <Pause className="w-7 h-7 text-emerald-400 fill-current" strokeWidth={1.5} />
+                          ) : (
+                            <Play className="w-7 h-7 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-amber-500 text-zinc-950 flex items-center gap-1">
-                          <RotateCcw className="w-3 h-3" /> Son Kaldığın Yer
+                        <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-emerald-500 text-zinc-950 flex items-center gap-1">
+                          <RotateCcw className="w-3 h-3" strokeWidth={1.5} /> Son Kaldığın Yer
                         </span>
-                        <span className="text-xs text-amber-500 font-bold">
+                        <span className="text-xs text-emerald-600 dark:text-emerald-400 font-mono tabular-nums font-bold">
                           %{Math.min(99, Math.round(((latestResumeItem.entry?.timeSeconds || 0) / (latestResumeItem.episode.durationSeconds || latestResumeItem.entry?.durationSeconds || 1)) * 100))}
                         </span>
                       </div>
 
-                      <h3 className="text-sm md:text-base font-bold text-zinc-900 dark:text-white truncate">
+                      <h3 className="text-sm md:text-base font-bold text-zinc-900 dark:text-zinc-100 truncate">
                         {latestResumeItem.episode.title}
                       </h3>
                       <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
@@ -1308,13 +1362,13 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       <div className="pt-1 space-y-1 max-w-md">
                         <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-amber-500 rounded-full transition-all"
+                            className="h-full bg-emerald-500 rounded-full transition-all"
                             style={{
                               width: `${Math.min(99, Math.round(((latestResumeItem.entry?.timeSeconds || 0) / (latestResumeItem.episode.durationSeconds || latestResumeItem.entry?.durationSeconds || 1)) * 100))}%`
                             }}
                           />
                         </div>
-                        <div className="flex justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+                        <div className="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-medium font-mono tabular-nums">
                           <span>Kaldığın Süre: {formatDuration(latestResumeItem.entry?.timeSeconds || 0)}</span>
                           {latestResumeItem.episode.durationSeconds ? (
                             <span>Kalan: {formatDuration(Math.max(0, latestResumeItem.episode.durationSeconds - (latestResumeItem.entry?.timeSeconds || 0)))}</span>
@@ -1325,29 +1379,29 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   </div>
 
                   {/* Action buttons */}
-                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-amber-500/20">
+                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-200 dark:border-zinc-800">
                     <button
                       onClick={() => onPlayEpisode(latestResumeItem.episode)}
-                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md hover:shadow-amber-500/20 transition-all cursor-pointer"
+                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
                       {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
                         <>
-                          <Pause className="w-4 h-4 fill-current" />
+                          <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
                           <span>Duraklat</span>
                         </>
                       ) : (
                         <>
-                          <Play className="w-4 h-4 fill-current" />
+                          <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
                           <span>Devam Et ({formatDuration(latestResumeItem.entry?.timeSeconds || 0)})</span>
                         </>
                       )}
                     </button>
                     <button
                       onClick={(e) => handleRemoveHistoryItem(latestResumeItem.episode.id, e)}
-                      className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-red-500/10 hover:text-red-500 text-zinc-400 transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-zinc-100 dark:bg-[#222226] hover:bg-rose-500/15 hover:text-rose-500 text-zinc-400 transition-colors cursor-pointer"
                       title="Geçmişten Kaldır"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -1355,61 +1409,61 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             )}
 
             {/* Filter Tabs */}
-            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800/80 pb-2 max-w-full overflow-hidden">
-              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full touch-pan-x overscroll-x-contain">
+            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 max-w-full overflow-hidden">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full touch-pan-x overscroll-x-contain">
                 <button
                   onClick={() => setHistoryFilter('in-progress')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                     historyFilter === 'in-progress'
-                      ? 'bg-amber-500 text-zinc-950 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Kaldığım Yerler ({inProgressList.length})</span>
                 </button>
 
                 <button
                   onClick={() => setHistoryFilter('completed')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                     historyFilter === 'completed'
-                      ? 'bg-teal-500 text-zinc-950 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Tamamlananlar ({completedList.length})</span>
                 </button>
 
                 <button
                   onClick={() => setHistoryFilter('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                     historyFilter === 'all'
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5" />
+                  <Layers className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Tüm Geçmiş ({savedHistoryList.length})</span>
                 </button>
               </div>
 
               {/* Carousel navigation arrows */}
               {historyLayout === 'carousel' && displayHistoryList.length > 2 && (
-                <div className="hidden sm:flex items-center gap-1 shrink-0">
+                <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => scrollHistoryCarousel('left')}
-                    className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-amber-500 hover:text-zinc-950 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-300 hover:bg-emerald-500 hover:text-zinc-950 transition-colors cursor-pointer"
                     title="Sola Kaydır"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                   <button
                     onClick={() => scrollHistoryCarousel('right')}
-                    className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-amber-500 hover:text-zinc-950 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-300 hover:bg-emerald-500 hover:text-zinc-950 transition-colors cursor-pointer"
                     title="Sağa Kaydır"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 </div>
               )}
@@ -1417,7 +1471,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
             {/* Items View (Carousel or Grid) */}
             {displayHistoryList.length === 0 ? (
-              <div className="p-6 text-center text-xs text-zinc-500 dark:text-zinc-400 italic bg-zinc-50 dark:bg-zinc-900/40 rounded-xl border border-zinc-200 dark:border-zinc-800/50">
+              <div className="p-6 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800">
                 {historyFilter === 'in-progress' && 'Yarıda kalmış podcast bölümü bulunmuyor.'}
                 {historyFilter === 'completed' && 'Tamamlanmış podcast bölümü bulunmuyor.'}
                 {historyFilter === 'all' && 'Geçmiş listenizde hiç bölüm bulunmuyor.'}
@@ -1426,7 +1480,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               /* CAROUSEL MODE */
               <div
                 ref={historyCarouselRef}
-                className="flex gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x scroll-smooth max-w-full touch-pan-x overscroll-x-contain"
+                className="flex gap-4 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x scroll-smooth max-w-full touch-pan-x overscroll-x-contain"
               >
                 {displayHistoryList.map(({ episode: ep, entry }) => {
                   const savedSecs = entry?.timeSeconds || 0;
@@ -1439,72 +1493,80 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                     <div
                       key={ep.id}
                       onClick={() => onPlayEpisode(ep)}
-                      className={`w-64 md:w-72 shrink-0 snap-start flex flex-col justify-between p-3.5 rounded-2xl border cursor-pointer transition-all relative group shadow-sm ${
+                      className={`w-64 md:w-72 shrink-0 snap-start flex flex-col justify-between p-4 rounded-2xl border cursor-pointer transition-all relative group shadow-sm ${
                         isThisPlaying
-                          ? 'bg-amber-500/10 border-amber-500/50 shadow-amber-500/10'
-                          : isCompleted
-                          ? 'bg-teal-500/5 dark:bg-teal-950/20 border-teal-500/20 hover:border-teal-500/40'
-                          : 'bg-white dark:bg-zinc-900/80 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 border-zinc-200 dark:border-zinc-800'
+                          ? 'bg-emerald-500/10 border-emerald-500/60'
+                          : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border-zinc-200 dark:border-zinc-800'
                       }`}
                     >
                       {/* Top right delete x button */}
                       <button
                         onClick={(e) => handleRemoveHistoryItem(ep.id, e)}
-                        className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-zinc-900/80 hover:bg-red-500 text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer"
+                        className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-zinc-200 dark:bg-[#222226] hover:bg-rose-500 text-zinc-500 dark:text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer"
                         title="Geçmişten Kaldır"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </button>
 
                       <div className="flex items-center gap-3">
-                        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800">
-                          <img
-                            src={ep.coverUrl || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80'}
-                            alt={ep.title}
-                            className="w-full h-full object-cover"
-                            onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80'; }}
-                          />
-                          <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                            {isThisPlaying ? (
-                              <Pause className="w-5 h-5 text-amber-400 fill-current" />
-                            ) : isCompleted ? (
-                              <CheckCircle2 className="w-5 h-5 text-teal-400" />
-                            ) : (
-                              <Play className="w-5 h-5 text-white fill-current ml-0.5" />
-                            )}
+                        <div className="relative w-12 h-12 shrink-0">
+                          {isThisPlaying && ep.coverUrl && (
+                            <img
+                              src={ep.coverUrl}
+                              alt=""
+                              aria-hidden="true"
+                              referrerPolicy="no-referrer"
+                              className="absolute -inset-1.5 w-[calc(100%+0.75rem)] h-[calc(100%+0.75rem)] object-cover blur-lg opacity-40 pointer-events-none rounded-2xl"
+                            />
+                          )}
+                          <div className="relative z-10 w-full h-full rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226]">
+                            <PodcastArtwork
+                              src={ep.coverUrl}
+                              alt={ep.title}
+                              iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
+                            />
+                            <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+                              {isThisPlaying ? (
+                                <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
+                              ) : isCompleted ? (
+                                <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                              ) : (
+                                <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                              )}
+                            </div>
                           </div>
                         </div>
 
                         <div className="min-w-0 flex-1 pr-4">
-                          <h4 className="text-xs font-bold text-zinc-900 dark:text-white line-clamp-1 group-hover:text-amber-500 transition-colors">
+                          <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                             {ep.title}
                           </h4>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
                             {ep.showTitle || 'Podcast'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-3 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/60 space-y-1.5">
+                      <div className="mt-3.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
                         <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${isCompleted ? 'bg-teal-500' : 'bg-amber-500'}`}
+                            className="h-full bg-emerald-500 rounded-full"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <div className="flex justify-between items-center text-[10px] font-medium">
+                        <div className="flex justify-between items-center text-[10px] font-medium font-mono tabular-nums">
                           {isCompleted ? (
-                            <span className="text-teal-500 font-bold flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> Tamamlandı
+                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Tamamlandı
                             </span>
                           ) : savedSecs > 0 ? (
-                            <span className="text-amber-500 font-bold flex items-center gap-1">
-                              <Clock className="w-3 h-3" /> {formatDuration(savedSecs)}
+                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                              <Clock className="w-3 h-3" strokeWidth={1.5} /> {formatDuration(savedSecs)}
                             </span>
                           ) : (
-                            <span className="text-zinc-400 font-bold">Başlatıldı</span>
+                            <span className="text-zinc-400 font-semibold">Başlatıldı</span>
                           )}
-                          <span className={isCompleted ? 'text-teal-500 font-bold' : 'text-amber-500 font-bold'}>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                             %{pct}
                           </span>
                         </div>
@@ -1516,7 +1578,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             ) : (
               /* GRID MODE */
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {(isHistoryExpanded ? displayHistoryList : displayHistoryList.slice(0, 6)).map(({ episode: ep, entry }) => {
                     const savedSecs = entry?.timeSeconds || 0;
                     const dur = ep.durationSeconds || entry?.durationSeconds || 0;
@@ -1528,69 +1590,77 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       <div
                         key={ep.id}
                         onClick={() => onPlayEpisode(ep)}
-                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all relative group shadow-sm ${
+                        className={`flex items-center gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all relative group shadow-sm ${
                           isThisPlaying
-                            ? 'bg-amber-500/10 border-amber-500/50'
-                            : isCompleted
-                            ? 'bg-teal-500/5 dark:bg-teal-950/20 border-teal-500/20 hover:border-teal-500/40'
-                            : 'bg-white dark:bg-zinc-900/80 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 border-zinc-200 dark:border-zinc-800'
+                            ? 'bg-emerald-500/10 border-emerald-500/60'
+                            : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border-zinc-200 dark:border-zinc-800'
                         }`}
                       >
-                        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800">
-                          <img
-                            src={ep.coverUrl || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80'}
-                            alt={ep.title}
-                            className="w-full h-full object-cover"
-                            onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&q=80'; }}
-                          />
-                          <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                            {isThisPlaying ? (
-                              <Pause className="w-5 h-5 text-amber-400 fill-current" />
-                            ) : isCompleted ? (
-                              <CheckCircle2 className="w-5 h-5 text-teal-400" />
-                            ) : (
-                              <Play className="w-5 h-5 text-white fill-current ml-0.5" />
-                            )}
+                        <div className="relative w-12 h-12 shrink-0">
+                          {isThisPlaying && ep.coverUrl && (
+                            <img
+                              src={ep.coverUrl}
+                              alt=""
+                              aria-hidden="true"
+                              referrerPolicy="no-referrer"
+                              className="absolute -inset-1.5 w-[calc(100%+0.75rem)] h-[calc(100%+0.75rem)] object-cover blur-lg opacity-40 pointer-events-none rounded-2xl"
+                            />
+                          )}
+                          <div className="relative z-10 w-full h-full rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226]">
+                            <PodcastArtwork
+                              src={ep.coverUrl}
+                              alt={ep.title}
+                              iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
+                            />
+                            <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+                              {isThisPlaying ? (
+                                <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
+                              ) : isCompleted ? (
+                                <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                              ) : (
+                                <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                              )}
+                            </div>
                           </div>
                         </div>
 
                         <div className="flex-1 min-w-0 pr-6 space-y-1">
-                          <h4 className="text-xs font-bold text-zinc-900 dark:text-white line-clamp-1 group-hover:text-amber-500 transition-colors">
+                          <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                             {ep.title}
                           </h4>
-                          <p className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
                             {ep.showTitle || 'Podcast'}
                           </p>
                           <div className="space-y-1">
                             <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                               <div
-                                className={`h-full rounded-full ${isCompleted ? 'bg-teal-500' : 'bg-amber-500'}`}
+                                className="h-full bg-emerald-500 rounded-full"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
-                            <div className="flex justify-between text-[9px] font-medium">
+                            <div className="flex justify-between text-[10px] font-medium font-mono tabular-nums">
                               {isCompleted ? (
-                                <span className="text-teal-500 font-bold flex items-center gap-1">
-                                  <CheckCircle2 className="w-2.5 h-2.5" /> Tamamlandı
+                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                                  <CheckCircle2 className="w-2.5 h-2.5" strokeWidth={1.5} /> Tamamlandı
                                 </span>
                               ) : savedSecs > 0 ? (
-                                <span className="text-amber-500 font-bold">
+                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                                   {formatDuration(savedSecs)} dinlendi
                                 </span>
                               ) : (
-                                <span className="text-zinc-400 font-bold">Başlatıldı</span>
+                                <span className="text-zinc-400 font-semibold">Başlatıldı</span>
                               )}
-                              <span className={isCompleted ? 'text-teal-500 font-bold' : 'text-amber-500 font-bold'}>%{pct}</span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">%{pct}</span>
                             </div>
                           </div>
                         </div>
 
                         <button
                           onClick={(e) => handleRemoveHistoryItem(ep.id, e)}
-                          className="absolute top-2 right-2 p-1 rounded-lg bg-zinc-900/80 hover:bg-red-500 text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer"
+                          className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-zinc-200 dark:bg-[#222226] hover:bg-rose-500 text-zinc-500 dark:text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer"
                           title="Geçmişten Kaldır"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                         </button>
                       </div>
                     );
@@ -1601,7 +1671,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   <div className="text-center pt-2">
                     <button
                       onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-                      className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-[#222226] dark:hover:bg-[#2a2a30] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {isHistoryExpanded ? (
                         <>Daralt</>
@@ -1617,28 +1687,28 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         )}
       </section>
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="bg-white dark:bg-zinc-900/50 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800 animate-pulse space-y-3">
-              <div className="aspect-square bg-zinc-200 dark:bg-zinc-800 rounded-xl" />
-              <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-3/4" />
-              <div className="h-3 bg-zinc-200 dark:bg-zinc-800/60 rounded w-1/2" />
+            <div key={n} className="bg-white dark:bg-[#18181B] rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800 animate-pulse space-y-3">
+              <div className="aspect-square bg-zinc-200 dark:bg-[#222226] rounded-xl" />
+              <div className="h-4 bg-zinc-200 dark:bg-[#222226] rounded w-3/4" />
+              <div className="h-3 bg-zinc-200 dark:bg-[#222226] rounded w-1/2" />
             </div>
           ))}
         </div>
       ) : podcasts.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-zinc-900/30 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 space-y-3 p-8">
-          <Mic className="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto" />
-          <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Podcast Bulunamadı</h3>
+        <div className="text-center py-16 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-3 p-8">
+          <Mic className="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Podcast Bulunamadı</h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Arama sorgunuzu değiştirmeyi deneyin.</p>
         </div>
       ) : (
         <div className="space-y-10">
-          <section className="space-y-4">
+          <section className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                  <Mic className="w-5 h-5 text-teal-500" />
+                  <Mic className="w-5 h-5 text-emerald-500" strokeWidth={1.5} />
                   Öne Çıkan Türkçe Podcast Yayınları
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -1647,35 +1717,35 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               </div>
 
               {/* Recency and Sorting Controls */}
-              <div className="flex items-center space-x-1.5 text-xs">
-                <span className="text-zinc-400 text-[11px] font-medium hidden sm:inline">Sıralama:</span>
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-zinc-400 text-[11px] font-medium hidden sm:inline mr-1">Sıralama:</span>
                 <button
                   onClick={() => setCatalogSort('newest')}
-                  className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center space-x-1 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     catalogSort === 'newest'
-                      ? 'bg-teal-500 text-zinc-950 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <Clock className="w-3.5 h-3.5" />
+                  <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>En Yeni Bölüm</span>
                 </button>
                 <button
                   onClick={() => setCatalogSort('popular')}
-                  className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
                     catalogSort === 'popular'
-                      ? 'bg-teal-500 text-zinc-950 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   Popüler
                 </button>
                 <button
                   onClick={() => setCatalogSort('az')}
-                  className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
                     catalogSort === 'az'
-                      ? 'bg-teal-500 text-zinc-950 shadow-sm'
-                      : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      ? 'bg-emerald-500 text-zinc-950 font-bold'
+                      : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   A – Z
@@ -1683,7 +1753,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {sortedCatalogPodcasts.map((show) => {
                 const showEpIds = show.episodes ? show.episodes.map(e => e.id) : [];
                 const listenedInShow = showEpIds.filter(id => progressMap[id]);
@@ -1693,28 +1763,26 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   <div
                     key={show.id}
                     onClick={() => handleOpenShow(show)}
-                    className="group bg-white/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.08] border border-zinc-200/70 dark:border-white/[0.06] hover:border-zinc-300 dark:hover:border-white/15 rounded-2xl p-3.5 transition-all duration-200 hover:shadow-xl hover:-translate-y-1 cursor-pointer flex flex-col justify-between relative overflow-hidden"
+                    className="group bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between relative overflow-hidden"
                   >
                     <div className="space-y-3">
-                      <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 shadow-inner">
-                        <img
+                      <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226]">
+                        <PodcastArtwork
                           src={show.coverUrl}
                           alt={show.title}
                           loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&q=80'; }}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          iconClassName="w-12 h-12 text-zinc-400 dark:text-zinc-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="w-12 h-12 bg-teal-500 text-zinc-950 rounded-full shadow-xl shadow-teal-500/30 flex items-center justify-center transform translate-y-2 group-hover:translate-y-0 transition-all font-bold">
-                            <Play className="w-5 h-5 fill-current ml-0.5" />
+                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <span className="w-12 h-12 bg-emerald-500 text-zinc-950 rounded-full shadow-lg flex items-center justify-center transform translate-y-2 group-hover:translate-y-0 transition-all font-bold">
+                            <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.5} />
                           </span>
                         </div>
 
                         {/* Category badge on cover */}
-                        <div className="absolute bottom-2 left-2 pointer-events-none">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/70 text-teal-400 backdrop-blur-md border border-white/10 uppercase">
+                        <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-black/75 text-emerald-400 border border-white/10 uppercase tracking-wide">
                             {show.category || 'Podcast'}
                           </span>
                         </div>
@@ -1727,47 +1795,47 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                               onToggleFavoritePodcast(show);
                             }}
                             title={favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl)) ? "Favorilerden Çıkar" : "Favorilere Ekle"}
-                            className={`absolute top-2 left-2 p-2 rounded-full backdrop-blur-md transition-all shadow-md z-10 cursor-pointer ${
+                            className={`absolute top-2.5 left-2.5 p-2 rounded-full transition-all z-10 cursor-pointer ${
                               favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl))
-                                ? 'bg-rose-500 text-white shadow-rose-500/30'
-                                : 'bg-black/50 hover:bg-rose-500 text-white opacity-80 hover:opacity-100'
+                                ? 'bg-rose-500 text-white'
+                                : 'bg-black/60 hover:bg-rose-500 text-white opacity-85 hover:opacity-100'
                             }`}
                           >
-                            <Heart className={`w-3.5 h-3.5 ${favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl)) ? 'fill-current' : ''}`} />
+                            <Heart className={`w-3.5 h-3.5 ${favoritePodcasts.some(p => (p.id || p.feedUrl) === (show.id || show.feedUrl)) ? 'fill-current' : ''}`} strokeWidth={1.5} />
                           </button>
                         )}
 
                         {/* Listening indicator badge on cover */}
                         {completedInShow.length > 0 ? (
-                          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-teal-500 text-zinc-950 font-bold text-[10px] shadow-md flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" /> {completedInShow.length} Dinlendi
+                          <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 font-bold text-[10px] flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> {completedInShow.length} Dinlendi
                           </div>
                         ) : listenedInShow.length > 0 ? (
-                          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-400 border border-teal-500/40 font-bold text-[10px] shadow-md flex items-center gap-1 backdrop-blur-md">
-                            <Clock className="w-3 h-3" /> Devam Ediyor
+                          <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 text-emerald-400 border border-emerald-500/35 font-semibold text-[10px] flex items-center gap-1">
+                            <Clock className="w-3 h-3" strokeWidth={1.5} /> Devam Ediyor
                           </div>
                         ) : null}
                       </div>
 
                       <div>
-                        <h3 className="font-bold text-zinc-900 dark:text-white text-sm line-clamp-1 group-hover:text-teal-400 transition-colors">
+                        <h3 className="font-bold text-zinc-900 dark:text-zinc-100 text-sm line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                           {show.title}
                         </h3>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1 mt-0.5">{show.publisher}</p>
                       </div>
 
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400/80 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                         {show.description}
                       </p>
                     </div>
 
-                    <div className="pt-3 mt-2 border-t border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                      <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+                    <div className="pt-3 mt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 font-medium">
+                        <Calendar className="w-3.5 h-3.5 text-emerald-500 shrink-0" strokeWidth={1.5} />
                         <span>Son bölüm: {formatPodcastCardDate(show.releaseDateMillis)}</span>
                       </span>
-                      <span className="flex items-center gap-1 group-hover:text-teal-400 transition-colors font-semibold">
-                        Bölümler <ChevronRight className="w-3.5 h-3.5" />
+                      <span className="flex items-center gap-1 group-hover:text-emerald-500 transition-colors font-semibold">
+                        Bölümler <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </span>
                     </div>
                   </div>
@@ -1780,16 +1848,16 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 <button
                   onClick={loadMorePodcasts}
                   disabled={loadingMore}
-                  className="px-6 py-3 bg-amber-500 hover:bg-amber-600 active:scale-95 text-zinc-950 font-bold rounded-xl shadow-md transition-all inline-flex items-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
+                  className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-bold rounded-xl transition-all inline-flex items-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
                 >
                   {loadingMore ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
                       Yükleniyor...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles className="w-4 h-4" strokeWidth={1.5} />
                       Daha Fazla Podcast Göster ({podcasts.length} / {totalPodcasts})
                     </>
                   )}

@@ -26,8 +26,12 @@ export function BigScreenModal({
   const [volume, setVolume] = useState<number>(() => audioEngine.getVolume());
   const [isMuted, setIsMuted] = useState<boolean>(() => audioEngine.isMuted());
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [imgError, setImgError] = useState<boolean>(false);
 
-  // Digital clock updates every second
+  useEffect(() => {
+    setImgError(false);
+  }, [currentItem]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -52,7 +56,6 @@ export function BigScreenModal({
     return () => clearInterval(interval);
   }, [isOpen, clock24h]);
 
-  // Handle Escape key to close
   useEffect(() => {
     if (!isOpen) return;
 
@@ -84,7 +87,7 @@ export function BigScreenModal({
         setIsFullscreen(false);
       }
     } catch {
-      // Fullscreen not permitted in iframe sandbox, graceful fallback
+      // Fullscreen not permitted in iframe sandbox
     }
   };
 
@@ -107,17 +110,17 @@ export function BigScreenModal({
 
   let title = 'RadioCast';
   let subtitle = getTranslation('appName', locale);
-  let coverUrl = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&q=80';
+  let coverUrl = '';
   const isRadio = currentItem?.type === 'radio';
 
   if (currentItem?.type === 'radio' && currentItem.radio) {
     title = currentItem.radio.name;
     subtitle = [currentItem.radio.country, currentItem.radio.tags].filter(Boolean).join(' · ');
-    coverUrl = currentItem.radio.favicon || coverUrl;
+    coverUrl = currentItem.radio.favicon || '';
   } else if (currentItem?.type === 'podcast' && currentItem.podcastEpisode) {
     title = currentItem.podcastEpisode.title;
     subtitle = currentItem.podcastEpisode.showTitle;
-    coverUrl = currentItem.podcastEpisode.coverUrl || coverUrl;
+    coverUrl = currentItem.podcastEpisode.coverUrl || '';
   }
 
   const isPlaying = status === 'playing';
@@ -128,24 +131,24 @@ export function BigScreenModal({
       role="dialog"
       aria-modal="true"
       aria-label={getTranslation('bigScreen', locale)}
-      className="fixed inset-0 z-50 bg-slate-50 dark:bg-[#0A0F17] text-slate-900 dark:text-white flex flex-col justify-between p-6 md:p-12 select-none overflow-hidden"
+      className="fixed inset-0 z-50 bg-[#FAFAFA] dark:bg-[#0E0E10] text-zinc-900 dark:text-zinc-50 flex flex-col justify-between p-6 md:p-12 select-none overflow-hidden"
     >
-      {/* Top Bar: Brand, Live indicator, Fullscreen & Close button */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400">
-            <Radio className="w-5 h-5" />
+      {/* Top Bar */}
+      <div className="flex items-center justify-between relative z-10">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <Radio className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <div>
-            <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">RadioCast</span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">{getTranslation('bigScreen', locale)}</span>
+            <span className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">RadioCast</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400 block">{getTranslation('bigScreen', locale)}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {isRadio && isPlaying && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               {getTranslation('live', locale)}
             </div>
           )}
@@ -153,101 +156,105 @@ export function BigScreenModal({
           <button
             onClick={toggleFullscreen}
             title="Tam Ekran"
-            className="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800/60 hover:bg-slate-300 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer shadow-sm"
+            className="p-2.5 rounded-xl bg-zinc-200/80 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-300 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
             aria-label="Tam Ekran"
           >
-            {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
+            {isFullscreen ? <Minimize className="w-5 h-5" strokeWidth={1.5} /> : <Maximize className="w-5 h-5" strokeWidth={1.5} />}
           </button>
 
           <button
             onClick={onClose}
             title={getTranslation('escapeToExit', locale)}
-            className="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800/60 hover:bg-rose-500/20 hover:text-rose-600 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer shadow-sm"
+            className="p-2.5 rounded-xl bg-zinc-200/80 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 hover:bg-rose-500/15 hover:text-rose-500 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
             aria-label="Kapat"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
-      {/* Center Display: Giant Digital Clock + Artwork & Title */}
-      <div className="flex flex-col items-center justify-center my-auto text-center max-w-4xl mx-auto w-full">
-        {/* Big Digital Clock */}
+      {/* Center Display */}
+      <div className="flex flex-col items-center justify-center my-auto text-center max-w-4xl mx-auto w-full relative z-10">
         <div className="mb-8 select-none">
-          <div className="font-mono text-6xl sm:text-8xl md:text-9xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-baseline justify-center gap-2">
+          <div className="font-mono tabular-nums text-6xl sm:text-8xl md:text-9xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-baseline justify-center gap-2.5">
             <span>{timeStr}</span>
-            <span className="text-2xl sm:text-4xl text-teal-600 dark:text-teal-400/80 font-normal">{secondsStr}</span>
+            <span className="text-2xl sm:text-4xl text-emerald-600 dark:text-emerald-400/85 font-normal">{secondsStr}</span>
           </div>
         </div>
 
-        {/* Media Artwork with Subtle Glow */}
-        <div className="relative mb-6 group">
-          <div className="absolute -inset-4 bg-teal-500/10 rounded-3xl blur-xl group-hover:bg-teal-500/20 transition-all pointer-events-none" />
-          <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl relative bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-            {coverUrl ? (
+        {/* Media Artwork with Soft Low-Opacity Ambient Glow ONLY behind active playing artwork */}
+        <div className="relative mb-7">
+          {isPlaying && (
+            coverUrl && !imgError ? (
+              <div
+                className="absolute -inset-8 rounded-full bg-cover bg-center opacity-[0.14] blur-3xl pointer-events-none"
+                style={{ backgroundImage: `url(${coverUrl})` }}
+              />
+            ) : (
+              <div className="absolute -inset-6 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
+            )
+          )}
+          <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl relative bg-zinc-100 dark:bg-[#18181B] flex items-center justify-center">
+            {coverUrl && !imgError ? (
               <img
                 src={coverUrl}
                 alt={title}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
+                onError={() => setImgError(true)}
               />
             ) : (
-              <Disc3 className="w-20 h-20 text-slate-400 dark:text-slate-700 animate-spin-slow" />
+              <Disc3 className="w-20 h-20 text-zinc-400 dark:text-zinc-600" strokeWidth={1.25} />
             )}
           </div>
         </div>
 
         {/* Title & Subtitle */}
         <div className="space-y-2 max-w-2xl px-4">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight line-clamp-2">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight line-clamp-2">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium line-clamp-1">
+            <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 font-medium line-clamp-1">
               {subtitle}
             </p>
           )}
         </div>
       </div>
 
-      {/* Bottom Controls Bar: Play/Pause, Volume, Shortcuts notice */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200 dark:border-slate-800/80">
-        <span className="text-xs text-slate-500 hidden sm:block">
-          {getTranslation('escapeToExit', locale)} · Space: {isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)} · M: Mute
+      {/* Bottom Controls Bar */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-zinc-200 dark:border-zinc-800/80 relative z-10">
+        <span className="text-xs text-zinc-500 hidden sm:block">
+          {getTranslation('escapeToExit', locale)} · Space: {isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)} · M: Sessiz
         </span>
 
-        {/* Center Main Play/Pause Button */}
         <div className="flex items-center gap-4">
           <button
             onClick={() => audioEngine.togglePlayPause()}
             disabled={isConnecting}
-            className="w-16 h-16 rounded-full bg-teal-500 hover:bg-teal-400 active:scale-95 text-black flex items-center justify-center shadow-lg shadow-teal-500/30 transition-all focus:outline-none focus:ring-4 focus:ring-teal-500/40 cursor-pointer"
+            className="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 flex items-center justify-center shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/30 cursor-pointer"
             aria-label={isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)}
           >
             {isConnecting ? (
-              <div className="w-6 h-6 border-3 border-black border-t-transparent rounded-full animate-spin" />
+              <div className="w-6 h-6 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
             ) : isPlaying ? (
-              <Pause className="w-7 h-7 fill-current" />
+              <Pause className="w-7 h-7 fill-current" strokeWidth={1.5} />
             ) : (
-              <Play className="w-7 h-7 fill-current translate-x-0.5" />
+              <Play className="w-7 h-7 fill-current translate-x-0.5" strokeWidth={1.5} />
             )}
           </button>
         </div>
 
-        {/* Volume Slider */}
         <div className="flex items-center gap-3">
           <button
             onClick={handleMuteToggle}
-            className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
             aria-label={isMuted ? 'Sesi Aç' : 'Sessiz'}
           >
             {isMuted || volume === 0 ? (
-              <VolumeX className="w-5 h-5 text-rose-500" />
+              <VolumeX className="w-5 h-5 text-rose-500" strokeWidth={1.5} />
             ) : (
-              <Volume2 className="w-5 h-5" />
+              <Volume2 className="w-5 h-5" strokeWidth={1.5} />
             )}
           </button>
           <input
@@ -257,7 +264,7 @@ export function BigScreenModal({
             step="0.01"
             value={isMuted ? 0 : volume}
             onChange={handleVolumeChange}
-            className="w-24 sm:w-32 accent-teal-500 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg"
+            className="w-24 sm:w-32 accent-emerald-500 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
             aria-label={getTranslation('volume', locale)}
           />
         </div>

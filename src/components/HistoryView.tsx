@@ -28,34 +28,34 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12 select-none">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2.5">
-          <Clock className="w-6 h-6 text-teal-600 dark:text-teal-400" />
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Dinleme Geçmişi</h1>
+    <div className="max-w-4xl mx-auto space-y-8 pb-12 select-none">
+      <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <Clock className="w-6 h-6 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Dinleme Geçmişi</h1>
         </div>
 
         {historyItems.length > 0 && (
           <button
             onClick={handleClear}
-            className="px-3.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer shadow-sm"
+            className="px-4 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Geçmişi Temizle</span>
           </button>
         )}
       </div>
 
       {historyItems.length === 0 ? (
-        <div className="text-center py-20 p-8 rounded-2xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] shadow-sm">
-          <Clock className="w-12 h-12 text-slate-400 dark:text-zinc-600 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Henüz dinleme geçmişiniz yok</h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+        <div className="text-center py-20 p-8 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
+          <Clock className="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" strokeWidth={1.5} />
+          <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Henüz dinleme geçmişiniz yok</h3>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
             Dinlediğiniz radyo istasyonları ve podcast bölümleri burada listelenecektir.
           </p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {historyItems.map((item, idx) => {
             const isRadio = item.type === 'radio';
             const title = isRadio ? item.radioStation?.name : item.podcastEpisode?.title;
@@ -71,28 +71,32 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
                     onPlayPodcastEpisode(item.podcastEpisode);
                   }
                 }}
-                className="p-3 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700 transition-all flex items-center justify-between cursor-pointer group shadow-sm"
+                className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex items-center justify-between cursor-pointer group"
               >
-                <div className="flex items-center space-x-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0 font-bold text-xs">
-                    {isRadio ? <Radio className="w-4 h-4 text-teal-600 dark:text-teal-400" /> : <Mic className="w-4 h-4 text-teal-600 dark:text-teal-400" />}
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-11 h-11 rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                    {isRadio ? (
+                      <Radio className="w-4 h-4" strokeWidth={1.5} />
+                    ) : (
+                      <Mic className="w-4 h-4" strokeWidth={1.5} />
+                    )}
                   </div>
 
                   <div className="min-w-0">
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                    <h4 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                       {title}
                     </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                       {subtitle}
                     </p>
                   </div>
                 </div>
 
                 <button
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 group-hover:bg-teal-500 text-slate-700 dark:text-white group-hover:text-black flex items-center justify-center transition-all shrink-0 ml-3 shadow-sm"
+                  className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#222226] group-hover:bg-emerald-500 text-zinc-700 dark:text-zinc-200 group-hover:text-zinc-950 flex items-center justify-center transition-colors shrink-0 ml-4"
                   title="Tekrar Dinle"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                  <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                 </button>
               </div>
             );

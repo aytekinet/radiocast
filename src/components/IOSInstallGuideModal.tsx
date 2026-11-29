@@ -11,88 +11,88 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-      <div 
-        className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-amber-500/30 p-6 shadow-2xl space-y-6 text-slate-900 dark:text-slate-100 overflow-hidden"
+    <div
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-md bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-6 text-zinc-900 dark:text-zinc-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent bar */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600" />
-
         {/* Header */}
         <div className="flex items-start justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-500 dark:bg-amber-500/20 shrink-0">
-              <Smartphone className="w-6 h-6" />
+          <div className="flex items-center gap-3.5">
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <Smartphone className="w-6 h-6" strokeWidth={1.5} />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>iPhone Uygulama Yükleme</span>
+              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+                iPhone Uygulama Yükleme
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 RadioCast'i iPhone ana ekranınıza ekleyin
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-zinc-100 dark:bg-[#222226] text-zinc-400 hover:text-zinc-700 dark:hover:text-white transition-colors cursor-pointer"
             title="Kapat"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Informative alert box */}
-        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 space-y-1">
-          <p className="font-bold">Apple iOS (Safari) Güvenlik Gereksinimi:</p>
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
+          <p className="font-semibold">Apple iOS (Safari) Güvenlik Gereksinimi:</p>
           <p className="leading-relaxed opacity-90">
             iPhone cihazlarda uygulamalar doğrudan yükleme butonu yerine Safari'nin <b>"Ana Ekrana Ekle"</b> özelliği ile kurulur.
           </p>
         </div>
 
         {/* Steps */}
-        <div className="space-y-4 pt-1">
+        <div className="space-y-3 pt-1">
           {/* Step 1 */}
-          <div className="flex items-start space-x-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
-            <div className="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+          <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
               1
             </div>
             <div className="space-y-1 text-xs">
-              <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                Safari alt/üst çubuğundaki <Share className="w-4 h-4 text-amber-500 shrink-0 inline" /> <b>Paylaş</b> butonuna dokunun.
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 flex-wrap">
+                Safari alt/üst çubuğundaki <Share className="w-4 h-4 text-emerald-500 shrink-0 inline" strokeWidth={1.5} /> <b>Paylaş</b> butonuna dokunun.
               </p>
-              <p className="text-slate-500 dark:text-slate-400 text-[11px]">
+              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">
                 Ekranın en altındaki kare ve yukarı ok simgesine basın.
               </p>
             </div>
           </div>
 
           {/* Step 2 */}
-          <div className="flex items-start space-x-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
-            <div className="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+          <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
               2
             </div>
             <div className="space-y-1 text-xs">
-              <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                Menüyü kaydırıp <SquarePlus className="w-4 h-4 text-amber-500 shrink-0 inline" /> <b>"Ana Ekrana Ekle"</b> seçeneğine basın.
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 flex-wrap">
+                Menüyü kaydırıp <SquarePlus className="w-4 h-4 text-emerald-500 shrink-0 inline" strokeWidth={1.5} /> <b>"Ana Ekrana Ekle"</b> seçeneğine basın.
               </p>
-              <p className="text-slate-500 dark:text-slate-400 text-[11px]">
+              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">
                 Açılan menüdeki artı kare simgesine tıklayın.
               </p>
             </div>
           </div>
 
           {/* Step 3 */}
-          <div className="flex items-start space-x-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
-            <div className="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+          <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
               3
             </div>
             <div className="space-y-1 text-xs">
-              <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                Sağ üstteki <Check className="w-4 h-4 text-emerald-500 shrink-0 inline" /> <b>"Ekle"</b> butonuna dokunun.
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 flex-wrap">
+                Sağ üstteki <Check className="w-4 h-4 text-emerald-500 shrink-0 inline" strokeWidth={1.5} /> <b>"Ekle"</b> butonuna dokunun.
               </p>
-              <p className="text-slate-500 dark:text-slate-400 text-[11px]">
+              <p className="text-zinc-500 dark:text-zinc-400 text-[11px]">
                 RadioCast logosu anında iPhone ana ekranınıza ikon olarak yerleşir!
               </p>
             </div>
@@ -100,16 +100,16 @@ export const IOSInstallGuideModal: React.FC<IOSInstallGuideModalProps> = ({ isOp
         </div>
 
         {/* Pointer hint */}
-        <div className="flex items-center justify-center gap-2 text-center text-amber-500 font-bold text-xs pt-1 animate-bounce">
-          <ArrowDown className="w-4 h-4" />
+        <div className="flex items-center justify-center gap-2 text-center text-emerald-600 dark:text-emerald-400 font-semibold text-xs pt-1 animate-bounce">
+          <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
           <span>Paylaş butonu ekranınızın en alt ortasındadır</span>
-          <ArrowDown className="w-4 h-4" />
+          <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
         </div>
 
         {/* Action button */}
         <button
           onClick={onClose}
-          className="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-98 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+          className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold text-xs transition-colors cursor-pointer"
         >
           Anladım, Kapat
         </button>

@@ -1,12 +1,12 @@
 import React, { useState, useMemo, memo } from 'react';
-import { 
-  Radio, 
-  Mic, 
-  Heart, 
-  Play, 
-  Pause, 
-  Layers, 
-  Clock, 
+import {
+  Radio,
+  Mic,
+  Heart,
+  Play,
+  Pause,
+  Layers,
+  Clock,
   ArrowRight,
   ChevronDown,
   ChevronUp,
@@ -59,48 +59,12 @@ interface DiscoverViewProps {
 }
 
 const CURATED_PODCAST_CARDS = [
-  {
-    id: 'apple-1582236894',
-    title: 'Evrim Ağacı',
-    dateLabel: '4 Kas 2026',
-    badgeText: 'EA',
-    badgeBg: 'bg-[#B91C1C] text-white'
-  },
-  {
-    id: 'apple-1488399831',
-    title: 'Aposto Altı Otuz',
-    dateLabel: '4 Kas 2026',
-    badgeText: 'A6',
-    badgeBg: 'bg-[#FEF3C7] text-zinc-900'
-  },
-  {
-    id: 'apple-1214693100',
-    title: 'Kendine İyi Davran',
-    dateLabel: '1 Kas 2026',
-    badgeText: 'KB',
-    badgeBg: 'bg-[#A7F3D0] text-zinc-900'
-  },
-  {
-    id: 'apple-1090333454',
-    title: 'Socrates',
-    dateLabel: '3 Kas 2026',
-    badgeText: 'S',
-    badgeBg: 'bg-black text-white border border-white/20'
-  },
-  {
-    id: 'apple-1502441989',
-    title: 'Yazılımcının Dünyası',
-    dateLabel: '30 Eki 2026',
-    badgeText: 'YD',
-    badgeBg: 'bg-teal-600 text-white'
-  },
-  {
-    id: 'apple-1463131362',
-    title: 'Felsefe Açıklarından',
-    dateLabel: '4 Kas 2026',
-    badgeText: 'FA',
-    badgeBg: 'bg-[#0284C7] text-white'
-  }
+  { id: 'apple-1582236894', title: 'Evrim Ağacı', dateLabel: '4 Kas 2026', badgeText: 'EA' },
+  { id: 'apple-1488399831', title: 'Aposto Altı Otuz', dateLabel: '4 Kas 2026', badgeText: 'A6' },
+  { id: 'apple-1214693100', title: 'Kendine İyi Davran', dateLabel: '1 Kas 2026', badgeText: 'KB' },
+  { id: 'apple-1090333454', title: 'Socrates', dateLabel: '3 Kas 2026', badgeText: 'S' },
+  { id: 'apple-1502441989', title: 'Yazılımcının Dünyası', dateLabel: '30 Eki 2026', badgeText: 'YD' },
+  { id: 'apple-1463131362', title: 'Felsefe Açıklarından', dateLabel: '4 Kas 2026', badgeText: 'FA' }
 ];
 
 const COUNTRY_POPULAR_TITLES: Record<string, string> = {
@@ -154,24 +118,6 @@ function getStationMonogram(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-function getBadgeStyle(name: string): string {
-  const styles = [
-    'bg-teal-950/80 border border-teal-500/40 text-teal-300',
-    'bg-sky-950/80 border border-sky-500/40 text-sky-300',
-    'bg-indigo-950/80 border border-indigo-500/40 text-indigo-300',
-    'bg-purple-950/80 border border-purple-500/40 text-purple-300',
-    'bg-rose-950/80 border border-rose-500/40 text-rose-300',
-    'bg-amber-950/80 border border-amber-500/40 text-amber-300',
-    'bg-emerald-950/80 border border-emerald-500/40 text-emerald-300'
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash << 5) - hash + name.charCodeAt(i);
-    hash |= 0;
-  }
-  return styles[Math.abs(hash) % styles.length];
-}
-
 export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
   stations,
   allStations,
@@ -194,13 +140,11 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
 
   const isTurkey = !selectedCountry || selectedCountry === 'TR';
 
-  // Section title dynamically computed from selectedCountry
   const sectionTitle = useMemo(() => {
     if (isTurkey) return "Türkiye'de Popüler İlk 20 Radyo";
     return COUNTRY_POPULAR_TITLES[selectedCountry.toUpperCase()] || 'Popüler Dünya Radyoları';
   }, [isTurkey, selectedCountry]);
 
-  // Exact Popüler İlk 20 list for Turkey
   const turkeyRadios = useMemo(() => {
     const resolved = getEditorialPriorityStations();
     return resolved.map((radio, idx) => {
@@ -211,13 +155,11 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
         radio,
         rank: def.popularRank,
         badgeText: def.badgeText,
-        badgeBg: `${def.badgeBg} ${def.badgeTextColor}`,
-        tags: cityLabel && cityLabel !== 'Türkiye' ? `${categoryLabel} • ${cityLabel}` : `${categoryLabel} • Türkiye`
+        tags: cityLabel && cityLabel !== 'Türkiye' ? `${categoryLabel} · ${cityLabel}` : `${categoryLabel} · Türkiye`
       };
     });
   }, []);
 
-  // When country is NOT Turkey, render actual loaded stations from `stations` prop
   const foreignRadios = useMemo(() => {
     if (isTurkey) return [];
     const limit = showAllPriority ? 24 : 10;
@@ -225,8 +167,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
       radio: s,
       rank: idx + 1,
       badgeText: getStationMonogram(s.name),
-      badgeBg: getBadgeStyle(s.name),
-      tags: s.tags ? s.tags.replace(/,/g, ' • ').slice(0, 36) : (s.country || 'Dünya Radyosu')
+      tags: s.tags ? s.tags.replace(/,/g, ' · ').slice(0, 36) : (s.country || 'Dünya Radyosu')
     }));
   }, [isTurkey, stations, showAllPriority]);
 
@@ -237,7 +178,6 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
     return foreignRadios;
   }, [isTurkey, turkeyRadios, foreignRadios, showAllPriority]);
 
-  // Category cards with live station counts and visible sub-categories
   const categoryStats = useMemo(() => {
     const sourceList = isTurkey
       ? (allStations && allStations.length > 0 ? allStations : ALL_TURKISH_STATIONS)
@@ -264,13 +204,12 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
     }).filter((c) => isTurkey || c.id === 'all' || c.count > 0);
   }, [isTurkey, allStations, stations]);
 
-  // Recent history items - deduplicated by title and ID
   const recentItems = useMemo(() => {
     const list = getRecentlyPlayed();
     const seen = new Set<string>();
     const deduplicated = [];
     for (const item of list) {
-      const key = item.type === 'radio' && item.radioStation 
+      const key = item.type === 'radio' && item.radioStation
         ? `radio-${item.radioStation.name.toLowerCase().trim()}`
         : item.id;
       if (!seen.has(key)) {
@@ -283,21 +222,20 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
   }, [currentStation, isPlaying]);
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-12 select-none">
+    <div className="space-y-10 max-w-6xl mx-auto pb-14 select-none">
       {/* Page Title & Mobile Country Selector */}
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
           Keşfet
         </h1>
 
-        {/* Mobile Country Selector */}
         <div className="flex md:hidden relative items-center shrink-0" title="Radyo ülkesi">
-          <Globe2 className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 absolute left-2.5 pointer-events-none" />
+          <Globe2 className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 absolute left-3 pointer-events-none" strokeWidth={1.5} />
           <select
             aria-label="Radyo ülkesi"
             value={selectedCountry}
             onChange={(e) => setSelectedCountry(e.target.value)}
-            className="pl-7 pr-6 py-1.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-[#131B24] text-slate-800 dark:text-zinc-200 border border-slate-300 dark:border-[#1F2937] focus:outline-none focus:border-teal-500 appearance-none cursor-pointer"
+            className="pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-zinc-100 dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer"
           >
             <option value="TR">🇹🇷 Türkiye</option>
             {ALL_COUNTRIES.filter(c => c.code !== 'TR').map((c) => (
@@ -306,21 +244,21 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
               </option>
             ))}
           </select>
-          <span className="absolute right-2 pointer-events-none text-slate-500 dark:text-zinc-400 text-[9px]">▼</span>
+          <span className="absolute right-2.5 pointer-events-none text-zinc-400 text-[9px]">▼</span>
         </div>
       </div>
 
       {/* 1. Popüler İlk 20 / Ülke Popüler Radyoları */}
-      <section className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center space-x-2 min-w-0">
-            <Radio className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Radio className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
+            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-50 tracking-tight truncate">
               {sectionTitle}
             </h2>
             {!isTurkey && stations.length > 0 && (
-              <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-400/80 bg-teal-500/10 px-2 py-0.5 rounded-full border border-teal-500/20 shrink-0">
-                {stations.length} istasyon
+              <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+                · {stations.length}
               </span>
             )}
           </div>
@@ -333,52 +271,49 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                 setShowAllPriority(!showAllPriority);
               }
             }}
-            className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <span>{isTurkey ? 'Tüm Radyolar' : 'Tümünü Gör'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Loading State for foreign country */}
         {isLoading && !isTurkey ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div 
+              <div
                 key={i}
-                className="p-3 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937]/80 flex items-center justify-between gap-3 animate-pulse"
+                className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between gap-3 animate-pulse"
               >
-                <div className="flex items-center space-x-3">
-                  <div className="w-11 h-11 rounded-xl bg-slate-200 dark:bg-zinc-800" />
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
                   <div className="space-y-2">
-                    <div className="w-32 h-3.5 rounded bg-slate-200 dark:bg-zinc-800" />
-                    <div className="w-20 h-2.5 rounded bg-slate-200/60 dark:bg-zinc-800/60" />
+                    <div className="w-32 h-3.5 rounded bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="w-20 h-2.5 rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-zinc-800" />
+                <div className="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800" />
               </div>
             ))}
           </div>
         ) : !isLoading && !isTurkey && stations.length === 0 ? (
-          /* Empty State for foreign country without leaking Turkish stations */
-          <div className="p-8 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] text-center space-y-3">
-            <Radio className="w-8 h-8 text-slate-400 dark:text-zinc-500 mx-auto" />
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">Bu ülkede radyo istasyonu bulunamadı</h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto">
+          <div className="p-10 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+            <Radio className="w-8 h-8 text-zinc-400 dark:text-zinc-500 mx-auto" strokeWidth={1.5} />
+            <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Bu ülkede radyo istasyonu bulunamadı</h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
               Seçilen ülke için istasyon bilgisi alınamadı. Farklı bir ülke seçebilir veya Türkiye radyolarına dönebilirsiniz.
             </p>
             <button
               onClick={() => setSelectedCountry('TR')}
-              className="px-4 py-2 rounded-full bg-teal-500 text-black font-bold text-xs hover:bg-teal-400 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
             >
               Türkiye Radyolarına Dön
             </button>
           </div>
         ) : (
-          <div className="space-y-3.5">
-            {/* 2-Column Compact Station Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {activeDisplayList.map(({ radio, rank, badgeText, badgeBg, tags }) => {
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {activeDisplayList.map(({ radio, rank, badgeText, tags }) => {
                 const stId = radio.stationuuid || radio.id;
                 const isFav = favoriteSet.has(stId);
                 const isCurrent = currentStation?.stationuuid === radio.stationuuid || currentStation?.name === radio.name;
@@ -389,39 +324,54 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                   <div
                     key={`${rank}-${stId}`}
                     onClick={() => onPlayStation(radio, queue)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 group ${
+                    className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 group ${
                       isCurrent
-                        ? 'bg-teal-50/80 dark:bg-[#152331] border-teal-500/50 dark:border-teal-500/40 shadow-sm ring-1 ring-teal-500/30'
-                        : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80 shadow-sm'
+                        ? 'bg-emerald-500/[0.08] border-emerald-500/40'
+                        : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                   >
-                    {/* Left: Badge Logo + Info */}
-                    <div className="flex items-center space-x-3 min-w-0">
-                      <div className={`w-11 h-11 rounded-xl shrink-0 flex items-center justify-center font-black text-[11px] shadow-sm tracking-tight text-center leading-tight px-1 ${badgeBg}`}>
-                        {badgeText}
+                    {/* Left: Artwork/Monogram + Info */}
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="relative shrink-0">
+                        {isPlayingThis && (
+                          <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
+                        )}
+                        <div
+                          className={`relative w-11 h-11 rounded-xl flex items-center justify-center font-semibold text-[11px] tracking-tight text-center leading-tight px-1 transition-colors ${
+                            isCurrent
+                              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-200'
+                          }`}
+                        >
+                          {badgeText}
+                        </div>
                       </div>
 
                       <div className="min-w-0">
-                        <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                        <h3 className={`font-semibold text-sm transition-colors truncate ${
+                          isCurrent
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                        }`}>
                           {radio.name}
                         </h3>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                           {tags}
                         </p>
                       </div>
                     </div>
 
                     {/* Right: Heart & Play Actions */}
-                    <div className="flex items-center space-x-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleFavorite(radio);
                         }}
-                        className="p-1.5 rounded-full text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+                        className="p-2 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-rose-500 transition-colors cursor-pointer"
                         title={isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
                       >
-                        <Heart className={`w-4 h-4 ${isFav ? 'text-teal-600 dark:text-teal-400 fill-teal-600 dark:fill-teal-400' : ''}`} />
+                        <Heart strokeWidth={1.5} className={`w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : ''}`} />
                       </button>
 
                       <button
@@ -429,17 +379,17 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                           e.stopPropagation();
                           onPlayStation(radio, queue);
                         }}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm ${
+                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                           isPlayingThis
-                            ? 'bg-teal-500 text-black'
-                            : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white group-hover:bg-teal-500 group-hover:text-black'
+                            ? 'bg-emerald-500 text-zinc-950'
+                            : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
                         }`}
                         title={isPlayingThis ? 'Durdur' : 'Oynat'}
                       >
                         {isPlayingThis ? (
-                          <Pause className="w-4 h-4 fill-current" />
+                          <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
                         ) : (
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
+                          <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                         )}
                       </button>
                     </div>
@@ -448,22 +398,21 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
               })}
             </div>
 
-            {/* Expand / Collapse Popüler İlk 20 */}
             {((isTurkey && turkeyRadios.length > 10) || (!isTurkey && stations.length > 10)) && (
               <div className="flex justify-center pt-1">
                 <button
                   onClick={() => setShowAllPriority(!showAllPriority)}
-                  className="px-4 py-2 rounded-full bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] hover:bg-slate-50 dark:hover:bg-[#182330] text-xs font-semibold text-teal-600 dark:text-teal-400 flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+                  className="px-5 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   {showAllPriority ? (
                     <>
                       <span>Daha Az Göster</span>
-                      <ChevronUp className="w-3.5 h-3.5" />
+                      <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </>
                   ) : (
                     <>
                       <span>{isTurkey ? "Popüler İlk 20'nin Tamamını Göster (20)" : 'Daha Fazla Göster'}</span>
-                      <ChevronDown className="w-3.5 h-3.5" />
+                      <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </>
                   )}
                 </button>
@@ -474,27 +423,26 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
       </section>
 
       {/* 2. Güncel Türkçe Podcastler */}
-      <section className="space-y-3.5">
+      <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Mic className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+          <div className="flex items-center gap-2.5">
+            <Mic className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-50 tracking-tight">
               Güncel Türkçe Podcastler
             </h2>
           </div>
           {onNavigateToPodcasts && (
             <button
               onClick={onNavigateToPodcasts}
-              className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>Tümünü Gör</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           )}
         </div>
 
-        {/* Horizontal Scrollable Row of Compact Podcast Cards */}
-        <div className="flex items-center space-x-3 overflow-x-auto pb-2 no-scrollbar">
+        <div className="flex items-center gap-4 overflow-x-auto pb-2 no-scrollbar">
           {CURATED_PODCAST_CARDS.map((pod) => {
             const rawPod = CURATED_TURKISH_PODCASTS.find(p => p.id === pod.id || p.title.toLowerCase().includes(pod.title.toLowerCase()));
 
@@ -508,19 +456,22 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                     onNavigateToPodcasts();
                   }
                 }}
-                className="min-w-[200px] sm:min-w-[220px] p-3 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80 transition-all cursor-pointer flex items-center space-x-3 shrink-0 group shadow-sm"
+                className="min-w-[220px] sm:min-w-[240px] p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700 transition-all cursor-pointer flex items-center gap-3.5 shrink-0 group"
               >
-                {/* Podcast Monogram Avatar */}
-                <div className={`w-11 h-11 rounded-xl shrink-0 flex items-center justify-center font-black text-xs shadow-sm ${pod.badgeBg}`}>
-                  {pod.badgeText}
+                <div className="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center font-semibold text-xs bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-emerald-600 dark:text-emerald-400 overflow-hidden">
+                  {rawPod?.coverUrl ? (
+                    <img src={rawPod.coverUrl} alt={pod.title} className="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    pod.badgeText
+                  )}
                 </div>
 
                 <div className="min-w-0">
-                  <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                  <h4 className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                     {pod.title}
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate">
-                    Son bölüm: {pod.dateLabel}
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                    Son bölüm · {pod.dateLabel}
                   </p>
                 </div>
               </div>
@@ -530,11 +481,11 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
       </section>
 
       {/* 3. Radyo Kategorileri */}
-      <section className="space-y-3.5">
+      <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Layers className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+          <div className="flex items-center gap-2.5">
+            <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-50 tracking-tight">
               Kategorilere Göz At
             </h2>
           </div>
@@ -544,16 +495,15 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                 setSelectedCategory('all');
                 onNavigateToRadios();
               }}
-              className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>Tüm Kategoriler</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           )}
         </div>
 
-        {/* Clean Category Grid Cards with visible sub-categories */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {categoryStats.map((cat) => {
             const activeParent = selectedCategory ? getParentGroupId(selectedCategory) : 'all';
             const isSelected = (!selectedCategory && cat.id === 'all') || activeParent === cat.id;
@@ -574,43 +524,43 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                     if (onNavigateToRadios) onNavigateToRadios();
                   }
                 }}
-                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 group shadow-sm ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 group ${
                   isSelected
-                    ? 'bg-teal-50/80 dark:bg-[#152331] border-teal-500/50 dark:border-teal-500/40 ring-1 ring-teal-500/30'
-                    : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80'
+                    ? 'bg-emerald-500/[0.08] border-emerald-500/40'
+                    : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-lg shrink-0 flex items-center justify-center transition-colors ${
+                      className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center transition-colors ${
                         isSelected
-                          ? 'bg-teal-500 text-slate-950'
-                          : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 group-hover:bg-teal-500/20'
+                          ? 'bg-emerald-500 text-zinc-950'
+                          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15'
                       }`}
                     >
-                      <IconComp className="w-4 h-4" />
+                      <IconComp className="w-4 h-4" strokeWidth={1.5} />
                     </div>
                     <div className="min-w-0">
                       <div
-                        className={`text-xs sm:text-sm font-bold truncate ${
+                        className={`text-xs sm:text-sm font-semibold truncate ${
                           isSelected
-                            ? 'text-teal-700 dark:text-teal-300'
-                            : 'text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                         }`}
                       >
                         {cat.name}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums mt-0.5">
                         {cat.count} radyo
                       </div>
                     </div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 group-hover:text-teal-600 dark:group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" strokeWidth={1.5} />
                 </div>
 
                 {cat.subs.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-[#1F2937]/80">
+                  <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800">
                     {cat.subs.map((sub) => {
                       const isSubSelected = selectedCategory === sub.id;
                       return (
@@ -622,14 +572,14 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                             setSelectedCategory(sub.id);
                             if (onNavigateToRadios) onNavigateToRadios();
                           }}
-                          className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                             isSubSelected
-                              ? 'bg-teal-500 text-slate-950 font-bold'
-                              : 'bg-slate-100 dark:bg-white/[0.04] hover:bg-teal-500/15 text-slate-600 dark:text-zinc-300 hover:text-teal-700 dark:hover:text-teal-300'
+                              ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                              : 'bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500/15 text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400'
                           }`}
                         >
                           <span>{sub.name}</span>
-                          <span className="opacity-65 tabular-nums text-[10px]">{sub.count}</span>
+                          <span className="opacity-65 font-mono tabular-nums text-[10px]">{sub.count}</span>
                         </button>
                       );
                     })}
@@ -643,15 +593,15 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
 
       {/* 4. Son Dinlenenler */}
       {recentItems.length > 0 && (
-        <section className="space-y-3.5 pt-2">
-          <div className="flex items-center space-x-2">
-            <Clock className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+        <section className="space-y-4 pt-2">
+          <div className="flex items-center gap-2.5">
+            <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-50 tracking-tight">
               Son Dinlenenler
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
             {recentItems.map((item, idx) => {
               const isRadio = item.type === 'radio';
               const name = isRadio ? item.radioStation?.name : item.podcastEpisode?.title;
@@ -663,16 +613,16 @@ export const DiscoverView: React.FC<DiscoverViewProps> = memo(({
                   onClick={() => {
                     if (isRadio && item.radioStation) onPlayStation(item.radioStation);
                   }}
-                  className="p-3 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] transition-all cursor-pointer flex flex-col justify-between group shadow-sm"
+                  className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700 transition-all cursor-pointer flex flex-col justify-between group"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 mb-2 font-bold text-xs">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3 font-semibold text-xs">
                     {name?.slice(0, 2).toUpperCase() || 'RC'}
                   </div>
                   <div>
-                    <h5 className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                    <h5 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                       {name}
                     </h5>
-                    <p className="text-[10px] text-slate-500 dark:text-zinc-500 truncate mt-0.5">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                       {sub}
                     </p>
                   </div>

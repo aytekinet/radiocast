@@ -11,7 +11,7 @@ interface AudioVisualizerProps {
 export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
   status,
   barCount = 20,
-  colorTheme = 'from-cyan-400 to-blue-600',
+  colorTheme = 'emerald',
   className = ''
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -23,7 +23,6 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Check if user prefers reduced motion
     const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let animationId: number | null = null;
@@ -38,15 +37,15 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
       ctx.clearRect(0, 0, width, height);
 
       const barWidth = Math.max(2, (width / barCount) - 2);
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#27272A';
 
       for (let i = 0; i < barCount; i++) {
         const x = i * (barWidth + 2);
-        const barHeight = 4;
+        const barHeight = 3;
         const y = height - barHeight;
         ctx.beginPath();
         if (ctx.roundRect) {
-          ctx.roundRect(x, y, barWidth, barHeight, [2, 2, 0, 0]);
+          ctx.roundRect(x, y, barWidth, barHeight, [1.5, 1.5, 0, 0]);
         } else {
           ctx.rect(x, y, barWidth, barHeight);
         }
@@ -61,10 +60,9 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
 
     let lastTime = 0;
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const targetFps = isMobile ? 20 : 25; // 20 FPS on mobile, 25 FPS on desktop
+    const targetFps = isMobile ? 20 : 25;
     const fpsInterval = 1000 / targetFps;
 
-    // Increment active visualizer loop count in dev mode
     if (import.meta.env.DEV && typeof window !== 'undefined') {
       (window as any).__DEV_VISUALIZER_LOOPS__ = ((window as any).__DEV_VISUALIZER_LOOPS__ || 0) + 1;
     }
@@ -108,31 +106,11 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
       }
 
       const barWidth = Math.max(2, (width / barCount) - 2);
-      const gradient = ctx.createLinearGradient(0, height, 0, 0);
-
-      if (colorTheme.includes('cyan') || colorTheme.includes('neon')) {
-        gradient.addColorStop(0, '#06b6d4');
-        gradient.addColorStop(0.5, '#3b82f6');
-        gradient.addColorStop(1, '#a855f7');
-      } else if (colorTheme.includes('orchid') || colorTheme.includes('purple')) {
-        gradient.addColorStop(0, '#c084fc');
-        gradient.addColorStop(0.5, '#e879f9');
-        gradient.addColorStop(1, '#f43f5e');
-      } else if (colorTheme.includes('slate') || colorTheme.includes('teal')) {
-        gradient.addColorStop(0, '#14b8a6');
-        gradient.addColorStop(0.5, '#06b6d4');
-        gradient.addColorStop(1, '#38bdf8');
-      } else {
-        gradient.addColorStop(0, '#10b981');
-        gradient.addColorStop(0.5, '#059669');
-        gradient.addColorStop(1, '#34d399');
-      }
-
-      ctx.fillStyle = gradient;
+      ctx.fillStyle = isPlaying ? '#10B981' : '#52525B';
       phase += 0.18;
 
       for (let i = 0; i < barCount; i++) {
-        let barHeight = 4;
+        let barHeight = 3;
 
         if (isPlaying) {
           if (hasRealAudio && dataArray && dataArray[i]) {
@@ -143,7 +121,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
             const s3 = Math.sin(phase * 0.7 + i * 1.2);
             const combined = (s1 + s2 + s3 + 3) / 6;
             const variance = 0.35 + ((i * 7 + 3) % 11) * 0.06;
-            barHeight = Math.max(5, combined * (height - 2) * variance);
+            barHeight = Math.max(4, combined * (height - 2) * variance);
           }
         } else if (status === 'connecting' || status === 'buffering') {
           barHeight = Math.max(4, Math.sin(phase + i * 0.4) * (height / 2.5) + (height / 3));
@@ -154,7 +132,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
 
         ctx.beginPath();
         if (ctx.roundRect) {
-          ctx.roundRect(x, y, barWidth, barHeight, [2, 2, 0, 0]);
+          ctx.roundRect(x, y, barWidth, barHeight, [1.5, 1.5, 0, 0]);
         } else {
           ctx.rect(x, y, barWidth, barHeight);
         }
@@ -198,4 +176,3 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = React.memo(({
     />
   );
 });
-

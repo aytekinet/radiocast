@@ -60,24 +60,6 @@ function getStationMonogram(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-function getBadgeStyle(name: string): string {
-  const styles = [
-    'bg-teal-950/80 border border-teal-500/40 text-teal-300',
-    'bg-sky-950/80 border border-sky-500/40 text-sky-300',
-    'bg-indigo-950/80 border border-indigo-500/40 text-indigo-300',
-    'bg-purple-950/80 border border-purple-500/40 text-purple-300',
-    'bg-rose-950/80 border border-rose-500/40 text-rose-300',
-    'bg-amber-950/80 border border-amber-500/40 text-amber-300',
-    'bg-emerald-950/80 border border-emerald-500/40 text-emerald-300'
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash << 5) - hash + name.charCodeAt(i);
-    hash |= 0;
-  }
-  return styles[Math.abs(hash) % styles.length];
-}
-
 const COUNTRY_TITLES: Record<string, string> = {
   TR: 'Türkiye Radyoları',
   DE: 'Almanya Radyoları',
@@ -138,20 +120,17 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
   const pageTitle = COUNTRY_TITLES[activeCountryCode] || `${countryName} Radyoları`;
   const countryFlag = getCountryFlagEmoji(activeCountryCode);
 
-  // Unfiltered country stations pool for accurate category counts
   const countryPool = useMemo(() => {
     if (allStations && allStations.length > 0) return allStations;
     if (isTurkey) return ALL_TURKISH_STATIONS;
     return stations;
   }, [allStations, isTurkey, stations]);
 
-  // Active top-level group ID
   const activeGroupId = useMemo(() => {
     if (!selectedCategory || selectedCategory === 'all') return 'all';
     return getParentGroupId(selectedCategory);
   }, [selectedCategory]);
 
-  // Expanded groups in the category tree (auto-includes activeGroupId)
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -160,7 +139,6 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
     }
   }, [activeGroupId]);
 
-  // Full category + sub-category tree with live station counts
   const categoryTree = useMemo(() => {
     return GENRE_CATEGORIES.map((cat) => {
       const count =
@@ -196,7 +174,6 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
     return { groupName: 'Tüm Kategoriler', subName: '' };
   }, [selectedCategory, categoryTree]);
 
-  // Load 190+ countries catalog
   useEffect(() => {
     let isMounted = true;
     async function load() {
@@ -273,7 +250,6 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
     };
   }, []);
 
-  // Filtered countries for the picker
   const filteredCountries = useMemo(() => {
     const q = countrySearch.toLowerCase().trim();
     if (!q) return allCountries;
@@ -285,7 +261,6 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
     );
   }, [allCountries, countrySearch]);
 
-  // Filtered & sorted stations for active country
   const displayedStations = useMemo(() => {
     let result = stations;
     if (stationLocalSearch.trim()) {
@@ -321,7 +296,7 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
   };
 
   const renderCategoryTree = (isMobileDrawer = false) => (
-    <div className="space-y-0.5">
+    <div className="space-y-1">
       {categoryTree.map((cat) => {
         const hasSubs = cat.subs.length > 0;
         const isGroupActive = (!selectedCategory && cat.id === 'all') || activeGroupId === cat.id;
@@ -334,10 +309,10 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
             <div
               className={`flex items-center justify-between gap-1 rounded-xl transition-colors ${
                 isDirectGroupSelected
-                  ? 'bg-teal-500 text-slate-950 font-bold shadow-sm'
+                  ? 'bg-emerald-500 text-zinc-950 font-semibold'
                   : isGroupActive
-                  ? 'bg-teal-500/10 text-teal-700 dark:text-teal-300 font-semibold'
-                  : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-[#182330]'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'
+                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#202024]'
               }`}
             >
               <button
@@ -352,10 +327,10 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
               >
                 <span className="truncate">{cat.id === 'all' ? 'Tüm Radyolar' : cat.name}</span>
                 <span
-                  className={`text-[11px] tabular-nums shrink-0 ${
+                  className={`text-[11px] font-mono tabular-nums shrink-0 ${
                     isDirectGroupSelected
-                      ? 'text-slate-950/80 font-bold'
-                      : 'text-slate-400 dark:text-zinc-500'
+                      ? 'text-zinc-950/80 font-semibold'
+                      : 'text-zinc-400 dark:text-zinc-500'
                   }`}
                 >
                   {cat.count}
@@ -372,21 +347,21 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                   aria-label={`${cat.name} alt kategorileri`}
                   className={`p-2 rounded-lg cursor-pointer shrink-0 transition-colors ${
                     isDirectGroupSelected
-                      ? 'text-slate-950 hover:bg-black/10'
-                      : 'text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white'
+                      ? 'text-zinc-950 hover:bg-black/10'
+                      : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                 >
                   {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5" />
+                    <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   )}
                 </button>
               )}
             </div>
 
             {hasSubs && isExpanded && (
-              <div className="ml-3 pl-2.5 mt-1 mb-1.5 border-l border-slate-200 dark:border-[#1F2937] space-y-0.5">
+              <div className="ml-3 pl-2.5 mt-1 mb-1.5 border-l border-zinc-200 dark:border-zinc-800 space-y-0.5">
                 {cat.subs.map((sub) => {
                   const isSubActive = selectedCategory === sub.id;
                   return (
@@ -396,12 +371,12 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                       onClick={() => handleSelectGroupOrSub(sub.id, isMobileDrawer)}
                       className={`w-full px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left ${
                         isSubActive
-                          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 font-bold border border-teal-500/30'
-                          : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[#182330] hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/30'
+                          : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#202024] hover:text-zinc-900 dark:hover:text-white'
                       }`}
                     >
                       <span className="truncate">{sub.name}</span>
-                      <span className="text-[10px] opacity-70 tabular-nums shrink-0">{sub.count}</span>
+                      <span className="text-[10px] font-mono opacity-70 tabular-nums shrink-0">{sub.count}</span>
                     </button>
                   );
                 })}
@@ -414,44 +389,43 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
   );
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12 select-none">
+    <div className="space-y-8 max-w-6xl mx-auto pb-14 select-none">
       {/* Top Header & Mode Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1F2937] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800/80 pb-5">
         <div>
-          <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
-            <Radio className="w-6 h-6 text-teal-600 dark:text-teal-400" />
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <div className="flex items-center gap-3 flex-wrap gap-y-1">
+            <Radio className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+            <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
               {viewMode === 'stations' ? pageTitle : 'Tüm Dünya Ülkeleri'}
             </h1>
             {viewMode === 'stations' && (
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25 font-bold">
-                {countryFlag} {activeCountryCode} • {displayedStations.length} İstasyon
+              <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                {countryFlag} {activeCountryCode} · {displayedStations.length} istasyon
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
             {viewMode === 'stations'
-              ? `${countryName} canlı radyo istasyonlarını kategorilere ve alt türlere göre kolayca filtreleyin.`
+              ? `${countryName} canlı radyo istasyonlarını kategorilere ve alt türlere göre filtreleyin.`
               : 'Dinlemek istediğiniz ülkeyi seçin, anında o ülkenin canlı istasyonlarına bağlanın.'}
           </p>
         </div>
 
-        {/* View Toggle Buttons */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           {viewMode === 'stations' ? (
             <button
               onClick={() => setViewMode('countries')}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] hover:bg-slate-50 dark:hover:bg-[#182330] text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-emerald-600 dark:text-emerald-400 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <Globe2 className="w-3.5 h-3.5" />
+              <Globe2 className="w-4 h-4" strokeWidth={1.5} />
               <span>Ülke Değiştir ({allCountries.length || 190}+)</span>
             </button>
           ) : (
             <button
               onClick={() => setViewMode('stations')}
-              className="px-3.5 py-2 rounded-xl bg-teal-500 text-black hover:bg-teal-400 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 hover:bg-emerald-400 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
               <span>{countryName} Radyolarına Dön</span>
             </button>
           )}
@@ -460,19 +434,19 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
 
       {/* VIEW 1: STATIONS FOR SELECTED COUNTRY */}
       {viewMode === 'stations' && (
-        <div className="flex flex-col lg:flex-row gap-5 items-start">
-          {/* Desktop Left Category Tree Sidebar (always visible, zero layout jump) */}
-          <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] rounded-2xl p-2.5 shadow-sm lg:sticky lg:top-0 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto no-scrollbar">
-            <div className="flex items-center justify-between px-2.5 pb-2 mb-1 border-b border-slate-100 dark:border-[#1F2937]">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Desktop Left Category Tree Sidebar */}
+          <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-3 lg:sticky lg:top-0 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto no-scrollbar">
+            <div className="flex items-center justify-between px-2.5 pb-2.5 mb-2 border-b border-zinc-100 dark:border-zinc-800">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 Kategoriler
               </span>
               {selectedCategory && selectedCategory !== 'all' && (
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('')}
-                  className="text-[11px] font-semibold text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
+                  className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   Sıfırla
                 </button>
@@ -482,105 +456,101 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
           </aside>
 
           {/* Main Right Content Column */}
-          <div className="flex-1 min-w-0 w-full space-y-4">
-            {/* Search + Mobile Category Trigger + Sort Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div className="flex-1 min-w-0 w-full space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="relative flex-1 min-w-0">
-                <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
                 <input
                   type="text"
                   value={stationLocalSearch}
                   onChange={(e) => setStationLocalSearch(e.target.value)}
                   placeholder={`${countryName} radyolarında ara (ad, tür, il)...`}
-                  className="w-full pl-9 pr-8 py-2.5 text-xs rounded-xl bg-white dark:bg-[#131B24] text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 border border-slate-200 dark:border-[#1F2937] focus:outline-none focus:border-teal-500 shadow-sm"
+                  className="w-full pl-10 pr-8 py-2.5 text-xs rounded-xl bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500"
                 />
                 {stationLocalSearch && (
                   <button
                     type="button"
                     onClick={() => setStationLocalSearch('')}
                     aria-label="Aramayı temizle"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-white cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {/* Mobile Category Accordion Button */}
                 <button
                   type="button"
                   onClick={() => setMobileCategoryOpen((prev) => !prev)}
-                  className={`lg:hidden flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer shadow-sm ${
+                  className={`lg:hidden flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     mobileCategoryOpen || (selectedCategory && selectedCategory !== 'all')
-                      ? 'bg-teal-500/10 border-teal-500/40 text-teal-700 dark:text-teal-300'
-                      : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937] text-slate-700 dark:text-zinc-300'
+                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
                   }`}
                 >
                   <span className="flex items-center gap-1.5 truncate">
-                    <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                    <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
                     <span className="truncate">
                       {activeBreadcrumb.subName || activeBreadcrumb.groupName}
                     </span>
                   </span>
                   <ChevronDown
+                    strokeWidth={1.5}
                     className={`w-3.5 h-3.5 shrink-0 transition-transform ${
                       mobileCategoryOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
-                {/* Sort Toggle */}
                 <button
                   type="button"
                   onClick={() => setSortMode((m) => (m === 'popular' ? 'az' : 'popular'))}
-                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] hover:bg-slate-50 dark:hover:bg-[#182330] text-slate-700 dark:text-zinc-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm shrink-0"
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer shrink-0"
                 >
-                  <ArrowUpDown className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <ArrowUpDown className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                   <span>{sortMode === 'popular' ? 'Popüler' : 'A–Z'}</span>
                 </button>
               </div>
             </div>
 
-            {/* Mobile Expandable Category & Sub-category Accordion */}
             {mobileCategoryOpen && (
-              <div className="lg:hidden bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] rounded-2xl p-2.5 shadow-sm">
-                <div className="flex items-center justify-between px-2 pb-2 mb-1.5 border-b border-slate-100 dark:border-[#1F2937]">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+              <div className="lg:hidden bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3">
+                <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Kategori ve Alt Tür Seçin
                   </span>
                   <button
                     type="button"
                     onClick={() => setMobileCategoryOpen(false)}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-white cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 </div>
                 {renderCategoryTree(true)}
               </div>
             )}
 
-            {/* Active Filter Breadcrumb Bar */}
             {selectedCategory && selectedCategory !== 'all' && (
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-teal-50/70 dark:bg-[#131B24] border border-teal-500/25 dark:border-[#1F2937] text-xs">
+              <div className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-emerald-500/25 text-xs">
                 <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                  <span className="text-slate-500 dark:text-zinc-400">Kategori:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">Kategori:</span>
                   <button
                     type="button"
                     onClick={() => setSelectedCategory(activeGroupId)}
-                    className={`font-bold cursor-pointer hover:underline ${
+                    className={`font-semibold cursor-pointer hover:underline ${
                       !activeBreadcrumb.subName
-                        ? 'text-teal-700 dark:text-teal-300'
-                        : 'text-slate-700 dark:text-zinc-300'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
                     {activeBreadcrumb.groupName}
                   </button>
                   {activeBreadcrumb.subName && (
                     <>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="font-bold text-teal-700 dark:text-teal-300">
+                      <ChevronRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                         {activeBreadcrumb.subName}
                       </span>
                     </>
@@ -589,40 +559,39 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('')}
-                  className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
+                  className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <span>Tümünü Göster</span>
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               </div>
             )}
 
-            {/* Stations List */}
             {isLoading ? (
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                   <div
                     key={i}
-                    className="p-3 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937]/80 flex items-center justify-between gap-3 animate-pulse"
+                    className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between gap-3 animate-pulse"
                   >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-11 h-11 rounded-xl bg-slate-200 dark:bg-zinc-800" />
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-11 h-11 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
                       <div className="space-y-2">
-                        <div className="w-32 h-3.5 rounded bg-slate-200 dark:bg-zinc-800" />
-                        <div className="w-20 h-2.5 rounded bg-slate-200/60 dark:bg-zinc-800/60" />
+                        <div className="w-32 h-3.5 rounded bg-zinc-200 dark:bg-zinc-800" />
+                        <div className="w-20 h-2.5 rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
                       </div>
                     </div>
-                    <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-zinc-800" />
+                    <div className="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800" />
                   </div>
                 ))}
               </div>
             ) : displayedStations.length === 0 ? (
-              <div className="p-12 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] text-center space-y-3">
-                <Radio className="w-10 h-10 text-slate-400 dark:text-zinc-600 mx-auto" />
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+              <div className="p-12 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+                <Radio className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
+                <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
                   Bu kategoride radyo bulunamadı
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Seçilen filtre için istasyon bulunamadı. Filtreyi temizleyebilir veya başka bir kategori seçebilirsiniz.
                 </p>
                 <button
@@ -630,14 +599,14 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                     setSelectedCategory('');
                     setStationLocalSearch('');
                   }}
-                  className="px-4 py-2 rounded-xl bg-teal-500 text-black font-bold text-xs hover:bg-teal-400 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
                 >
                   Tüm İstasyonları Göster
                 </button>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   {displayedStations.map((station) => {
                     const stId = station.stationuuid || station.id;
                     const isFav = favoriteSet.has(stId);
@@ -646,58 +615,69 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                       currentStation?.name === station.name;
                     const isPlayingThis = isCurrent && isPlaying;
                     const monogram = getStationMonogram(station.name);
-                    const badgeClass = getBadgeStyle(station.name);
 
                     const subtitle = station.mainCategory
                       ? station.state && station.state !== 'Turkey' && station.state !== 'Türkiye'
-                        ? `${station.mainCategory} • ${station.state}`
+                        ? `${station.mainCategory} · ${station.state}`
                         : station.mainCategory
                       : station.tags
-                      ? station.tags.replace(/,/g, ' • ').slice(0, 38)
+                      ? station.tags.replace(/,/g, ' · ').slice(0, 38)
                       : station.country || countryName;
 
                     return (
                       <div
                         key={stId}
                         onClick={() => onPlayStation(station, displayedStations)}
-                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 group ${
+                        className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 group ${
                           isCurrent
-                            ? 'bg-teal-50/80 dark:bg-[#152331] border-teal-500/50 dark:border-teal-500/40 shadow-sm ring-1 ring-teal-500/30'
-                            : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80 shadow-sm'
+                            ? 'bg-emerald-500/[0.08] border-emerald-500/40'
+                            : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                         }`}
                       >
-                        {/* Left: Badge Logo + Info */}
-                        <div className="flex items-center space-x-3 min-w-0">
-                          <div
-                            className={`w-11 h-11 rounded-xl shrink-0 flex items-center justify-center font-black text-xs shadow-sm tracking-wider ${badgeClass}`}
-                          >
-                            {monogram}
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="relative shrink-0">
+                            {isPlayingThis && (
+                              <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
+                            )}
+                            <div
+                              className={`relative w-11 h-11 rounded-xl flex items-center justify-center font-semibold text-xs tracking-wider ${
+                                isCurrent
+                                  ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                                  : 'bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-200'
+                              }`}
+                            >
+                              {monogram}
+                            </div>
                           </div>
 
                           <div className="min-w-0">
-                            <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                            <h3 className={`font-semibold text-sm transition-colors truncate ${
+                              isCurrent
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                            }`}>
                               {station.name}
                             </h3>
-                            <p className="text-xs text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                               {subtitle}
                             </p>
                           </div>
                         </div>
 
-                        {/* Right: Heart & Play Actions */}
-                        <div className="flex items-center space-x-2 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               onToggleFavorite(station);
                             }}
-                            className="p-1.5 rounded-full text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+                            className="p-2 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-rose-500 transition-colors cursor-pointer"
                             title={isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
                           >
                             <Heart
+                              strokeWidth={1.5}
                               className={`w-4 h-4 ${
                                 isFav
-                                  ? 'text-teal-600 dark:text-teal-400 fill-teal-600 dark:fill-teal-400'
+                                  ? 'text-rose-500 fill-rose-500'
                                   : ''
                               }`}
                             />
@@ -708,17 +688,17 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                               e.stopPropagation();
                               onPlayStation(station, displayedStations);
                             }}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm ${
+                            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                               isPlayingThis
-                                ? 'bg-teal-500 text-black'
-                                : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white group-hover:bg-teal-500 group-hover:text-black'
+                                ? 'bg-emerald-500 text-zinc-950'
+                                : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
                             }`}
                             title={isPlayingThis ? 'Durdur' : 'Oynat'}
                           >
                             {isPlayingThis ? (
-                              <Pause className="w-4 h-4 fill-current" />
+                              <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
                             ) : (
-                              <Play className="w-4 h-4 fill-current ml-0.5" />
+                              <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                             )}
                           </button>
                         </div>
@@ -727,13 +707,12 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                   })}
                 </div>
 
-                {/* Load More Button */}
                 {hasMore && onLoadMore && !isTurkey && (
                   <div className="text-center pt-4">
                     <button
                       onClick={onLoadMore}
                       disabled={isLoadingMore}
-                      className="px-6 py-2.5 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] hover:bg-slate-50 dark:hover:bg-[#182330] text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shadow-sm"
+                      className="px-6 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-[#202024] text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
                     >
                       {isLoadingMore ? 'Yükleniyor...' : 'Daha Fazla İstasyon Yükle'}
                     </button>
@@ -747,31 +726,29 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
 
       {/* VIEW 2: COUNTRY PICKER */}
       {viewMode === 'countries' && (
-        <div className="space-y-4">
-          {/* Country Search */}
+        <div className="space-y-5">
           <div className="relative max-w-md w-full">
-            <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
             <input
               type="text"
               value={countrySearch}
               onChange={(e) => setCountrySearch(e.target.value)}
               placeholder="Ülke adı veya ISO kodu ara (örn: Almanya, DE, Fransa)..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-white dark:bg-[#131B24] text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 border border-slate-200 dark:border-[#1F2937] focus:outline-none focus:border-teal-500 shadow-sm"
+              className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-white dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500"
             />
           </div>
 
-          {/* Country Cards Grid */}
           {isLoadingCountries ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {Array.from({ length: 18 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-20 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937] animate-pulse p-3"
+                  className="h-24 bg-white dark:bg-[#18181B] rounded-xl border border-zinc-200 dark:border-zinc-800 animate-pulse p-4"
                 />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {filteredCountries.map((c) => {
                 const isCurrent = c.iso_3166_1 === activeCountryCode;
                 return (
@@ -781,26 +758,26 @@ export const CountriesView: React.FC<CountriesViewProps> = memo(({
                       onSelectCountry(c.iso_3166_1);
                       setViewMode('stations');
                     }}
-                    className={`p-3 rounded-xl border transition-all text-left flex flex-col justify-between h-22 cursor-pointer group shadow-sm ${
+                    className={`p-4 rounded-xl border transition-all text-left flex flex-col justify-between h-24 cursor-pointer group ${
                       isCurrent
-                        ? 'bg-teal-50/80 dark:bg-[#152331] border-teal-500/50 shadow-md ring-1 ring-teal-500/30'
-                        : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937] hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700'
+                        ? 'bg-emerald-500/[0.08] border-emerald-500/40'
+                        : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xl">{c.flag}</span>
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-white/10">
+                      <span className="text-[10px] font-mono font-medium text-zinc-500 dark:text-zinc-400">
                         {c.iso_3166_1}
                       </span>
                     </div>
 
                     <div>
-                      <div className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                      <div className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                         {c.displayName}
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-zinc-500 flex items-center justify-between mt-0.5">
+                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between mt-0.5 font-mono tabular-nums">
                         <span>{c.stationcount} Yayın</span>
-                        <ChevronRight className="w-3 h-3 text-slate-400 dark:text-zinc-500 group-hover:translate-x-0.5 transition-transform" />
+                        <ChevronRight className="w-3 h-3 text-zinc-400 dark:text-zinc-500 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
                       </div>
                     </div>
                   </button>

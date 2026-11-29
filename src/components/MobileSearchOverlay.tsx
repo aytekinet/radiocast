@@ -263,22 +263,22 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-[#070B0E] text-slate-900 dark:text-white select-none overscroll-contain h-[100dvh]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#FAFAFA] dark:bg-[#0E0E10] text-zinc-900 dark:text-zinc-100 select-none overscroll-contain h-[100dvh]">
       {/* Search Header Bar */}
-      <div className="flex items-center gap-2 px-3 py-2.5 bg-slate-50 dark:bg-[#0D1219] border-b border-slate-200 dark:border-[#1A2330] shrink-0 pt-[max(0.625rem,env(safe-area-inset-top))]">
+      <div className="flex items-center gap-2.5 px-3 py-3 bg-white dark:bg-[#121215] border-b border-zinc-200 dark:border-zinc-800 shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {/* Back Button */}
         <button
           type="button"
           onClick={handleBackClose}
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-700 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-[#161F2B] active:scale-95 transition-all cursor-pointer"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#202024] active:scale-95 transition-colors cursor-pointer"
           aria-label="Aramayı Kapat ve Geri Dön"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
         </button>
 
         {/* Search Input Box */}
         <div className="flex-1 relative flex items-center">
-          <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 pointer-events-none" strokeWidth={1.5} />
           <input
             ref={inputRef}
             type="search"
@@ -288,7 +288,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             onKeyDown={handleKeyDown}
             placeholder="Radyo veya podcast ara..."
             style={{ fontSize: '16px' }}
-            className="w-full h-11 pl-10 pr-10 rounded-xl bg-white dark:bg-[#131B24] border border-slate-300 dark:border-[#1F2937] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 text-base focus:outline-none focus:border-teal-500/70 focus:ring-1 focus:ring-teal-500/30 transition-all shadow-sm"
+            className="w-full h-11 pl-10 pr-10 rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 text-base focus:outline-none focus:border-emerald-500 transition-colors"
           />
 
           {searchQuery && (
@@ -298,10 +298,10 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                 setSearchQuery('');
                 inputRef.current?.focus();
               }}
-              className="absolute right-0 top-0 bottom-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              className="absolute right-0 top-0 bottom-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
               aria-label="Aramayı Temizle"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           )}
         </div>
@@ -311,29 +311,29 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
           <button
             type="button"
             onClick={handleSubmitSearch}
-            className="h-11 px-3.5 min-h-[44px] rounded-xl bg-teal-500 text-black font-bold text-xs hover:bg-teal-400 active:scale-95 transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-sm"
+            className="h-11 px-4 min-h-[44px] rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 active:scale-95 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <span>Ara</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
         )}
       </div>
 
       {/* Scrollable Results & Suggestions Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* Loading Spinner Indicator */}
         {isSearchingRemote && (
-          <div className="flex items-center justify-center gap-2 py-1 text-xs text-teal-600 dark:text-teal-400">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          <div className="flex items-center justify-center gap-2 py-1 text-xs text-emerald-600 dark:text-emerald-400">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
             <span>Arama sonuçları güncelleniyor...</span>
           </div>
         )}
 
         {/* When Query is Empty: Show Popular Searches */}
         {!normalizedQuery ? (
-          <div className="space-y-4 pt-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider">
-              <TrendingUp className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+          <div className="space-y-5 pt-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
               <span>Popüler Aramalar</span>
             </div>
 
@@ -346,7 +346,7 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                     setSearchQuery(chip);
                     inputRef.current?.focus();
                   }}
-                  className="px-3.5 py-2 min-h-[40px] rounded-full bg-slate-100 dark:bg-[#131B24] hover:bg-slate-200 dark:hover:bg-[#1A2532] border border-slate-200 dark:border-[#1F2937] text-xs font-medium text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-teal-300 transition-colors cursor-pointer active:scale-95 shadow-sm"
+                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer active:scale-95"
                 >
                   {chip}
                 </button>
@@ -354,9 +354,9 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             </div>
 
             {/* Quick Hints */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0D1219] border border-slate-200 dark:border-[#161F2B] space-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
-              <p className="font-semibold text-slate-900 dark:text-zinc-200 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 Hızlı Arama İpuçları
               </p>
               <p className="text-[11px] leading-relaxed">
@@ -369,30 +369,30 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             {/* "Tüm Sonuçları Gör" Prominent Action Card */}
             <div
               onClick={handleSubmitSearch}
-              className="p-3.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/15 border border-teal-500/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm"
+              className="p-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-colors"
             >
-              <div className="flex items-center space-x-2.5 min-w-0">
-                <Search className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-                <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
+                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                   "{searchQuery}" için tüm sonuçları gör
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-teal-600 dark:text-teal-400 text-xs font-bold shrink-0">
+              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold shrink-0">
                 <span>Sonuçlar</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </div>
             </div>
 
             {/* Matching Radio Stations Section */}
             {matchingStations.length > 0 && (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Radio className="w-3.5 h-3.5" /> Radyolar ({matchingStations.length})
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Radio className="w-3.5 h-3.5" strokeWidth={1.5} /> Radyolar ({matchingStations.length})
                   </span>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {matchingStations.map((station) => {
                     const stId = station.stationuuid || station.id;
                     return (
@@ -402,26 +402,25 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                           onPlayStation(station);
                           handleBackClose();
                         }}
-                        className="p-2.5 rounded-xl bg-white dark:bg-[#131B24] hover:bg-slate-50 dark:hover:bg-[#182330] border border-slate-200 dark:border-[#1F2937] flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all shadow-sm"
+                        className="p-3 rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
                       >
-                        <div className="flex items-center space-x-3 min-w-0">
-                          {/* Station Monogram or Favicon */}
-                          <div className="w-10 h-10 min-w-[40px] rounded-lg bg-teal-50 dark:bg-[#1B2735] border border-teal-200 dark:border-white/10 flex items-center justify-center font-black text-xs text-teal-700 dark:text-teal-400 shrink-0 shadow-sm">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 min-w-[40px] rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-bold text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
                             {getMonogram(station.name)}
                           </div>
                           <div className="min-w-0">
-                            <h4 className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                            <h4 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">
                               {station.name}
                             </h4>
-                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                               {station.tags || 'Canlı Radyo • Türkiye'}
                             </p>
                           </div>
                         </div>
 
                         {/* Play Button */}
-                        <div className="w-8 h-8 rounded-full bg-teal-500 text-black flex items-center justify-center shrink-0 shadow-sm">
-                          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                        <div className="w-8 h-8 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shrink-0">
+                          <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.5} />
                         </div>
                       </div>
                     );
@@ -432,14 +431,14 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
 
             {/* Matching Turkish Podcasts Section */}
             {matchingPodcasts.length > 0 && (
-              <div className="space-y-2 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5" /> Türkçe Podcastler ({matchingPodcasts.length})
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Mic className="w-3.5 h-3.5" strokeWidth={1.5} /> Türkçe Podcastler ({matchingPodcasts.length})
                   </span>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {matchingPodcasts.map((podcast) => (
                     <div
                       key={podcast.id}
@@ -451,35 +450,35 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                         }
                         handleBackClose();
                       }}
-                      className="p-2.5 rounded-xl bg-white dark:bg-[#131B24] hover:bg-slate-50 dark:hover:bg-[#182330] border border-slate-200 dark:border-[#1F2937] flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all shadow-sm"
+                      className="p-3 rounded-xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
                     >
-                      <div className="flex items-center space-x-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         {/* Podcast Cover or Monogram */}
                         {podcast.coverUrl ? (
                           <img
                             src={podcast.coverUrl}
                             alt={podcast.title}
-                            className="w-10 h-10 min-w-[40px] rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0"
+                            className="w-10 h-10 min-w-[40px] rounded-lg object-cover border border-zinc-200 dark:border-zinc-800 shrink-0"
                             onError={(e) => {
                               e.currentTarget.style.display = 'none';
                             }}
                           />
                         ) : (
-                          <div className="w-10 h-10 min-w-[40px] rounded-lg bg-teal-50 dark:bg-[#1B2735] border border-teal-200 dark:border-white/10 flex items-center justify-center font-black text-xs text-teal-700 dark:text-teal-400 shrink-0">
+                          <div className="w-10 h-10 min-w-[40px] rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-bold text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
                             {getMonogram(podcast.title)}
                           </div>
                         )}
                         <div className="min-w-0">
-                          <h4 className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                          <h4 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">
                             {podcast.title}
                           </h4>
-                          <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                             {podcast.publisher} {(podcast as any).lastEpisodeDate || (podcast as any).dateLabel ? `• Son bölüm: ${(podcast as any).lastEpisodeDate || (podcast as any).dateLabel}` : ''}
                           </p>
                         </div>
                       </div>
 
-                      <ArrowRight className="w-4 h-4 text-slate-400 dark:text-zinc-500 shrink-0 mr-1" />
+                      <ArrowRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0 mr-1" strokeWidth={1.5} />
                     </div>
                   ))}
                 </div>
@@ -489,15 +488,15 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             {/* Empty State */}
             {matchingStations.length === 0 && matchingPodcasts.length === 0 && !isSearchingRemote && (
               <div className="py-12 px-4 text-center space-y-3">
-                <Search className="w-10 h-10 text-slate-400 dark:text-zinc-600 mx-auto" />
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">Sonuç bulunamadı</h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs mx-auto">
+                <Search className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
+                <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">Sonuç bulunamadı</h3>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto">
                   "{searchQuery}" aramanızla eşleşen radyo veya Türkçe podcast bulunamadı.
                 </p>
                 <button
                   type="button"
                   onClick={handleSubmitSearch}
-                  className="px-4 py-2 rounded-xl bg-teal-500 text-black font-bold text-xs hover:bg-teal-400 transition-colors cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
                 >
                   Geniş Kapsamlı Arama Yap
                 </button>

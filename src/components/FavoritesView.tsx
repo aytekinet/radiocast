@@ -48,54 +48,76 @@ function getStationMonogram(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-function getBadgeStyle(name: string): string {
-  const styles = [
-    'bg-teal-950/80 border border-teal-500/40 text-teal-300',
-    'bg-sky-950/80 border border-sky-500/40 text-sky-300',
-    'bg-indigo-950/80 border border-indigo-500/40 text-indigo-300',
-    'bg-purple-950/80 border border-purple-500/40 text-purple-300',
-    'bg-rose-950/80 border border-rose-500/40 text-rose-300',
-    'bg-amber-950/80 border border-amber-500/40 text-amber-300',
-    'bg-emerald-950/80 border border-emerald-500/40 text-emerald-300'
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash << 5) - hash + name.charCodeAt(i);
-    hash |= 0;
-  }
-  return styles[Math.abs(hash) % styles.length];
-}
-
-const StationCardBadge: React.FC<{ station: RadioStation; isActive: boolean }> = ({ station, isActive }) => {
+const StationCardBadge: React.FC<{ station: RadioStation; isActive: boolean; isPlaying: boolean }> = ({
+  station,
+  isActive,
+  isPlaying
+}) => {
   const [imgError, setImgError] = useState(false);
 
-  if (station.favicon && !imgError) {
-    return (
-      <div
-        className={`w-11 h-11 rounded-xl shrink-0 overflow-hidden bg-slate-100 dark:bg-[#0D131A] border flex items-center justify-center shadow-sm ${
-          isActive ? 'border-teal-500/60' : 'border-slate-200 dark:border-[#1F2937]'
-        }`}
-      >
+  return (
+    <div className="relative shrink-0">
+      {isPlaying && (
+        <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
+      )}
+      {station.favicon && !imgError ? (
+        <div
+          className={`relative w-11 h-11 rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226] border flex items-center justify-center ${
+            isActive ? 'border-emerald-500/50' : 'border-zinc-200 dark:border-zinc-700/60'
+          }`}
+        >
+          <img
+            src={station.favicon}
+            alt={station.name}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      ) : (
+        <div
+          className={`relative w-11 h-11 rounded-xl flex items-center justify-center font-semibold text-[11px] tracking-tight text-center leading-tight px-1 ${
+            isActive
+              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+              : 'bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-200'
+          }`}
+        >
+          {getStationMonogram(station.name)}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ArtworkWithFallback: React.FC<{ src?: string; alt: string; isPlaying?: boolean }> = ({
+  src,
+  alt,
+  isPlaying
+}) => {
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <div className="relative shrink-0">
+      {isPlaying && (
+        <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
+      )}
+      {src && !imgError ? (
         <img
-          src={station.favicon}
-          alt={station.name}
+          src={src}
+          alt={alt}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
+          className="relative w-11 h-11 rounded-xl object-cover border border-zinc-200 dark:border-zinc-700/60 bg-zinc-100 dark:bg-[#222226]"
         />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={`w-11 h-11 rounded-xl shrink-0 flex items-center justify-center font-black text-[11px] shadow-sm tracking-tight text-center leading-tight px-1 ${getBadgeStyle(
-        station.name
-      )}`}
-    >
-      {getStationMonogram(station.name)}
+      ) : (
+        <div className="relative w-11 h-11 rounded-xl border border-zinc-200 dark:border-zinc-700/60 bg-zinc-100 dark:bg-[#222226] flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <Mic className="w-5 h-5" strokeWidth={1.5} />
+        </div>
+      )}
     </div>
   );
 };
@@ -118,7 +140,6 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
   onClearAllFavorites,
   onOpenPodcastShow
 }) => {
-  // Strictly ensure NO synthetic podcast items appear in Radios
   const cleanRadios = useMemo(
     () => favorites.filter((s) => !isSyntheticPodcastStation(s)),
     [favorites]
@@ -149,7 +170,6 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
 
   const normalizedQuery = filterQuery.trim().toLowerCase();
 
-  // Filter & Sort Radios (strictly radios only)
   const filteredRadios = cleanRadios.filter((s) => {
     if (!normalizedQuery) return true;
     return (
@@ -165,7 +185,6 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
     return 0;
   });
 
-  // Filter Podcasts (strictly podcast shows only)
   const filteredPodcasts = favoritePodcasts.filter((p) => {
     if (!normalizedQuery) return true;
     return (
@@ -175,7 +194,6 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
     );
   });
 
-  // Filter Episodes (strictly podcast episodes only)
   const filteredEpisodes = favoriteEpisodes.filter((e) => {
     if (!normalizedQuery) return true;
     return (
@@ -187,57 +205,56 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
   const totalFavoritesCount = cleanRadios.length + favoritePodcasts.length + favoriteEpisodes.length;
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-8 max-w-6xl mx-auto pb-14">
       {/* Top Header & Sub-Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1F2937] pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800/80 pb-5">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
-            <Heart className="w-5 h-5 text-rose-500 fill-rose-500 shrink-0" />
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight flex items-center gap-3">
+            <Heart className="w-5 h-5 text-emerald-500" strokeWidth={1.5} />
             <span>Favorilerim</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/25 font-mono font-bold">
-              {totalFavoritesCount}
+            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+              · {totalFavoritesCount}
             </span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
             Favorilere eklediğiniz canlı radyolar, podcast serileri ve bölümler
           </p>
         </div>
 
-        {/* Category Selector Tabs — always fits cleanly with zero scrollbar */}
-        <div className="grid grid-cols-3 sm:inline-flex sm:items-center gap-1 p-1 bg-slate-100 dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] rounded-xl text-[11px] sm:text-xs shrink-0 w-full sm:w-auto">
+        <div className="grid grid-cols-3 sm:inline-flex sm:items-center gap-1 p-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl text-[11px] sm:text-xs shrink-0 w-full sm:w-auto">
           <button
             onClick={() => setActiveFavTab('radios')}
-            className={`px-1.5 sm:px-3.5 py-2 rounded-lg font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-2 sm:px-3.5 py-2 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeFavTab === 'radios'
-                ? 'bg-teal-500 text-slate-950 shadow-sm'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Radio className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <Radio className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
             <span className="truncate">Radyolar ({cleanRadios.length})</span>
           </button>
 
           <button
             onClick={() => setActiveFavTab('podcasts')}
-            className={`px-1.5 sm:px-3.5 py-2 rounded-lg font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-2 sm:px-3.5 py-2 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeFavTab === 'podcasts'
-                ? 'bg-teal-500 text-slate-950 shadow-sm'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Mic className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <Mic className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
             <span className="truncate">Podcastler ({favoritePodcasts.length})</span>
           </button>
 
           <button
             onClick={() => setActiveFavTab('episodes')}
-            className={`px-1.5 sm:px-3.5 py-2 rounded-lg font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-2 sm:px-3.5 py-2 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeFavTab === 'episodes'
-                ? 'bg-teal-500 text-slate-950 shadow-sm'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Headphones className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <Headphones className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
             <span className="truncate">Bölümler ({favoriteEpisodes.length})</span>
           </button>
         </div>
@@ -246,7 +263,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
       {/* Filter Search & Controls Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
           <input
             type="text"
             value={filterQuery}
@@ -258,40 +275,40 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                 ? 'Favori podcastler arasında ara...'
                 : 'Favori bölümler arasında ara...'
             }
-            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-500 transition-colors shadow-sm"
+            className="w-full pl-10 pr-8 py-2.5 text-xs rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
           />
           {filterQuery && (
             <button
               type="button"
               onClick={() => setFilterQuery('')}
               aria-label="Aramayı temizle"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-white cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           )}
         </div>
 
         {activeFavTab === 'radios' && cleanRadios.length > 0 && (
           <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] rounded-xl p-1 text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 ml-1.5" />
+            <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-xl p-1 text-xs">
+              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 ml-1.5" strokeWidth={1.5} />
               <button
                 onClick={() => setSortBy('recent')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   sortBy === 'recent'
-                    ? 'bg-teal-500 text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
                 Son Eklenen
               </button>
               <button
                 onClick={() => setSortBy('name')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   sortBy === 'name'
-                    ? 'bg-teal-500 text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
                 İsim A-Z
@@ -300,37 +317,37 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
 
             <button
               onClick={onClearAllFavorites}
-              className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Favori radyoları temizle"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span className="hidden sm:inline">Radyoları Temizle</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* TAB 1: RADIOS (Homepage-style 2-column compact horizontal cards) */}
+      {/* TAB 1: RADIOS */}
       {activeFavTab === 'radios' && (
         <>
           {cleanRadios.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937] p-8 shadow-sm">
-              <Radio className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto" />
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+              <Radio className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Henüz favori radyonuz bulunmuyor
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
                   Beğendiğiniz radyoların yanındaki kalp ikonuna dokunarak favorilerinize ekleyebilirsiniz.
                 </p>
               </div>
             </div>
           ) : sortedRadios.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937]">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
               Aramanızla eşleşen favori radyo bulunamadı.
             </div>
           ) : (
-            <div ref={menuContainerRef} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div ref={menuContainerRef} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {sortedRadios.map((station) => {
                 const stId = station.stationuuid || station.id;
                 const isCurrent =
@@ -342,13 +359,13 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
 
                 const subtitleParts: string[] = [];
                 if (station.mainCategory) subtitleParts.push(station.mainCategory);
-                else if (station.tags) subtitleParts.push(station.tags.split(',').slice(0, 2).join(' • '));
+                else if (station.tags) subtitleParts.push(station.tags.split(',').slice(0, 2).join(' · '));
                 const locationLabel =
                   station.state && station.state !== 'Turkey'
                     ? station.state
                     : station.country || '';
                 if (locationLabel) subtitleParts.push(locationLabel);
-                const subtitle = subtitleParts.join(' • ') || 'Canlı Radyo';
+                const subtitle = subtitleParts.join(' · ') || 'Canlı Radyo';
 
                 const isMenuOpen = openPlaylistMenuId === stId;
 
@@ -356,46 +373,44 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                   <div
                     key={stId}
                     onClick={() => onPlayStation(station, sortedRadios)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 group relative ${
+                    className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 group relative ${
                       isCurrent
-                        ? 'bg-teal-50/80 dark:bg-[#152331] border-teal-500/50 dark:border-teal-500/40 shadow-sm ring-1 ring-teal-500/30'
-                        : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80 shadow-sm'
+                        ? 'bg-emerald-500/[0.08] border-emerald-500/40'
+                        : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                   >
-                    {/* Left: Badge Logo + Info */}
-                    <div className="flex items-center space-x-3 min-w-0 flex-1">
-                      <StationCardBadge station={station} isActive={isCurrent} />
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <StationCardBadge station={station} isActive={isCurrent} isPlaying={isPlayingThis} />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 min-w-0">
                           <h3
-                            className={`font-bold text-sm truncate transition-colors ${
+                            className={`font-semibold text-sm truncate transition-colors ${
                               isCurrent
-                                ? 'text-teal-700 dark:text-teal-300'
-                                : 'text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300'
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                             }`}
                           >
                             {station.name}
                           </h3>
                           {isPlayingThis && (
-                            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300">
+                            <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                               Canlı
                             </span>
                           )}
                           {isBuffering && (
-                            <span className="shrink-0 text-[10px] font-semibold text-teal-600 dark:text-teal-400">
+                            <span className="shrink-0 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
                               Bağlanıyor...
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                           {subtitle}
                         </p>
                       </div>
                     </div>
 
-                    {/* Right: Actions */}
-                    <div className="flex items-center space-x-1.5 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {playlists.length > 0 && (
                         <div className="relative">
                           <button
@@ -406,17 +421,17 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                             }}
                             title="Çalma Listesine Ekle"
                             aria-label="Çalma Listesine Ekle"
-                            className="p-1.5 rounded-full text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+                            className="p-2 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-white transition-colors cursor-pointer"
                           >
-                            <ListPlus className="w-4 h-4" />
+                            <ListPlus className="w-4 h-4" strokeWidth={1.5} />
                           </button>
 
                           {isMenuOpen && (
                             <div
                               onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-9 z-30 w-48 rounded-xl bg-white dark:bg-[#0D131A] border border-slate-200 dark:border-[#1F2937] shadow-xl py-1.5 text-xs"
+                              className="absolute right-0 top-9 z-30 w-48 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-2xl py-1.5 text-xs"
                             >
-                              <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                              <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                                 Listeye Ekle
                               </div>
                               {playlists.map((pl) => {
@@ -429,10 +444,10 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                                       onAddToPlaylist(pl.id, station.stationuuid);
                                       setOpenPlaylistMenuId(null);
                                     }}
-                                    className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-[#182330] transition-colors cursor-pointer"
+                                    className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#202024] transition-colors cursor-pointer"
                                   >
                                     <span className="truncate">{pl.name}</span>
-                                    {alreadyIn && <Check className="w-3.5 h-3.5 text-teal-500 shrink-0" />}
+                                    {alreadyIn && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" strokeWidth={1.5} />}
                                   </button>
                                 );
                               })}
@@ -449,9 +464,9 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                         }}
                         title="Favorilerden Çıkar"
                         aria-label="Favorilerden Çıkar"
-                        className="p-1.5 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
-                        <Heart className="w-4 h-4 fill-current" />
+                        <Heart className="w-4 h-4 fill-current" strokeWidth={1.5} />
                       </button>
 
                       <button
@@ -462,18 +477,18 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                         }}
                         title={isPlayingThis ? 'Durdur' : 'Oynat'}
                         aria-label={isPlayingThis ? 'Durdur' : 'Oynat'}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm ${
+                        className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                           isPlayingThis || isBuffering
-                            ? 'bg-teal-500 text-black'
-                            : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white group-hover:bg-teal-500 group-hover:text-black'
+                            ? 'bg-emerald-500 text-zinc-950'
+                            : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
                         }`}
                       >
                         {isBuffering ? (
-                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
                         ) : isPlayingThis ? (
-                          <Pause className="w-4 h-4 fill-current" />
+                          <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
                         ) : (
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
+                          <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                         )}
                       </button>
                     </div>
@@ -485,58 +500,47 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
         </>
       )}
 
-      {/* TAB 2: PODCAST SHOWS (Homepage-style 2-column compact horizontal cards) */}
+      {/* TAB 2: PODCAST SHOWS */}
       {activeFavTab === 'podcasts' && (
         <>
           {favoritePodcasts.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937] p-8 shadow-sm">
-              <Mic className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto" />
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+              <Mic className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Henüz favori podcast seriniz bulunmuyor
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
                   Podcast sayfasındaki serilerin üzerindeki kalp ikonuna dokunarak favori listenize ekleyebilirsiniz.
                 </p>
               </div>
             </div>
           ) : filteredPodcasts.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937]">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
               Aramanızla eşleşen favori podcast bulunamadı.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredPodcasts.map((show) => (
                 <div
                   key={show.id || show.feedUrl}
                   onClick={() => onOpenPodcastShow && onOpenPodcastShow(show)}
-                  className="p-3 rounded-xl bg-white dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80 transition-all cursor-pointer flex items-center justify-between gap-3 group shadow-sm"
+                  className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700 transition-all cursor-pointer flex items-center justify-between gap-4 group"
                 >
-                  <div className="flex items-center space-x-3 min-w-0 flex-1">
-                    <img
-                      src={show.coverUrl}
-                      alt={show.title}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={(e) => {
-                        e.currentTarget.src =
-                          'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=300&q=80';
-                      }}
-                      className="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-[#1F2937] bg-slate-100 dark:bg-[#0D131A]"
-                    />
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <ArtworkWithFallback src={show.coverUrl} alt={show.title} />
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors truncate">
+                      <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                         {show.title}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-zinc-400 truncate mt-0.5">
-                        {[show.publisher, show.category].filter(Boolean).join(' • ') || 'Podcast Serisi'}
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                        {[show.publisher, show.category].filter(Boolean).join(' · ') || 'Podcast Serisi'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {onToggleFavoritePodcast && (
                       <button
                         type="button"
@@ -546,14 +550,14 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                         }}
                         title="Favorilerden Çıkar"
                         aria-label="Favorilerden Çıkar"
-                        className="p-1.5 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       >
-                        <Heart className="w-4 h-4 fill-current" />
+                        <Heart className="w-4 h-4 fill-current" strokeWidth={1.5} />
                       </button>
                     )}
 
-                    <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white group-hover:bg-teal-500 group-hover:text-black flex items-center justify-center transition-all shadow-sm">
-                      <ChevronRight className="w-4 h-4" />
+                    <div className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950 flex items-center justify-center transition-all">
+                      <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                     </div>
                   </div>
                 </div>
@@ -563,27 +567,27 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
         </>
       )}
 
-      {/* TAB 3: PODCAST EPISODES (Homepage-style 2-column compact horizontal cards) */}
+      {/* TAB 3: PODCAST EPISODES */}
       {activeFavTab === 'episodes' && (
         <>
           {favoriteEpisodes.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937] p-8 shadow-sm">
-              <Headphones className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto" />
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+              <Headphones className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Henüz favori podcast bölümünüz bulunmuyor
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
                   Podcast detay sayfasındaki veya oynatıcıdaki kalp ikonuna basarak bölümleri listenize kaydedebilirsiniz.
                 </p>
               </div>
             </div>
           ) : filteredEpisodes.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400 bg-white dark:bg-[#131B24] rounded-xl border border-slate-200 dark:border-[#1F2937]">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800">
               Aramanızla eşleşen favori bölüm bulunamadı.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredEpisodes.map((ep) => {
                 const isThisCurrent = currentEpisodeId === ep.id;
                 const isThisPlaying = isThisCurrent && isPlaying;
@@ -592,52 +596,41 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                   <div
                     key={ep.id}
                     onClick={() => onPlayPodcastEpisode && onPlayPodcastEpisode(ep, filteredEpisodes)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 group ${
+                    className={`p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-4 group ${
                       isThisCurrent
-                        ? 'bg-teal-50/80 dark:bg-[#152331] border-teal-500/50 dark:border-teal-500/40 shadow-sm ring-1 ring-teal-500/30'
-                        : 'bg-white dark:bg-[#131B24] border-slate-200 dark:border-[#1F2937]/80 hover:bg-slate-50 dark:hover:bg-[#182330] hover:border-slate-300 dark:hover:border-zinc-700/80 shadow-sm'
+                        ? 'bg-emerald-500/[0.08] border-emerald-500/40'
+                        : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-[#202024] hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                   >
-                    <div className="flex items-center space-x-3 min-w-0 flex-1">
-                      <img
-                        src={ep.coverUrl}
-                        alt={ep.title}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          e.currentTarget.src =
-                            'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=300&q=80';
-                        }}
-                        className="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-[#1F2937] bg-slate-100 dark:bg-[#0D131A]"
-                      />
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <ArtworkWithFallback src={ep.coverUrl} alt={ep.title} isPlaying={isThisPlaying} />
 
                       <div className="min-w-0 flex-1">
                         <h3
-                          className={`text-sm font-bold truncate transition-colors ${
+                          className={`text-sm font-semibold truncate transition-colors ${
                             isThisCurrent
-                              ? 'text-teal-700 dark:text-teal-300'
-                              : 'text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                           }`}
                         >
                           {ep.title}
                         </h3>
 
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400 mt-0.5 min-w-0">
-                          <span className="font-medium text-teal-700 dark:text-teal-400 truncate">
+                        <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 min-w-0">
+                          <span className="font-medium text-emerald-600 dark:text-emerald-400 truncate">
                             {ep.showTitle}
                           </span>
                           {ep.publishedDate && (
                             <span className="hidden sm:inline-flex items-center gap-1 shrink-0">
-                              <span>•</span>
-                              <Calendar className="w-3 h-3" />
+                              <span>·</span>
+                              <Calendar className="w-3 h-3" strokeWidth={1.5} />
                               {ep.publishedDate}
                             </span>
                           )}
                           {ep.durationSeconds > 0 && (
-                            <span className="inline-flex items-center gap-1 shrink-0">
-                              <span>•</span>
-                              <Clock className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
+                              <span>·</span>
+                              <Clock className="w-3 h-3" strokeWidth={1.5} />
                               {Math.floor(ep.durationSeconds / 60)} dk
                             </span>
                           )}
@@ -645,7 +638,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-1.5 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {onToggleFavoriteEpisode && (
                         <button
                           type="button"
@@ -655,9 +648,9 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                           }}
                           title="Favorilerden Çıkar"
                           aria-label="Favorilerden Çıkar"
-                          className="p-1.5 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="p-2 rounded-full text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         >
-                          <Heart className="w-4 h-4 fill-current" />
+                          <Heart className="w-4 h-4 fill-current" strokeWidth={1.5} />
                         </button>
                       )}
 
@@ -670,16 +663,16 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                           }}
                           title={isThisPlaying ? 'Duraklat' : 'Dinle'}
                           aria-label={isThisPlaying ? 'Duraklat' : 'Dinle'}
-                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm ${
+                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                             isThisPlaying
-                              ? 'bg-teal-500 text-black'
-                              : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white group-hover:bg-teal-500 group-hover:text-black'
+                              ? 'bg-emerald-500 text-zinc-950'
+                              : 'bg-zinc-100 dark:bg-[#242429] text-zinc-700 dark:text-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'
                           }`}
                         >
                           {isThisPlaying ? (
-                            <Pause className="w-4 h-4 fill-current" />
+                            <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
                           ) : (
-                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                            <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
                           )}
                         </button>
                       )}

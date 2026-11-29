@@ -270,20 +270,20 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-24 max-w-7xl mx-auto">
+    <div className="space-y-8 pb-24 max-w-7xl mx-auto">
       {/* Search Header Banner & Refined Input */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#111A26] dark:to-[#0A0F17] border border-slate-200 dark:border-white/[0.08] shadow-md dark:shadow-2xl relative overflow-hidden">
-        <div className="relative z-10 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="flex items-center space-x-2 text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-                <Search className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                <Search className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Arama Merkezi</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight mt-1">
                 {query ? (
                   <>
-                    <span className="text-teal-600 dark:text-teal-400">"{query}"</span> için Arama Sonuçları
+                    <span className="text-emerald-600 dark:text-emerald-400">"{query}"</span> için Arama Sonuçları
                   </>
                 ) : (
                   'Radyo ve Podcast Ara'
@@ -291,11 +291,11 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               </h1>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
-              <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] font-mono">
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <span className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 tabular-nums">
                 {scoredRadios.length} Radyo
               </span>
-              <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] font-mono">
+              <span className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 tabular-nums">
                 {scoredPodcasts.length} Podcast
               </span>
             </div>
@@ -303,7 +303,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
           {/* Search Bar with Submit & Clear */}
           <form onSubmit={handleSearchSubmit} className="relative max-w-2xl">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-zinc-400 pointer-events-none" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" strokeWidth={1.5} />
             <input
               type="text"
               value={query}
@@ -312,22 +312,22 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
                 if (onUpdateQuery) onUpdateQuery(e.target.value);
               }}
               placeholder="Radyo istasyonu, podcast, tür veya sanatçı ara..."
-              className="w-full pl-11 pr-24 py-3 text-sm rounded-2xl bg-slate-100 dark:bg-black/40 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-400 border border-slate-300 dark:border-white/10 focus:outline-none focus:border-teal-500/80 focus:bg-white dark:focus:bg-black/60 transition-all shadow-inner"
+              className="w-full pl-11 pr-24 py-3 text-sm rounded-xl bg-zinc-100 dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-emerald-500 transition-colors"
             />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center space-x-1">
+            <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
               {query && (
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="p-1 rounded-lg text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                   title="Temizle"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               )}
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-zinc-950 font-bold text-xs transition-all active:scale-95 shadow cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition-colors active:scale-95 cursor-pointer"
               >
                 Ara
               </button>
@@ -335,46 +335,46 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
           </form>
 
           {/* Tab Selector: Tümü | Radyolar | Podcastler */}
-          <div className="flex items-center space-x-2 pt-2 border-t border-slate-200 dark:border-white/[0.06] overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab('all')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer shadow-sm ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'all'
-                  ? 'bg-teal-500 text-zinc-950 shadow-md shadow-teal-500/20'
-                  : 'bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.06]'
+                  ? 'bg-emerald-500 text-zinc-950'
+                  : 'bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Tümü ({scoredRadios.length + scoredPodcasts.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('radio')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer shadow-sm ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'radio'
-                  ? 'bg-teal-500 text-zinc-950 shadow-md shadow-teal-500/20'
-                  : 'bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.06]'
+                  ? 'bg-emerald-500 text-zinc-950'
+                  : 'bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
               }`}
             >
-              <Radio className="w-3.5 h-3.5" />
+              <Radio className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Radyolar ({scoredRadios.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('podcast')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer shadow-sm ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'podcast'
-                  ? 'bg-teal-500 text-zinc-950 shadow-md shadow-teal-500/20'
-                  : 'bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.06]'
+                  ? 'bg-emerald-500 text-zinc-950'
+                  : 'bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
               }`}
             >
-              <Mic className="w-3.5 h-3.5" />
+              <Mic className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Podcastler ({scoredPodcasts.length})</span>
             </button>
 
             {isLoading && (
-              <div className="flex items-center space-x-1 text-xs text-amber-500 dark:text-amber-400 pl-2">
-                <RefreshCw className="w-3 h-3 animate-spin" />
+              <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 pl-2">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
                 <span>Aranıyor...</span>
               </div>
             )}
@@ -384,19 +384,19 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
       {/* Empty State when no results found */}
       {!isLoading && query && scoredRadios.length === 0 && scoredPodcasts.length === 0 && (
-        <div className="py-16 px-6 text-center rounded-3xl bg-white dark:bg-[#111A26] border border-slate-200 dark:border-white/[0.06] space-y-4 shadow-sm">
-          <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 flex items-center justify-center mx-auto text-slate-500 dark:text-zinc-400">
-            <Search className="w-6 h-6" />
+        <div className="py-16 px-6 text-center rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mx-auto text-zinc-500 dark:text-zinc-400">
+            <Search className="w-6 h-6" strokeWidth={1.5} />
           </div>
-          <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Sonuç Bulunamadı</h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
+          <div className="space-y-1.5">
+            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Sonuç Bulunamadı</h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
               "{query}" ile eşleşen bir radyo istasyonu veya Türkçe podcast bulunamadı. Yazımı kontrol edip tekrar deneyebilirsiniz.
             </p>
           </div>
 
           <div className="pt-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-2">Popüler Aramalar</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Popüler Aramalar</p>
             <div className="flex flex-wrap justify-center gap-2">
               {['Yazılımcının Dünyası', 'Evrim Ağacı', 'Socrates', 'Kafa Radyo', 'TRT', 'Kral Pop', 'Beyhan Budak'].map((term) => (
                 <button
@@ -405,7 +405,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
                     setQuery(term);
                     if (onUpdateQuery) onUpdateQuery(term);
                   }}
-                  className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.05] hover:bg-teal-500/20 hover:text-teal-700 dark:hover:text-teal-400 hover:border-teal-500/40 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.08] text-xs transition-all cursor-pointer shadow-sm"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#121215] hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/40 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 text-xs transition-colors cursor-pointer"
                 >
                   {term}
                 </button>
@@ -421,19 +421,19 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
           {/* Top Podcasts Section (Priority if query matches podcasts) */}
           {scoredPodcasts.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/[0.06]">
-                <div className="flex items-center space-x-2">
-                  <Mic className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Türkçe Podcastler</h2>
-                  <span className="text-xs text-slate-500 dark:text-zinc-400">({scoredPodcasts.length})</span>
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+                <div className="flex items-center gap-2.5">
+                  <Mic className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+                  <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Türkçe Podcastler</h2>
+                  <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">({scoredPodcasts.length})</span>
                 </div>
                 {scoredPodcasts.length > 4 && (
                   <button
                     onClick={() => setActiveTab('podcast')}
-                    className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 flex items-center space-x-1 cursor-pointer transition-colors"
+                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>Tümünü Gör ({scoredPodcasts.length})</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
@@ -455,24 +455,24 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
           {/* Radios Section */}
           {scoredRadios.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
-                <div className="flex items-center space-x-2">
-                  <Radio className="w-5 h-5 text-teal-400" />
-                  <h2 className="text-lg font-bold text-white">Radyo İstasyonları</h2>
-                  <span className="text-xs text-zinc-400">({scoredRadios.length})</span>
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+                <div className="flex items-center gap-2.5">
+                  <Radio className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+                  <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Radyo İstasyonları</h2>
+                  <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">({scoredRadios.length})</span>
                 </div>
                 {scoredRadios.length > 8 && (
                   <button
                     onClick={() => setActiveTab('radio')}
-                    className="text-xs font-bold text-teal-400 hover:text-teal-300 flex items-center space-x-1 cursor-pointer transition-colors"
+                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>Tümünü Gör ({scoredRadios.length})</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 {scoredRadios.slice(0, 12).map((station) => (
                   <StationCard
                     key={station.id || station.stationuuid}
@@ -495,44 +495,44 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
       {/* RADIOS ONLY TAB */}
       {activeTab === 'radio' && (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center space-x-2">
-                <Radio className="w-5 h-5 text-teal-400" />
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5">
+                <Radio className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <span>Radyo Sonuçları ({scoredRadios.length})</span>
               </h2>
-              <p className="text-xs text-zinc-400">Canlı çalmak için istasyonun üzerine tıklayın</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Canlı çalmak için istasyonun üzerine tıklayın</p>
             </div>
 
             {/* Radio Filter Selector */}
-            <div className="flex items-center space-x-1.5 text-xs">
+            <div className="flex items-center gap-1.5 text-xs">
               <button
                 onClick={() => setRadioFilter('all')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
                   radioFilter === 'all'
-                    ? 'bg-teal-500 text-zinc-950'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
                 }`}
               >
                 Tümü
               </button>
               <button
                 onClick={() => setRadioFilter('popular')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
                   radioFilter === 'popular'
-                    ? 'bg-teal-500 text-zinc-950'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
                 }`}
               >
                 Popülerler
               </button>
               <button
                 onClick={() => setRadioFilter('aac')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
                   radioFilter === 'aac'
-                    ? 'bg-teal-500 text-zinc-950'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
                 }`}
               >
                 Yüksek Kalite (AAC)
@@ -540,7 +540,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {scoredRadios.map((station) => (
               <StationCard
                 key={station.id || station.stationuuid}
@@ -561,46 +561,46 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
       {/* PODCASTS ONLY TAB */}
       {activeTab === 'podcast' && (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center space-x-2">
-                <Mic className="w-5 h-5 text-teal-400" />
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5">
+                <Mic className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <span>Türkçe Podcast Sonuçları ({scoredPodcasts.length})</span>
               </h2>
-              <p className="text-xs text-zinc-400">Program detaylarına gidip tüm gerçek RSS bölümlerini dinleyin</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Program detaylarına gidip tüm gerçek RSS bölümlerini dinleyin</p>
             </div>
 
             {/* Sort options: En Yeni Bölüm | Popüler | A-Z */}
-            <div className="flex items-center space-x-1.5 text-xs">
+            <div className="flex items-center gap-1.5 text-xs">
               <span className="text-zinc-500 text-[11px] font-medium hidden sm:inline">Sıralama:</span>
               <button
                 onClick={() => setPodcastSort('newest')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center space-x-1 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   podcastSort === 'newest'
-                    ? 'bg-teal-500 text-zinc-950'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
                 }`}
               >
-                <Clock className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>En Yeni Bölüm</span>
               </button>
               <button
                 onClick={() => setPodcastSort('popular')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
                   podcastSort === 'popular'
-                    ? 'bg-teal-500 text-zinc-950'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
                 }`}
               >
                 Alaka / Popüler
               </button>
               <button
                 onClick={() => setPodcastSort('az')}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
                   podcastSort === 'az'
-                    ? 'bg-teal-500 text-zinc-950'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-zinc-100 dark:bg-[#18181B] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800'
                 }`}
               >
                 A – Z
@@ -638,11 +638,11 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
   return (
     <div
       onClick={onOpen}
-      className="group p-3.5 rounded-2xl bg-white dark:bg-[#111A26] hover:bg-slate-50 dark:hover:bg-[#162233] border border-slate-200 dark:border-white/[0.08] hover:border-teal-500/40 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-sm dark:shadow-lg hover:shadow-md dark:hover:shadow-2xl hover:-translate-y-1 relative"
+      className="group p-4 rounded-2xl bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors duration-200 cursor-pointer flex flex-col justify-between relative"
     >
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {/* Cover artwork with overlay button */}
-        <div className="relative aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-white/[0.06] shadow-inner">
+        <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
           {podcast.coverUrl && !imgError ? (
             <img
               src={podcast.coverUrl}
@@ -653,18 +653,18 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 text-teal-600 dark:text-teal-400 p-4">
-              <Mic className="w-8 h-8 mb-1" />
-              <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-zinc-400 text-center line-clamp-1">
+            <div className="w-full h-full flex flex-col items-center justify-center bg-zinc-100 dark:bg-[#222226] text-emerald-600 dark:text-emerald-400 p-4">
+              <Mic className="w-8 h-8 mb-1.5" strokeWidth={1.5} />
+              <span className="text-[11px] font-semibold uppercase text-zinc-500 dark:text-zinc-400 text-center line-clamp-1">
                 {podcast.title.slice(0, 14)}
               </span>
             </div>
           )}
 
           {/* Hover play button overlay */}
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <span className="w-11 h-11 rounded-full bg-teal-500 text-zinc-950 flex items-center justify-center shadow-xl shadow-teal-500/40 font-bold transform translate-y-1 group-hover:translate-y-0 transition-transform">
-              <Play className="w-5 h-5 fill-current ml-0.5" />
+          <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span className="w-11 h-11 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center transform translate-y-1 group-hover:translate-y-0 transition-transform">
+              <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.5} />
             </span>
           </div>
 
@@ -674,19 +674,19 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
               e.stopPropagation();
               onToggleFavorite();
             }}
-            className={`absolute top-2 left-2 p-1.5 rounded-full backdrop-blur-md transition-all shadow-md z-10 cursor-pointer ${
+            className={`absolute top-2.5 left-2.5 p-1.5 rounded-full backdrop-blur-md transition-colors z-10 cursor-pointer ${
               isFavorite
-                ? 'bg-rose-500 text-white shadow-rose-500/30'
-                : 'bg-black/50 text-white/80 hover:text-white hover:bg-rose-500/80'
+                ? 'bg-rose-500 text-white'
+                : 'bg-black/55 text-white/80 hover:text-white hover:bg-rose-500'
             }`}
             title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
           >
-            <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} strokeWidth={1.5} />
           </button>
 
           {/* Category Tag on cover */}
-          <div className="absolute bottom-2 left-2 pointer-events-none">
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/70 text-teal-400 backdrop-blur-md border border-white/10 uppercase">
+          <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-black/75 text-emerald-400 backdrop-blur-md border border-white/10 uppercase">
               {podcast.category || 'Podcast'}
             </span>
           </div>
@@ -694,28 +694,28 @@ const PodcastCard: React.FC<PodcastCardProps> = ({ podcast, onOpen, isFavorite, 
 
         {/* Title & Publisher */}
         <div>
-          <h3 className="font-bold text-sm text-slate-900 dark:text-white line-clamp-1 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+          <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
             {podcast.title}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
             {podcast.publisher || 'Yayıncı'}
           </p>
         </div>
 
         {/* Description */}
-        <p className="text-xs text-slate-600 dark:text-zinc-400/80 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
           {podcast.description || `${podcast.title} podcast serisi.`}
         </p>
       </div>
 
       {/* Recency Footer: Son Bölüm Tarihi */}
-      <div className="pt-3 mt-3 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
-        <span className="flex items-center gap-1.5 text-slate-700 dark:text-zinc-300">
-          <Calendar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-          <span>Son bölüm: {formatDate(podcast.releaseDateMillis)}</span>
+      <div className="pt-3 mt-3.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
+        <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
+          <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
+          <span>{formatDate(podcast.releaseDateMillis)}</span>
         </span>
-        <span className="text-teal-600 dark:text-teal-400 text-[10px] font-bold group-hover:translate-x-0.5 transition-transform">
-          Bölümleri Aç →
+        <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold group-hover:translate-x-0.5 transition-transform">
+          Aç →
         </span>
       </div>
     </div>

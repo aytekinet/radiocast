@@ -142,7 +142,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
         <button
           onClick={() => onNavigate('discover')}
-          className="flex items-center space-x-2 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-amber-500 transition-colors"
+          className="flex items-center space-x-2 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-emerald-500 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{lang === 'tr' ? 'Anasayfaya Dön' : 'Back to Discover'}</span>
@@ -154,7 +154,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
             onClick={() => setLang('tr')}
             className={`px-2 py-1 text-xs font-bold rounded-lg transition-colors ${
               lang === 'tr'
-                ? 'bg-amber-500 text-zinc-950'
+                ? 'bg-emerald-500 text-zinc-950'
                 : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
@@ -164,7 +164,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
             onClick={() => setLang('en')}
             className={`px-2 py-1 text-xs font-bold rounded-lg transition-colors ${
               lang === 'en'
-                ? 'bg-amber-500 text-zinc-950'
+                ? 'bg-emerald-500 text-zinc-950'
                 : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
@@ -174,12 +174,12 @@ Talep Edilen İşlem: ${formData.requestedAction}
       </div>
 
       {/* Navigation Tabs for Legal Pages */}
-      <div className="flex flex-wrap gap-2 text-xs font-medium bg-zinc-100 dark:bg-zinc-900/80 p-2 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-wrap gap-2 text-xs font-medium bg-zinc-100 dark:bg-[#18181B]/80 p-2 rounded-2xl border border-zinc-200 dark:border-zinc-800">
         <button
           onClick={() => onNavigate('copyright')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'copyright'
-              ? 'bg-white dark:bg-zinc-800 text-amber-500 font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#121215] text-emerald-500 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -189,7 +189,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
           onClick={() => onNavigate('dmca')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'dmca'
-              ? 'bg-white dark:bg-zinc-800 text-amber-500 font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#121215] text-emerald-500 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -199,7 +199,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
           onClick={() => onNavigate('takedown')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'takedown'
-              ? 'bg-amber-500 text-zinc-950 font-bold shadow-sm'
+              ? 'bg-emerald-500 text-zinc-950 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -209,7 +209,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
           onClick={() => onNavigate('counter-notice')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'counter-notice'
-              ? 'bg-white dark:bg-zinc-800 text-amber-500 font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#121215] text-emerald-500 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -219,7 +219,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
           onClick={() => onNavigate('privacy')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'privacy'
-              ? 'bg-white dark:bg-zinc-800 text-amber-500 font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#121215] text-emerald-500 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -229,7 +229,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
           onClick={() => onNavigate('terms')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'terms'
-              ? 'bg-white dark:bg-zinc-800 text-amber-500 font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#121215] text-emerald-500 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -239,7 +239,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
           onClick={() => onNavigate('content-policy')}
           className={`px-3 py-2 rounded-xl transition-all ${
             currentPage === 'content-policy'
-              ? 'bg-white dark:bg-zinc-800 text-amber-500 font-bold shadow-sm'
+              ? 'bg-white dark:bg-[#121215] text-emerald-500 font-bold shadow-sm'
               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
           }`}
         >
@@ -248,17 +248,17 @@ Talep Edilen İşlem: ${formData.requestedAction}
       </div>
 
       {/* Official Notice Box */}
-      <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl flex items-start space-x-3 text-xs">
-        <Shield className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+      <div className="bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-2xl flex items-start space-x-3 text-xs">
+        <Shield className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <div className="font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
+          <div className="font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
             {lang === 'tr' ? 'Resmi Telif Hakkı & Kaldırma Bildirimi İletişimi' : 'Official Copyright & Takedown Contact'}
           </div>
           <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
             {lang === 'tr'
               ? 'Telif hakkı, marka hakları veya yayıncı kaldırma bildirimlerinizi doğrudan '
               : 'Send copyright, trademark, or broadcaster delisting notices directly to '}
-            <a href="mailto:radiocastlive@proton.me" className="underline font-bold text-amber-600 dark:text-amber-400">
+            <a href="mailto:radiocastlive@proton.me" className="underline font-bold text-emerald-600 dark:text-emerald-400">
               radiocastlive@proton.me
             </a>
             {lang === 'tr'
@@ -270,9 +270,9 @@ Talep Edilen İşlem: ${formData.requestedAction}
 
       {/* Page Contents */}
       {currentPage === 'copyright' && (
-        <div className="space-y-6 text-zinc-800 dark:text-zinc-200 text-sm leading-relaxed bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="space-y-6 text-zinc-800 dark:text-zinc-200 text-sm leading-relaxed bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
           <div className="flex items-center space-x-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            <Scale className="w-6 h-6 text-amber-500" />
+            <Scale className="w-6 h-6 text-emerald-500" />
             <h1>{lang === 'tr' ? 'Telif Hakkı Bildirimi ve İçerik Kaldırma Politikası' : 'Copyright Notice & Takedown Policy'}</h1>
           </div>
 
@@ -315,9 +315,9 @@ Talep Edilen İşlem: ${formData.requestedAction}
       )}
 
       {currentPage === 'dmca' && (
-        <div className="space-y-6 text-zinc-800 dark:text-zinc-200 text-sm leading-relaxed bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="space-y-6 text-zinc-800 dark:text-zinc-200 text-sm leading-relaxed bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
           <div className="flex items-center space-x-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            <FileText className="w-6 h-6 text-amber-500" />
+            <FileText className="w-6 h-6 text-emerald-500" />
             <h1>{lang === 'tr' ? 'DMCA ve Bildirim-Kaldırma Prosedürü' : 'DMCA Notice & Takedown Procedure'}</h1>
           </div>
 
@@ -334,16 +334,16 @@ Talep Edilen İşlem: ${formData.requestedAction}
             <li>{lang === 'tr' ? 'Verilen bilgilerin doğru olduğuna dair imza / elektronik beyan.' : 'Signature / electronic declaration of accuracy.'}</li>
           </ol>
 
-          <p className="text-xs bg-zinc-100 dark:bg-zinc-800 p-3 rounded-xl border border-zinc-200 dark:border-zinc-700">
+          <p className="text-xs bg-zinc-100 dark:bg-[#121215] p-3 rounded-xl border border-zinc-200 dark:border-zinc-700">
             <strong>E-Posta:</strong> radiocastlive@proton.me
           </p>
         </div>
       )}
 
       {currentPage === 'takedown' && (
-        <div className="space-y-6 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="space-y-6 bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
           <div className="flex items-center space-x-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            <AlertTriangle className="w-6 h-6 text-amber-500" />
+            <AlertTriangle className="w-6 h-6 text-emerald-500" />
             <h1>{lang === 'tr' ? 'Çevrimiçi Telif / İçerik Kaldırma Formu' : 'Online Content Takedown Request Form'}</h1>
           </div>
 
@@ -383,7 +383,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                 <select
                   value={formData.requestType}
                   onChange={(e) => setFormData({ ...formData, requestType: e.target.value as any })}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 >
                   <option value="copyright">{lang === 'tr' ? 'Telif Hakkı İhlali (Copyright)' : 'Copyright Infringement'}</option>
                   <option value="trademark">{lang === 'tr' ? 'Marka / Ticari İsim İhlali' : 'Trademark Infringement'}</option>
@@ -401,7 +401,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                 <select
                   value={formData.contentType}
                   onChange={(e) => setFormData({ ...formData, contentType: e.target.value as any })}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 >
                   <option value="radio_station">{lang === 'tr' ? 'Radyo İstasyonu' : 'Radio Station'}</option>
                   <option value="podcast">{lang === 'tr' ? 'Podcast Programı' : 'Podcast Show'}</option>
@@ -425,7 +425,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.claimantName}
                   onChange={(e) => setFormData({ ...formData, claimantName: e.target.value })}
                   placeholder="Ahmet Yılmaz"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -439,7 +439,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.organization}
                   onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
                   placeholder="Süper FM Medya A.Ş."
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -457,7 +457,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="yasal@radyokanal.com"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -471,7 +471,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="+90 212 000 00 00"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -488,7 +488,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.stationName}
                   onChange={(e) => setFormData({ ...formData, stationName: e.target.value, podcastName: e.target.value })}
                   placeholder="Kral Pop / Joy FM / Bilim Podcast"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -501,7 +501,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.stationId}
                   onChange={(e) => setFormData({ ...formData, stationId: e.target.value, podcastId: e.target.value })}
                   placeholder="UUID / ID"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -517,7 +517,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   required
                   value={formData.applicationUrl}
                   onChange={(e) => setFormData({ ...formData, applicationUrl: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -530,7 +530,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   value={formData.sourceUrl}
                   onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
                   placeholder="https://resmiradyo.com/live"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -545,7 +545,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                 value={formData.protectedWorkDescription}
                 onChange={(e) => setFormData({ ...formData, protectedWorkDescription: e.target.value })}
                 placeholder="Canlı Radyo Yayın Hakları / Tescilli Logo / Marka İsim Hakkı"
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -564,7 +564,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                     ? 'Yayın hakları kurumumuza aittir, ilgili akışın rehberden derhal çıkarılmasını rica ederiz...'
                     : 'We own all broadcast rights for this station and request immediate delisting from your index...'
                 }
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -580,7 +580,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                 value={formData.electronicSignature}
                 onChange={(e) => setFormData({ ...formData, electronicSignature: e.target.value })}
                 placeholder="Ahmet Yılmaz"
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-amber-500 font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500 font-mono"
               />
             </div>
 
@@ -592,7 +592,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   required
                   checked={formData.goodFaithStatement}
                   onChange={(e) => setFormData({ ...formData, goodFaithStatement: e.target.checked })}
-                  className="mt-0.5 rounded text-amber-500 focus:ring-amber-500"
+                  className="mt-0.5 rounded text-emerald-500 focus:ring-emerald-500"
                 />
                 <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                   {lang === 'tr'
@@ -607,7 +607,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   required
                   checked={formData.accuracyStatement}
                   onChange={(e) => setFormData({ ...formData, accuracyStatement: e.target.checked })}
-                  className="mt-0.5 rounded text-amber-500 focus:ring-amber-500"
+                  className="mt-0.5 rounded text-emerald-500 focus:ring-emerald-500"
                 />
                 <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                   {lang === 'tr'
@@ -622,7 +622,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
                   required
                   checked={formData.authorityStatement}
                   onChange={(e) => setFormData({ ...formData, authorityStatement: e.target.checked })}
-                  className="mt-0.5 rounded text-amber-500 focus:ring-amber-500"
+                  className="mt-0.5 rounded text-emerald-500 focus:ring-emerald-500"
                 />
                 <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                   {lang === 'tr'
@@ -637,7 +637,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold transition-all flex items-center justify-center space-x-2 shadow-md cursor-pointer disabled:opacity-50 text-xs"
+                className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold transition-all flex items-center justify-center space-x-2 shadow-md cursor-pointer disabled:opacity-50 text-xs"
               >
                 <Send className="w-4 h-4" />
                 <span>{isSubmitting ? (lang === 'tr' ? 'Gönderiliyor...' : 'Submitting...') : (lang === 'tr' ? 'Formu Gönder (Resend API)' : 'Submit Form (Resend API)')}</span>
@@ -649,9 +649,9 @@ Talep Edilen İşlem: ${formData.requestedAction}
                 )}&body=${encodeURIComponent(
                   `Talep Eden: ${formData.claimantName}\nKurum: ${formData.organization}\nE-posta: ${formData.email}\nHedef İçerik: ${formData.stationName || formData.podcastName}\n\nAçıklama:\n${formData.complaintDescription}`
                 )}`}
-                className="px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold transition-all flex items-center justify-center space-x-2 border border-zinc-200 dark:border-zinc-700 text-xs"
+                className="px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-[#121215] hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold transition-all flex items-center justify-center space-x-2 border border-zinc-200 dark:border-zinc-700 text-xs"
               >
-                <Mail className="w-4 h-4 text-amber-500" />
+                <Mail className="w-4 h-4 text-emerald-500" />
                 <span>{lang === 'tr' ? 'E-posta İstemcisiyle Gönder (mailto)' : 'Send via Mail Client (mailto)'}</span>
               </a>
             </div>
@@ -660,7 +660,7 @@ Talep Edilen İşlem: ${formData.requestedAction}
       )}
 
       {currentPage === 'counter-notice' && (
-        <div className="space-y-6 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+        <div className="space-y-6 bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
           <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{lang === 'tr' ? 'Karşı Bildirim Prosedürü' : 'Counter Notice Procedure'}</h1>
           <p>
             {lang === 'tr'
@@ -671,9 +671,9 @@ Talep Edilen İşlem: ${formData.requestedAction}
       )}
 
       {currentPage === 'privacy' && (
-        <div className="space-y-6 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+        <div className="space-y-6 bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
           <div className="flex items-center space-x-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            <Lock className="w-6 h-6 text-amber-500" />
+            <Lock className="w-6 h-6 text-emerald-500" />
             <h1>{lang === 'tr' ? 'Gizlilik Politikası' : 'Privacy Policy'}</h1>
           </div>
           <p>
@@ -685,9 +685,9 @@ Talep Edilen İşlem: ${formData.requestedAction}
       )}
 
       {currentPage === 'terms' && (
-        <div className="space-y-6 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+        <div className="space-y-6 bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
           <div className="flex items-center space-x-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            <Scale className="w-6 h-6 text-amber-500" />
+            <Scale className="w-6 h-6 text-emerald-500" />
             <h1>{lang === 'tr' ? 'Kullanım Şartları' : 'Terms of Service'}</h1>
           </div>
           <p>
@@ -699,9 +699,9 @@ Talep Edilen İşlem: ${formData.requestedAction}
       )}
 
       {currentPage === 'content-policy' && (
-        <div className="space-y-6 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+        <div className="space-y-6 bg-white dark:bg-[#18181B] p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
           <div className="flex items-center space-x-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            <Shield className="w-6 h-6 text-amber-500" />
+            <Shield className="w-6 h-6 text-emerald-500" />
             <h1>{lang === 'tr' ? 'İçerik Moderasyonu ve Yayın İlkesi' : 'Content Moderation & Listing Policy'}</h1>
           </div>
           <p>

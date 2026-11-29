@@ -1,12 +1,11 @@
 import React, { memo } from 'react';
-import { 
-  Compass, 
-  Radio, 
-  Mic, 
-  Heart, 
-  Clock, 
+import {
+  Compass,
+  Radio,
+  Mic,
+  Heart,
+  Clock,
   Settings,
-  Sparkles
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -59,17 +58,17 @@ export const Sidebar: React.FC<SidebarProps> = memo(({
   ];
 
   return (
-    <aside className="hidden md:flex w-56 lg:w-60 bg-white dark:bg-[#0B0E14] border-r border-slate-200 dark:border-[#161F2B] flex-col justify-between shrink-0 p-4 select-none transition-colors">
+    <aside className="hidden md:flex w-60 lg:w-64 bg-white dark:bg-[#121215] border-r border-zinc-200 dark:border-zinc-800/80 flex-col justify-between shrink-0 p-5 select-none transition-colors">
       <div>
-        {/* Logo / Brand Header */}
-        <div 
+        {/* Brand Header */}
+        <div
           onClick={() => setActiveTab('discover')}
-          className="flex items-center space-x-2.5 px-3 py-2 cursor-pointer group mb-6"
+          className="flex items-center gap-3 px-3 py-2 cursor-pointer group mb-7"
         >
-          <div className="w-8 h-8 rounded-lg bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:bg-teal-500/25 transition-colors">
-            <Radio className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 transition-colors">
+            <Radio className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </div>
-          <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+          <span className="font-bold text-lg text-zinc-900 dark:text-zinc-50 tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
             RadioCast
           </span>
         </div>
@@ -83,21 +82,24 @@ export const Sidebar: React.FC<SidebarProps> = memo(({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-colors cursor-pointer group ${
                   isActive
-                    ? 'bg-teal-50 dark:bg-[#0E2A2E] text-teal-700 dark:text-teal-300 font-bold border border-teal-200 dark:border-teal-500/20 shadow-sm'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
+                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-500/20'
+                    : 'text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#18181B] border border-transparent'
                 }`}
               >
-                <div className="flex items-center space-x-3 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${
-                    isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-zinc-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200'
-                  }`} />
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <Icon
+                    strokeWidth={1.5}
+                    className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                      isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-200'
+                    }`}
+                  />
                   <span className="truncate">{item.label}</span>
                 </div>
                 {item.count !== undefined && item.count > 0 && (
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                    isActive ? 'bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-zinc-400'
+                  <span className={`text-xs font-mono tabular-nums ${
+                    isActive ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-zinc-400 dark:text-zinc-500'
                   }`}>
                     {item.count}
                   </span>
@@ -109,9 +111,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(({
       </div>
 
       {/* Footer Branding */}
-      <div className="pt-4 border-t border-slate-200 dark:border-[#161F2B] px-3">
-        <h4 className="font-bold text-xs text-slate-900 dark:text-white">RadioCast</h4>
-        <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-0.5">Radyo & Podcast</p>
+      <div className="pt-5 border-t border-zinc-200 dark:border-zinc-800/80 px-3">
+        <h4 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 tracking-tight">RadioCast</h4>
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-500 mt-0.5">Canlı Radyo & Podcast</p>
       </div>
     </aside>
   );

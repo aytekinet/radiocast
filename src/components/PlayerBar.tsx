@@ -279,27 +279,27 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
 
   if (!currentItem) {
     return (
-      <div className="fixed bottom-14 md:bottom-0 inset-x-0 z-40 h-14 md:h-20 bg-white/95 dark:bg-[#0D1219]/95 backdrop-blur-lg border-t border-slate-200 dark:border-[#1E2836] px-3.5 sm:px-6 flex items-center justify-between gap-3 select-none transition-colors">
-        <div className="flex items-center space-x-3 min-w-0">
-          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-teal-500/10 border border-teal-500/25 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-            <Radio className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+      <div className="fixed bottom-14 md:bottom-0 inset-x-0 z-40 h-14 md:h-20 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-lg border-t border-zinc-200 dark:border-zinc-800/80 px-4 sm:px-8 flex items-center justify-between gap-4 select-none transition-colors">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+            <Radio className="w-4 h-4" strokeWidth={1.5} />
           </div>
           <div className="min-w-0">
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+            <h4 className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
               Canlı Radyo & Podcast Çalar
             </h4>
-            <p className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-400 truncate">
+            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
               Dinlemek istediğiniz radyo istasyonu veya podcast bölümüne dokunun
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onOpenSleepTimer}
-            className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-[#131B24] border border-slate-200 dark:border-[#1F2937] hover:bg-slate-200 dark:hover:bg-[#182330] text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs flex items-center space-x-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Timer className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <Timer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
             <span className="hidden sm:inline">Uyku Zamanlayıcı</span>
           </button>
         </div>
@@ -398,98 +398,105 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
     <>
       {/* Fixed Bottom Player Bar */}
       {!isExpanded && (
-        <div className="fixed bottom-[calc(3.8rem+env(safe-area-inset-bottom))] md:bottom-0 inset-x-2 md:inset-x-0 z-40 md:h-20 bg-white/95 dark:bg-[#131B24]/95 md:bg-white md:dark:bg-[#0D1219] backdrop-blur-md border border-slate-200 dark:border-[#1F2937] md:border-t md:border-x-0 md:border-b-0 md:border-slate-200 md:dark:border-[#1E2836] rounded-2xl md:rounded-none shadow-xl shrink-0 select-none transition-all duration-200 overflow-hidden">
-          {/* Top 2px Progress Bar for Podcasts */}
+        <div className="fixed bottom-[calc(3.8rem+env(safe-area-inset-bottom))] md:bottom-0 inset-x-2 md:inset-x-0 z-40 md:h-20 bg-white/95 dark:bg-[#18181B]/95 md:bg-white md:dark:bg-[#121215] backdrop-blur-md border border-zinc-200 dark:border-zinc-800 md:border-t md:border-x-0 md:border-b-0 md:border-zinc-200 md:dark:border-zinc-800/80 rounded-2xl md:rounded-none shadow-2xl shrink-0 select-none transition-all duration-200 overflow-hidden">
+          {/* Top Progress Bar for Podcasts */}
           {isPodcast && activeDuration > 0 && (
-            <div className="w-full h-1 bg-slate-200 dark:bg-[#1F2937] relative">
+            <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 relative">
               <div
-                className="h-full bg-teal-500 dark:bg-teal-400 transition-all duration-150"
+                className="h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-150"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           )}
 
-          <div className="px-3.5 sm:px-6 h-14 md:h-full flex items-center justify-between gap-3">
-            {/* Left: Artwork, Title & Live Status */}
-            <div 
+          <div className="px-4 sm:px-8 h-14 md:h-full flex items-center justify-between gap-4">
+            {/* Left: Artwork with subtle ambient glow when playing, Title & Live Status */}
+            <div
               onClick={() => handleSetExpanded(true)}
-              className="flex items-center space-x-3 min-w-0 flex-1 md:flex-initial md:w-72 cursor-pointer group py-0.5"
+              className="flex items-center gap-3.5 min-w-0 flex-1 md:flex-initial md:w-80 cursor-pointer group py-0.5"
               title="Tam Ekran Çalara Geç"
             >
               <div className="relative shrink-0">
+                {status === 'playing' && (
+                  coverUrl && !imgError ? (
+                    <div
+                      className="absolute -inset-2 rounded-xl bg-cover bg-center opacity-25 blur-md pointer-events-none"
+                      style={{ backgroundImage: `url(${coverUrl})` }}
+                    />
+                  ) : (
+                    <div className="absolute -inset-1.5 rounded-xl bg-emerald-500/20 blur-md pointer-events-none" />
+                  )
+                )}
                 {coverUrl && !imgError ? (
                   <img
                     src={coverUrl}
                     alt={title || ''}
                     onError={() => setImgError(true)}
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-lg object-cover bg-slate-200 dark:bg-zinc-900 border border-slate-200 dark:border-white/[0.08] shadow-sm group-hover:scale-105 transition-transform"
+                    className="relative w-10 h-10 md:w-12 md:h-12 rounded-xl object-cover bg-zinc-200 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 shadow-sm group-hover:scale-105 transition-transform"
                   />
                 ) : (
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-[#E11D48] flex items-center justify-center text-white font-extrabold text-xs shadow tracking-wider">
-                    {title ? title.slice(0, 4).toUpperCase() : 'RC'}
+                  <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-semibold text-xs tracking-wider">
+                    {isPodcast ? <Mic className="w-4 h-4" strokeWidth={1.5} /> : <Radio className="w-4 h-4" strokeWidth={1.5} />}
                   </div>
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-center space-x-2">
-                  <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                     {title}
                   </h4>
                   {!isPodcast && status === 'connecting' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
-                      <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                      <RefreshCw className="w-2.5 h-2.5 animate-spin" strokeWidth={1.5} />
                       Bağlanıyor...
                     </span>
                   )}
                   {!isPodcast && status === 'buffering' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
                       Tamponlanıyor...
                     </span>
                   )}
                   {!isPodcast && status === 'playing' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-400 border border-teal-500/30 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-teal-500 dark:bg-teal-400 animate-pulse" />
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       Canlı
                     </span>
                   )}
                   {!isPodcast && status === 'error' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 shrink-0">
-                      Bağlantı Hatası
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-500 shrink-0">
+                      Hata
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                   {status === 'error' ? 'Yayın başlatılamadı. Tekrar deneyin.' : subtitle}
                 </p>
               </div>
             </div>
 
-            {/* Center Controls: [Shuffle] [Prev] [Big Play/Pause] [Next] [Tekrar Dene] */}
-            <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
-              {/* Shuffle (desktop) */}
+            {/* Center Controls */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <button
-                className="hidden md:flex p-2 text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="hidden md:flex p-2 text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
                 title="Karıştır"
               >
-                <Shuffle className="w-4 h-4" />
+                <Shuffle className="w-4 h-4" strokeWidth={1.5} />
               </button>
 
-              {/* Prev */}
               {onPrevious && (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onPrevious();
                   }}
-                  className="p-1.5 sm:p-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 sm:p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
                   title="Önceki"
                 >
-                  <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                  <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                 </button>
               )}
 
-              {/* Play / Pause Main Button */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -498,18 +505,20 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                 className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer ${
                   status === 'error'
                     ? 'bg-rose-500 text-white hover:bg-rose-400 hover:scale-105'
-                    : 'bg-slate-900 dark:bg-white text-white dark:text-black hover:scale-105'
+                    : status === 'playing'
+                    ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400 hover:scale-105'
+                    : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:scale-105'
                 }`}
                 title={status === 'error' ? 'Tekrar Dene' : status === 'playing' ? 'Duraklat' : 'Oynat'}
               >
                 {status === 'connecting' || status === 'buffering' ? (
-                  <RefreshCw className="w-4 h-4 animate-spin text-white dark:text-black" />
+                  <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
                 ) : status === 'playing' ? (
-                  <Pause className="w-5 h-5 fill-current text-white dark:text-black" />
+                  <Pause className="w-5 h-5 fill-current" strokeWidth={1.5} />
                 ) : status === 'error' ? (
-                  <RefreshCw className="w-4 h-4 text-white" />
+                  <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                 ) : (
-                  <Play className="w-5 h-5 fill-current text-white dark:text-black ml-0.5" />
+                  <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.5} />
                 )}
               </button>
 
@@ -519,62 +528,59 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                     e.stopPropagation();
                     onPlayPause();
                   }}
-                  className="hidden sm:flex px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-300 hover:bg-rose-500/30 text-[11px] font-bold items-center gap-1 cursor-pointer transition-colors"
+                  className="hidden sm:flex px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-500 hover:bg-rose-500/25 text-[11px] font-semibold items-center gap-1 cursor-pointer transition-colors"
                 >
-                  <RefreshCw className="w-3 h-3" />
+                  <RefreshCw className="w-3 h-3" strokeWidth={1.5} />
                   <span>Tekrar Dene</span>
                 </button>
               )}
 
-              {/* Next */}
               {onNext && (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onNext();
                   }}
-                  className="p-1.5 sm:p-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 sm:p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
                   title="Sonraki"
                 >
-                  <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                  <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                 </button>
               )}
 
-              {/* Repeat or 15s skip (desktop) */}
               {isPodcast ? (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleSkip(-15);
                   }}
-                  className="hidden md:flex p-2 text-slate-600 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+                  className="hidden md:flex p-2 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                   title="15s Geri Sar"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               ) : (
                 <button
-                  className="hidden md:flex p-2 text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                  className="hidden md:flex p-2 text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
                   title="Tekrarla"
                 >
-                  <Repeat className="w-4 h-4" />
+                  <Repeat className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               )}
             </div>
 
             {/* Right: Volume & Utility Buttons (Desktop) */}
-            <div className="hidden md:flex items-center space-x-3 shrink-0">
-              {/* Volume Slider */}
-              <div className="flex items-center space-x-2">
+            <div className="hidden md:flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={onToggleMute}
-                  className="text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                  className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
                   title={isMuted ? 'Sesi Aç' : 'Sesi Kapat'}
                 >
                   {isMuted || volume === 0 ? (
-                    <VolumeX className="w-4 h-4 text-rose-500" />
+                    <VolumeX className="w-4 h-4 text-rose-500" strokeWidth={1.5} />
                   ) : (
-                    <Volume2 className="w-4 h-4" />
+                    <Volume2 className="w-4 h-4" strokeWidth={1.5} />
                   )}
                 </button>
                 <input
@@ -584,29 +590,27 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                   step="0.01"
                   value={isMuted ? 0 : volume}
                   onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-                  className="w-24 h-1 bg-slate-200 dark:bg-[#1F2937] rounded-lg appearance-none cursor-pointer accent-teal-600 dark:accent-teal-400"
+                  className="w-24 h-1 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
                   title={`Ses: %${Math.round(volume * 100)}`}
                 />
               </div>
 
-              {/* Sleep Timer Button */}
               <button
                 onClick={onOpenSleepTimer}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#1F2937] bg-slate-100 dark:bg-[#131B24] hover:bg-slate-200 dark:hover:bg-[#182330] text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1.5 transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#18181B] hover:bg-zinc-200 dark:hover:bg-[#202024] text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white flex items-center gap-2 transition-all cursor-pointer"
                 title="Uyku Zamanlayıcı"
               >
-                <Timer className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                <Timer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <span>Uyku Zamanlayıcı</span>
               </button>
 
-              {/* Big Screen Button */}
               {onOpenBigScreen && (
                 <button
                   onClick={onOpenBigScreen}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#1F2937] bg-slate-100 dark:bg-[#131B24] hover:bg-slate-200 dark:hover:bg-[#182330] text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#18181B] hover:bg-zinc-200 dark:hover:bg-[#202024] text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white flex items-center gap-2 transition-all cursor-pointer"
                   title="Büyük Ekran Modu"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <Maximize2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                   <span>Büyük Ekran</span>
                 </button>
               )}
@@ -615,83 +619,84 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
         </div>
       )}
 
-      {/* FULL-SCREEN OVERLAY PLAYER (RESPONSIVE, FULL VIEWPORT, PERFECTLY ISOLATED) */}
+      {/* FULL-SCREEN OVERLAY PLAYER */}
       {isExpanded &&
         createPortal(
-          <div className="fixed inset-0 z-[9000] bg-slate-50 dark:bg-[#0a0b0d] text-slate-900 dark:text-white flex flex-col justify-between px-4 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] overflow-y-auto no-scrollbar w-screen h-screen min-h-[100dvh] max-h-[100dvh] select-none touch-none overscroll-none animate-in fade-in duration-200">
-            {/* Ambient Artwork Glow */}
-            {coverUrl && !imgError && (
-              <div 
-                className="absolute inset-0 bg-cover bg-center opacity-10 dark:opacity-15 blur-3xl scale-110 pointer-events-none -z-10 overflow-hidden"
-                style={{ backgroundImage: `url(${coverUrl})` }}
-              />
-            )}
-
+          <div className="fixed inset-0 z-[9000] bg-[#FAFAFA] dark:bg-[#0E0E10] text-zinc-900 dark:text-zinc-50 flex flex-col justify-between px-5 sm:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto no-scrollbar w-screen h-screen min-h-[100dvh] max-h-[100dvh] select-none touch-none overscroll-none animate-in fade-in duration-200">
             {/* Top Bar Navigation */}
-            <div className="flex items-center justify-between w-full max-w-lg mx-auto pt-1 shrink-0 gap-2">
+            <div className="flex items-center justify-between w-full max-w-lg mx-auto pt-1 shrink-0 gap-2 relative z-10">
               <button
                 onClick={() => handleSetExpanded(false)}
-                className="p-2 sm:p-2.5 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white border border-slate-300/70 dark:border-white/[0.08] transition-all cursor-pointer active:scale-95 shadow-sm flex items-center gap-1 shrink-0"
+                className="p-2.5 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-300 dark:border-zinc-800 transition-all cursor-pointer active:scale-95 flex items-center gap-1 shrink-0"
                 title="Çaları Daralt"
               >
-                <ChevronDown className="w-5 h-5 text-teal-600 dark:text-emerald-400" />
+                <ChevronDown className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
               </button>
 
               <div className="text-center truncate min-w-0">
-                <span className="text-[10px] sm:text-xs uppercase font-bold tracking-widest text-teal-700 dark:text-emerald-400 bg-teal-500/10 dark:bg-emerald-500/10 px-3.5 py-1 rounded-full border border-teal-500/20 dark:border-emerald-500/20 truncate inline-block">
+                <span className="text-[11px] uppercase font-semibold tracking-widest text-emerald-600 dark:text-emerald-400 truncate inline-block">
                   {isPodcast ? 'Podcast Çalar' : 'Canlı Radyo'}
                 </span>
               </div>
 
-              <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={handleShare}
-                  className="p-2 sm:p-2.5 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 hover:text-teal-600 dark:hover:text-emerald-400 border border-slate-300/70 dark:border-white/[0.08] transition-all cursor-pointer relative"
+                  className="p-2.5 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-zinc-300 dark:border-zinc-800 transition-all cursor-pointer relative"
                   title="Paylaş"
                 >
-                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
                   {shareNotice && (
-                    <span className="absolute -bottom-8 right-0 bg-teal-600 dark:bg-emerald-500 text-white dark:text-zinc-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg whitespace-nowrap z-50">
+                    <span className="absolute -bottom-8 right-0 bg-emerald-500 text-zinc-950 text-[10px] font-semibold px-2.5 py-0.5 rounded-full shadow-lg whitespace-nowrap z-50">
                       Kopyalandı!
                     </span>
                   )}
                 </button>
                 <button
                   onClick={onOpenSleepTimer}
-                  className={`p-2 sm:p-2.5 rounded-full border transition-all cursor-pointer ${
+                  className={`p-2.5 rounded-full border transition-all cursor-pointer ${
                     sleepTimerSeconds !== null
-                      ? 'bg-teal-500/20 dark:bg-emerald-500/20 border-teal-500/40 dark:border-emerald-500/40 text-teal-700 dark:text-emerald-400 font-mono'
-                      : 'bg-slate-200/80 dark:bg-white/[0.06] border-slate-300/70 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-mono'
+                      : 'bg-zinc-200/80 dark:bg-[#18181B] border-zinc-300 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                   title="Uyku Zamanlayıcı"
                 >
-                  <Timer className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <Timer className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
                 </button>
                 <button
                   onClick={() => handleSetExpanded(false)}
-                  className="p-2 sm:p-2.5 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-rose-500/20 text-slate-700 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-300/70 dark:border-white/[0.08] transition-all cursor-pointer active:scale-95 shadow-sm"
+                  className="p-2.5 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-rose-500/15 text-zinc-700 dark:text-zinc-300 hover:text-rose-500 border border-zinc-300 dark:border-zinc-800 transition-all cursor-pointer active:scale-95"
                   title="Kapat"
                 >
-                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <X className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
 
             {/* Center Content Section: Artwork + Title + Visualizer */}
-            <div className="w-full max-w-md mx-auto my-auto py-1 sm:py-2 flex flex-col items-center text-center space-y-2 sm:space-y-3 flex-1 justify-center min-h-0 overflow-hidden">
-              {/* Album Artwork Cover */}
-              <div 
-                onClick={() => {
-                  if (isPodcast && currentItem?.podcastEpisode && onNavigateToPodcastShow) {
-                    handleSetExpanded(false);
-                    onNavigateToPodcastShow(currentItem.podcastEpisode);
-                  }
-                }}
-                className={`relative w-28 h-28 xs:w-36 xs:h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 max-h-[22vh] sm:max-h-[28vh] aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800/80 bg-slate-200 dark:bg-slate-900 shrink-0 group ${
-                  isPodcast ? 'cursor-pointer' : ''
-                }`}
-                title={isPodcast ? 'Podcast Kanalına Git' : undefined}
-              >
+            <div className="w-full max-w-md mx-auto my-auto py-3 flex flex-col items-center text-center space-y-4 flex-1 justify-center min-h-0 relative z-10">
+              {/* Album Artwork Cover with Soft Low-Opacity Ambient Glow strictly behind the artwork */}
+              <div className="relative shrink-0 flex items-center justify-center">
+                {coverUrl && !imgError ? (
+                  <div
+                    className="absolute -inset-12 rounded-full bg-cover bg-center opacity-[0.14] dark:opacity-[0.16] blur-3xl pointer-events-none"
+                    style={{ backgroundImage: `url(${coverUrl})` }}
+                  />
+                ) : (
+                  <div className="absolute -inset-8 rounded-full bg-emerald-500/[0.08] blur-3xl pointer-events-none" />
+                )}
+                <div
+                  onClick={() => {
+                    if (isPodcast && currentItem?.podcastEpisode && onNavigateToPodcastShow) {
+                      handleSetExpanded(false);
+                      onNavigateToPodcastShow(currentItem.podcastEpisode);
+                    }
+                  }}
+                  className={`relative w-32 h-32 xs:w-40 xs:h-40 sm:w-52 sm:h-52 md:w-60 md:h-60 max-h-[26vh] sm:max-h-[30vh] aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#18181B] shrink-0 group ${
+                    isPodcast ? 'cursor-pointer' : ''
+                  }`}
+                  title={isPodcast ? 'Podcast Kanalına Git' : undefined}
+                >
                 {coverUrl && !imgError ? (
                   <img
                     src={coverUrl}
@@ -700,36 +705,34 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white">
-                    {isPodcast ? <Mic className="w-10 h-10 sm:w-12 sm:h-12" /> : <Radio className="w-10 h-10 sm:w-12 sm:h-12" />}
+                  <div className="w-full h-full bg-zinc-100 dark:bg-[#18181B] flex items-center justify-center text-emerald-500">
+                    {isPodcast ? <Mic className="w-12 h-12 sm:w-14 sm:h-14" strokeWidth={1.25} /> : <Radio className="w-12 h-12 sm:w-14 sm:h-14" strokeWidth={1.25} />}
                   </div>
                 )}
-
-                {/* Glowing Aura Background */}
-                <div className="absolute -inset-4 bg-gradient-to-r from-teal-500/15 to-purple-500/15 rounded-full blur-2xl -z-10 opacity-70" />
+                </div>
               </div>
 
               {/* Title & Subtitle */}
-              <div className="space-y-0.5 sm:space-y-1 w-full px-2 max-w-full flex flex-col items-center">
-                <div className="flex items-center justify-center gap-1.5 sm:gap-2">
-                  <h2 className="text-xs xs:text-sm sm:text-base md:text-lg font-black text-slate-900 dark:text-white text-center leading-tight sm:leading-snug line-clamp-2">
+              <div className="space-y-1 w-full px-2 max-w-full flex flex-col items-center">
+                <div className="flex items-center justify-center gap-2">
+                  <h2 className="text-sm sm:text-base md:text-lg font-bold text-zinc-900 dark:text-zinc-50 text-center leading-snug line-clamp-2">
                     {title}
                   </h2>
                   {isPodcast && podcastEpisode && onToggleFavoriteEpisode ? (
                     <button
                       onClick={() => onToggleFavoriteEpisode(podcastEpisode)}
-                      className="text-slate-400 hover:text-rose-500 transition-colors p-1 shrink-0 active:scale-90 cursor-pointer"
+                      className="text-zinc-400 hover:text-rose-500 transition-colors p-1 shrink-0 active:scale-90 cursor-pointer"
                       title={isFavorite ? 'Favorilerden Çıkar' : 'Favori Bölümlere Ekle'}
                     >
-                      <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} strokeWidth={1.5} />
                     </button>
                   ) : favoriteStationTarget && (
                     <button
                       onClick={() => onToggleFavorite(favoriteStationTarget)}
-                      className="text-slate-400 hover:text-rose-500 transition-colors p-1 shrink-0 active:scale-90 cursor-pointer"
+                      className="text-zinc-400 hover:text-rose-500 transition-colors p-1 shrink-0 active:scale-90 cursor-pointer"
                       title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
                     >
-                      <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
@@ -743,15 +746,15 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                         onNavigateToPodcastShow(currentItem.podcastEpisode);
                       }
                     }}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1 mt-1 rounded-full bg-teal-500/15 dark:bg-amber-500/15 hover:bg-teal-500/25 dark:hover:bg-amber-500/30 border border-teal-500/30 dark:border-amber-500/40 text-teal-800 dark:text-amber-300 text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 shadow-sm group/chan max-w-full"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1 mt-1 rounded-lg bg-zinc-200/70 dark:bg-[#18181B] hover:bg-zinc-200 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-medium transition-all cursor-pointer active:scale-95 group/chan max-w-full"
                     title="Podcast Kanalına / Sayfasına Git"
                   >
-                    <Mic className="w-3.5 h-3.5 text-teal-600 dark:text-amber-400 shrink-0" />
+                    <Mic className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
                     <span className="truncate max-w-[240px] sm:max-w-[320px]">{subtitle}</span>
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-70 group-hover/chan:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-70 group-hover/chan:translate-x-0.5 transition-transform" strokeWidth={1.5} />
                   </button>
                 ) : (
-                  <p className="text-[11px] sm:text-xs md:text-sm font-semibold text-teal-700 dark:text-teal-400 text-center truncate px-2">
+                  <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400 text-center truncate px-2">
                     {subtitle}
                   </p>
                 )}
@@ -768,20 +771,19 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
               </div>
             </div>
 
-            {/* Bottom Interactive Controls (Scrubber + 5-Slot Centered Control Bar + Volume) */}
-            <div className="w-full max-w-lg mx-auto space-y-2 sm:space-y-3 pb-1 shrink-0">
-              {/* Scrubber Range Bar for Podcasts */}
+            {/* Bottom Interactive Controls */}
+            <div className="w-full max-w-lg mx-auto space-y-3 pb-1 shrink-0 relative z-10">
               {isPodcast && (
-                <div className="space-y-0.5 px-1">
+                <div className="space-y-1 px-1">
                   <div className="relative w-full group cursor-pointer py-1 flex items-center">
-                    <div className="w-full h-2 sm:h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-300 dark:border-slate-700 relative">
+                    <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden relative">
                       <div
-                        className="h-full bg-gradient-to-r from-teal-500 to-teal-400 rounded-full"
+                        className="h-full bg-emerald-500 rounded-full"
                         style={{ width: `${progressPercent}%` }}
                       />
                     </div>
                     <div
-                      className="absolute w-3.5 h-3.5 sm:w-4 sm:h-4 bg-teal-500 dark:bg-amber-400 border-2 border-white dark:border-slate-950 rounded-full shadow-lg pointer-events-none transform -translate-x-1/2 top-1/2 -translate-y-1/2 z-20"
+                      className="absolute w-3.5 h-3.5 sm:w-4 sm:h-4 bg-emerald-500 border-2 border-white dark:border-[#0E0E10] rounded-full shadow-lg pointer-events-none transform -translate-x-1/2 top-1/2 -translate-y-1/2 z-20"
                       style={{ left: `${progressPercent}%` }}
                     />
                     <input
@@ -817,34 +819,32 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                     />
                   </div>
 
-                  {/* Timestamps */}
-                  <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono text-slate-500 dark:text-slate-400 font-bold px-0.5">
+                  <div className="flex justify-between items-center text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 font-medium px-0.5">
                     <span>{formatTime(currentPos)}</span>
                     <span>{formatTime(activeDuration)}</span>
                   </div>
                 </div>
               )}
 
-              {/* Secondary Quick Action Bar for Podcast (Speed, Download, Timer) */}
               {isPodcast && (
                 <div className="flex items-center justify-center gap-3 py-1">
                   <button
                     onClick={handleNextRate}
-                    className="px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-900 hover:bg-slate-300 dark:hover:bg-slate-800 border border-slate-300/80 dark:border-slate-800 text-teal-800 dark:text-amber-400 text-xs font-black font-mono transition-all active:scale-95 cursor-pointer flex items-center gap-1 shadow-sm"
+                    className="px-3.5 py-1.5 rounded-xl bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-emerald-700 dark:text-emerald-400 text-xs font-semibold font-mono tabular-nums transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
                     title="Oynatma Hızı"
                   >
-                    <Zap className="w-3.5 h-3.5 text-teal-600 dark:text-amber-500" />
+                    <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />
                     <span>{playbackRate}x Hız</span>
                   </button>
 
                   <button
                     onClick={handleDownloadToggle}
-                    className={`px-3 py-1.5 rounded-xl border transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-semibold shadow-sm ${
+                    className={`px-3.5 py-1.5 rounded-xl border transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-medium ${
                       isDownloaded
-                        ? 'bg-teal-500/20 dark:bg-emerald-500/20 border-teal-500/40 dark:border-emerald-500/40 text-teal-700 dark:text-emerald-400'
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
                         : activeDownload
-                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-600 dark:text-amber-400'
-                        : 'bg-slate-200/80 dark:bg-slate-900 hover:bg-slate-300 dark:hover:bg-slate-800 border-slate-300/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-zinc-200 dark:bg-[#18181B] border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border-zinc-300 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                     title={
                       activeDownload
@@ -856,17 +856,17 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                   >
                     {activeDownload ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500" strokeWidth={1.5} />
                         <span>%{activeDownload.progressPct.toFixed(0)}</span>
                       </>
                     ) : isDownloaded ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-emerald-400 fill-teal-500/20 dark:fill-emerald-500/20" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                         <span>İndirildi</span>
                       </>
                     ) : (
                       <>
-                        <DownloadCloud className="w-3.5 h-3.5" />
+                        <DownloadCloud className="w-3.5 h-3.5" strokeWidth={1.5} />
                         <span>İndir</span>
                       </>
                     )}
@@ -874,19 +874,17 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                 </div>
               )}
 
-              {/* PERFECT 5-SLOT SYMMETRICAL CONTROL ROW - Play/Pause is ALWAYS strictly in Slot 3 (DEAD CENTER) */}
+              {/* 5-SLOT SYMMETRICAL CONTROL ROW */}
               <div className="grid grid-cols-5 items-center justify-items-center w-full gap-1 sm:gap-2 px-1">
-                
-                {/* SLOT 1 (FAR LEFT): Önceki Bölüm (Podcast) OR Stop Button (Radio) */}
                 <div className="flex items-center justify-center">
                   {isPodcast ? (
                     onPrevious ? (
                       <button
                         onClick={onPrevious}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300/70 dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center shadow-sm"
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                         title="Önceki Bölüm"
                       >
-                        <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                        <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                       </button>
                     ) : (
                       <div className="w-10 h-10 sm:w-12 sm:h-12" />
@@ -894,91 +892,87 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                   ) : (
                     <button
                       onClick={onStop}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] border border-slate-300/70 dark:border-white/[0.08] hover:bg-slate-300 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-all active:scale-95 cursor-pointer flex items-center justify-center shadow-sm"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-300 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all active:scale-95 cursor-pointer flex items-center justify-center"
                       title="Durdur"
                     >
-                      <Square className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                      <Square className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
 
-                {/* SLOT 2 (INNER LEFT): Skip -15s for Podcast OR Previous for Radio */}
                 <div className="flex items-center justify-center">
                   {isPodcast ? (
                     <button
                       onClick={() => handleSkip(-15)}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300/70 dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center shadow-sm"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                       title="15 saniye geri sar"
                     >
-                      <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
                     </button>
                   ) : onPrevious ? (
                     <button
                       onClick={onPrevious}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300/70 dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center shadow-sm"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                       title="Önceki Radyo"
                     >
-                      <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                      <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                     </button>
                   ) : (
                     <div className="w-10 h-10 sm:w-12 sm:h-12" />
                   )}
                 </div>
 
-                {/* SLOT 3 (DEAD CENTER): HUGE HIGHLIGHT PLAY / PAUSE BUTTON */}
                 <div className="flex items-center justify-center">
                   <button
                     onClick={onPlayPause}
                     className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all shadow-xl active:scale-90 cursor-pointer ${
                       status === 'playing'
-                        ? 'bg-teal-600 dark:bg-emerald-500 text-white dark:text-zinc-950 shadow-teal-500/30 dark:shadow-emerald-500/40 scale-105'
-                        : 'bg-slate-900 dark:bg-white text-white dark:text-zinc-950 hover:bg-slate-800 dark:hover:bg-zinc-200'
+                        ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 scale-105'
+                        : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-white'
                     }`}
                     title={status === 'playing' ? 'Duraklat' : 'Oynat'}
                   >
                     {status === 'connecting' || status === 'buffering' ? (
-                      <RefreshCw className="w-6 h-6 sm:w-7 sm:h-7 animate-spin" />
+                      <RefreshCw className="w-6 h-6 sm:w-7 sm:h-7 animate-spin" strokeWidth={1.5} />
                     ) : status === 'playing' ? (
-                      <Pause className="w-6 h-6 sm:w-7 sm:h-7 fill-current" />
+                      <Pause className="w-6 h-6 sm:w-7 sm:h-7 fill-current" strokeWidth={1.5} />
                     ) : (
-                      <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5" />
+                      <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5" strokeWidth={1.5} />
                     )}
                   </button>
                 </div>
 
-                {/* SLOT 4 (INNER RIGHT): Skip +30s for Podcast OR Next for Radio */}
                 <div className="flex items-center justify-center">
                   {isPodcast ? (
                     <button
                       onClick={() => handleSkip(30)}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300/70 dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center shadow-sm"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                       title="30 saniye ileri sar"
                     >
-                      <RotateCw className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <RotateCw className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
                     </button>
                   ) : onNext ? (
                     <button
                       onClick={onNext}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300/70 dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center shadow-sm"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                       title="Sonraki Radyo"
                     >
-                      <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                      <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                     </button>
                   ) : (
                     <div className="w-10 h-10 sm:w-12 sm:h-12" />
                   )}
                 </div>
 
-                {/* SLOT 5 (FAR RIGHT): Sonraki Bölüm (Podcast) OR Favorite (Radio) */}
                 <div className="flex items-center justify-center">
                   {isPodcast ? (
                     onNext ? (
                       <button
                         onClick={onNext}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300/70 dark:border-white/[0.08] text-slate-800 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center shadow-sm"
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] hover:bg-zinc-300 dark:hover:bg-[#202024] border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                         title="Sonraki Bölüm"
                       >
-                        <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                        <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" strokeWidth={1.5} />
                       </button>
                     ) : (
                       <div className="w-10 h-10 sm:w-12 sm:h-12" />
@@ -986,29 +980,28 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                   ) : favoriteStationTarget ? (
                     <button
                       onClick={() => onToggleFavorite(favoriteStationTarget)}
-                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200/80 dark:bg-white/[0.06] border border-slate-300/70 dark:border-white/[0.08] hover:bg-slate-300 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 hover:text-rose-500 transition-all active:scale-95 cursor-pointer flex items-center justify-center shadow-sm"
+                      className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-200/80 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-300 dark:hover:bg-[#202024] text-zinc-700 dark:text-zinc-300 hover:text-rose-500 transition-all active:scale-95 cursor-pointer flex items-center justify-center"
                       title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
                     >
-                      <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} strokeWidth={1.5} />
                     </button>
                   ) : (
                     <div className="w-10 h-10 sm:w-12 sm:h-12" />
                   )}
                 </div>
-
               </div>
 
               {/* Volume Control Bar */}
-              <div className="flex items-center justify-center space-x-2.5 sm:space-x-3 pt-0.5">
+              <div className="flex items-center justify-center gap-3 pt-1">
                 <button
                   onClick={onToggleMute}
-                  className="text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors p-1.5 cursor-pointer"
+                  className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors p-1.5 cursor-pointer"
                   title={isMuted ? 'Sesi Aç' : 'Sesi Kapat'}
                 >
                   {isMuted || volume === 0 ? (
-                    <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500" />
+                    <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500" strokeWidth={1.5} />
                   ) : (
-                    <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 dark:text-zinc-300" />
+                    <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-700 dark:text-zinc-300" strokeWidth={1.5} />
                   )}
                 </button>
                 <input
@@ -1018,7 +1011,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
                   step="0.01"
                   value={isMuted ? 0 : volume}
                   onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-                  className="w-28 xs:w-36 sm:w-48 accent-teal-600 dark:accent-emerald-500 cursor-pointer h-1.5 sm:h-2 rounded-lg bg-slate-200 dark:bg-white/10"
+                  className="w-28 xs:w-36 sm:w-48 accent-emerald-500 cursor-pointer h-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800"
                 />
               </div>
             </div>
@@ -1028,4 +1021,5 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(({
     </>
   );
 });
+
 

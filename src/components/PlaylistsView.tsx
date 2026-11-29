@@ -68,49 +68,49 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 pb-12">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
         <div>
-          <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center space-x-2.5">
-            <ListMusic className="w-5 h-5 text-amber-500" />
+          <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-3 tracking-tight">
+            <ListMusic className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
             <span>Özel Çalma Listelerim</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-mono font-bold">
+            <span className="text-xs px-2.5 py-0.5 rounded-lg bg-zinc-100 dark:bg-[#18181B] text-emerald-600 dark:text-emerald-400 border border-zinc-200 dark:border-zinc-800 font-mono font-semibold tabular-nums">
               {playlists.length} Liste
             </span>
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
             Kendi tematik radyo gruplarınızı oluşturun ve yönetin
           </p>
         </div>
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center space-x-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-2 transition-colors active:scale-95 cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
           <span>Yeni Liste Oluştur</span>
         </button>
       </div>
 
       {/* Playlist Selector Tabs */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-2 border-b border-zinc-200 dark:border-zinc-800/60 scrollbar-none">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-zinc-200 dark:border-zinc-800 scrollbar-none">
         {playlists.map((p) => {
           const isSelected = p.id === activePlaylist?.id;
           return (
             <button
               key={p.id}
               onClick={() => setSelectedPlaylistId(p.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 flex items-center space-x-2 border transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 flex items-center gap-2 border transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-amber-500 text-zinc-950 font-bold border-amber-500 shadow-md'
-                  : 'bg-white dark:bg-zinc-900/80 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
+                  : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#202024]'
               }`}
             >
-              <Music2 className="w-3.5 h-3.5" />
+              <Music2 className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>{p.name}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                isSelected ? 'bg-zinc-950 text-amber-400 font-bold' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono tabular-nums ${
+                isSelected ? 'bg-zinc-950/20 text-zinc-950 font-bold' : 'bg-zinc-100 dark:bg-[#121215] text-zinc-500 dark:text-zinc-400'
               }`}>
                 {p.stationUuids.length}
               </span>
@@ -121,14 +121,14 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
 
       {/* Active Playlist Details & Content */}
       {activePlaylist ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between bg-white dark:bg-zinc-900/60 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="space-y-5">
+          <div className="flex items-center justify-between bg-white dark:bg-[#18181B] p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800">
             <div>
               <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
                 {activePlaylist.name}
               </h2>
               {activePlaylist.description && (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                   {activePlaylist.description}
                 </p>
               )}
@@ -137,17 +137,17 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
             {playlists.length > 1 && (
               <button
                 onClick={() => onDeletePlaylist(activePlaylist.id)}
-                className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-semibold border border-rose-500/30 flex items-center space-x-1 transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 text-rose-500 text-xs font-semibold border border-rose-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">Listeyi Sil</span>
               </button>
             )}
           </div>
 
           {playlistStations.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-white dark:bg-zinc-900/30 rounded-2xl border border-zinc-200 dark:border-zinc-800/80 p-8 shadow-sm">
-              <Music2 className="w-12 h-12 text-zinc-300 dark:text-zinc-700 mx-auto" />
+            <div className="py-16 text-center space-y-3 bg-white dark:bg-[#18181B] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8">
+              <Music2 className="w-12 h-12 text-zinc-300 dark:text-zinc-700 mx-auto" strokeWidth={1.5} />
               <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
                 Bu listede henüz radyo bulunmuyor
               </h3>
@@ -172,10 +172,10 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
                   />
                   <button
                     onClick={() => onRemoveFromPlaylist(activePlaylist.id, station.stationuuid)}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-zinc-950/80 hover:bg-rose-600 text-zinc-300 hover:text-white transition-all opacity-0 group-hover:opacity-100 z-10"
+                    className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-zinc-950/80 hover:bg-rose-600 text-zinc-300 hover:text-white transition-all opacity-0 group-hover:opacity-100 z-10 cursor-pointer"
                     title="Listeden Çıkar"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               ))}
@@ -186,24 +186,24 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
 
       {/* Create Playlist Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800">
-              <h3 className="font-bold text-sm text-zinc-900 dark:text-white flex items-center space-x-2">
-                <ListMusic className="w-4 h-4 text-amber-500" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 max-w-md w-full space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+              <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <ListMusic className="w-4 h-4 text-emerald-500" strokeWidth={1.5} />
                 <span>Yeni Çalma Listesi</span>
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-white"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#222226] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
             <form onSubmit={handleCreate} className="space-y-4 text-xs">
               <div>
-                <label className="block text-zinc-700 dark:text-zinc-300 font-semibold mb-1">
+                <label className="block text-zinc-700 dark:text-zinc-300 font-semibold mb-1.5">
                   Liste Adı *
                 </label>
                 <input
@@ -212,12 +212,12 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
                   value={newPlaylistName}
                   onChange={(e) => setNewPlaylistName(e.target.value)}
                   placeholder="örn. Yol Müzikleri, Haber ve Spor"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-zinc-700 dark:text-zinc-300 font-semibold mb-1">
+                <label className="block text-zinc-700 dark:text-zinc-300 font-semibold mb-1.5">
                   Açıklama (İsteğe Bağlı)
                 </label>
                 <input
@@ -225,21 +225,21 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
                   value={newPlaylistDesc}
                   onChange={(e) => setNewPlaylistDesc(e.target.value)}
                   placeholder="örn. Uzun seyahatlerde dinlediğim favori radyolar"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2">
+              <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                  className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-[#222226] text-zinc-700 dark:text-zinc-300 font-semibold hover:bg-zinc-200 dark:hover:bg-[#27272A] cursor-pointer"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold cursor-pointer"
                 >
                   Oluştur
                 </button>

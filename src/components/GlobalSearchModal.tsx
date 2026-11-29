@@ -88,13 +88,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const normalizedQuery = query.trim().toLowerCase();
 
   // Search Stations (Local Turkish + Live Global World Stations)
   const matchingStations = useMemo(() => {
-    if (!normalizedQuery) return [];
+    if (!isOpen || !normalizedQuery) return [];
     const seenNames = new Set<string>();
     const list: RadioStation[] = [];
 
@@ -122,7 +120,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }
 
     return list.slice(0, 10);
-  }, [normalizedQuery, liveStations]);
+  }, [isOpen, normalizedQuery, liveStations]);
+
+  if (!isOpen) return null;
 
   // Search Local + Catalog + Curated Podcasts
   const localPodcastMatches: PodcastShow[] = [];
@@ -221,56 +221,59 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const hasResults = matchingStations.length > 0 || matchingPodcasts.length > 0 || matchingCountries.length > 0;
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-zinc-950/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-[10000] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="relative flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800">
-          <Search className="w-5 h-5 text-amber-500 shrink-0 mr-3" />
+        <div className="relative flex items-center px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
+          <Search className="w-5 h-5 text-emerald-500 shrink-0 mr-3" strokeWidth={1.5} />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Radyo, podcast, konu veya ülke ara... (Örn: Power FM, Evrim Ağacı, Power)"
-            className="w-full bg-transparent text-sm md:text-base font-medium text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
+            placeholder="Radyo, podcast, konu veya ülke ara... (Örn: Power FM, Evrim Ağacı)"
+            className="w-full bg-transparent text-sm md:text-base font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none"
           />
           {isSearchingLive && (
-            <Loader2 className="w-4 h-4 text-amber-500 animate-spin shrink-0 mr-2" />
+            <Loader2 className="w-4 h-4 text-emerald-500 animate-spin shrink-0 mr-2" strokeWidth={1.5} />
           )}
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#222226] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           )}
           <button
             onClick={onClose}
-            className="ml-2 px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+            className="ml-2 px-2.5 py-1 text-xs font-mono font-semibold rounded-lg bg-zinc-100 dark:bg-[#222226] text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
           >
             ESC
           </button>
         </div>
 
         {/* Results Body */}
-        <div className="p-4 overflow-y-auto space-y-5 flex-1">
+        <div className="p-5 overflow-y-auto space-y-6 flex-1">
           {!normalizedQuery ? (
-            <div className="py-8 text-center space-y-2 text-zinc-400 dark:text-zinc-500">
-              <Search className="w-10 h-10 mx-auto opacity-40 text-amber-500" />
-              <p className="text-xs font-semibold">Tüm platformda anında arama yapın</p>
-              <div className="flex flex-wrap justify-center gap-2 pt-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400">
-                  🎙️ Canlı Radyolar
+            <div className="py-10 text-center space-y-3 text-zinc-400 dark:text-zinc-500">
+              <Search className="w-10 h-10 mx-auto opacity-50 text-emerald-500" strokeWidth={1.5} />
+              <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">Tüm platformda anında arama yapın</p>
+              <div className="flex flex-wrap justify-center gap-2 pt-1 text-[11px]">
+                <span className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1.5">
+                  <Radio className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> Canlı Radyolar
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400">
-                  🎧 Podcast Bölümleri
+                <span className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1.5">
+                  <Mic className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> Podcast Bölümleri
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400">
-                  🌍 Dünya Ülkeleri
+                <span className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> Dünya Ülkeleri
                 </span>
               </div>
             </div>
@@ -282,9 +285,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             <>
               {/* Radio Stations Results */}
               {matchingStations.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
-                    <Radio className="w-3.5 h-3.5" /> Canlı Radyolar ({matchingStations.length})
+                <div className="space-y-2.5">
+                  <h4 className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Radio className="w-3.5 h-3.5" strokeWidth={1.5} /> Canlı Radyolar ({matchingStations.length})
                   </h4>
                   <div className="space-y-1.5">
                     {matchingStations.map(station => (
@@ -294,28 +297,34 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           onPlayStation(station);
                           onClose();
                         }}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 border border-zinc-200 dark:border-zinc-700/60 transition-all cursor-pointer group"
+                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <img
-                            src={station.favicon || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=100&q=80'}
-                            alt={station.name}
-                            className="w-10 h-10 rounded-lg object-cover shrink-0 border border-zinc-200 dark:border-zinc-700"
-                            onError={e => {
-                              e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=100&q=80';
-                            }}
-                          />
+                          {station.favicon ? (
+                            <img
+                              src={station.favicon}
+                              alt={station.name}
+                              className="w-10 h-10 rounded-lg object-cover shrink-0 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#222226]"
+                              onError={e => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-lg bg-zinc-200 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-emerald-500 shrink-0">
+                              <Radio className="w-4 h-4" strokeWidth={1.5} />
+                            </div>
+                          )}
                           <div className="min-w-0">
-                            <h5 className="text-xs font-bold text-zinc-900 dark:text-white truncate group-hover:text-amber-500">
+                            <h5 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
                               {station.name}
                             </h5>
-                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                               {station.tags || station.country || 'Radyo'}
                             </p>
                           </div>
                         </div>
-                        <button className="p-2 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                          <Play className="w-3.5 h-3.5 fill-current" />
+                        <button className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                          <Play className="w-3.5 h-3.5 fill-current" strokeWidth={1.5} />
                           <span>Dinle</span>
                         </button>
                       </div>
@@ -326,9 +335,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
               {/* Podcast Results */}
               {matchingPodcasts.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5" /> Podcast Serileri ({matchingPodcasts.length})
+                <div className="space-y-2.5">
+                  <h4 className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Mic className="w-3.5 h-3.5" strokeWidth={1.5} /> Podcast Serileri ({matchingPodcasts.length})
                   </h4>
                   <div className="space-y-1.5">
                     {matchingPodcasts.map(pod => {
@@ -350,28 +359,34 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                             window.dispatchEvent(new CustomEvent('openPodcastShow', { detail: { show: targetShow } }));
                             onClose();
                           }}
-                          className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 border border-zinc-200 dark:border-zinc-700/60 transition-all cursor-pointer group"
+                          className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <img
-                              src={pod.coverUrl || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=100&q=80'}
-                              alt={pod.title}
-                              className="w-10 h-10 rounded-lg object-cover shrink-0 border border-zinc-200 dark:border-zinc-700 group-hover:scale-105 transition-transform"
-                              onError={e => {
-                                e.currentTarget.src = 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=100&q=80';
-                              }}
-                            />
+                            {pod.coverUrl ? (
+                              <img
+                                src={pod.coverUrl}
+                                alt={pod.title}
+                                className="w-10 h-10 rounded-lg object-cover shrink-0 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#222226]"
+                                onError={e => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg bg-zinc-200 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-emerald-500 shrink-0">
+                                <Mic className="w-4 h-4" strokeWidth={1.5} />
+                              </div>
+                            )}
                             <div className="min-w-0">
-                              <h5 className="text-xs font-bold text-zinc-900 dark:text-white truncate group-hover:text-amber-500 transition-colors">
+                              <h5 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                                 {pod.title}
                               </h5>
-                              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                                 {pod.publisher} • {pod.category}
                               </p>
                             </div>
                           </div>
-                          <button className="p-2 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 shrink-0 ml-2">
-                            <ArrowRight className="w-3.5 h-3.5" />
+                          <button className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 shrink-0 ml-2">
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                             <span>İncele</span>
                           </button>
                         </div>
@@ -383,11 +398,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
               {/* Country Results */}
               {matchingCountries.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5" /> Ülkeler
+                <div className="space-y-2.5">
+                  <h4 className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5" strokeWidth={1.5} /> Ülkeler
                   </h4>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     {matchingCountries.map(c => (
                       <div
                         key={c.code}
@@ -395,10 +410,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           onSelectCountry(c.code);
                           onClose();
                         }}
-                        className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 hover:bg-amber-500/10 border border-zinc-200 dark:border-zinc-700/60 transition-all cursor-pointer group"
+                        className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 transition-colors cursor-pointer group"
                       >
                         <span className="text-lg">{c.flag}</span>
-                        <span className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-amber-500 truncate">
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">
                           {COUNTRY_NAMES_TR[c.code] || c.name}
                         </span>
                       </div>
@@ -411,8 +426,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950/60 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-400 flex justify-between items-center">
-          <span>İpucu: İstediğiniz an <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono text-[10px]">Cmd + K</kbd> tuşlarına basarak aramayı açabilirsiniz.</span>
+        <div className="px-5 py-3 bg-zinc-50 dark:bg-[#121215] border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 flex justify-between items-center">
+          <span>İpucu: İstediğiniz an <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-[#222226] text-zinc-700 dark:text-zinc-300 font-mono text-[10px]">Cmd + K</kbd> ile aramayı açabilirsiniz.</span>
         </div>
       </div>
     </div>,

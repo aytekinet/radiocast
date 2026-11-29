@@ -386,7 +386,7 @@ export default function App() {
     // Sync theme-color meta tag for browser address bar & PWA status bar
     const metaColor = document.getElementById('theme-color-meta');
     if (metaColor) {
-      metaColor.setAttribute('content', isLight ? '#F8FAFC' : '#070B0E');
+      metaColor.setAttribute('content', isLight ? '#FAFAFA' : '#0E0E10');
     }
     const metaApple = document.getElementById('apple-status-bar-meta');
     if (metaApple) {
@@ -985,12 +985,12 @@ export default function App() {
   // Determine Palette background classes
   const getPaletteBg = (palette: ThemePalette, mode: AppThemeMode) => {
     if (mode === 'light') {
-      return 'bg-[#F8FAFC] text-slate-900';
+      return 'bg-[#FAFAFA] text-zinc-900';
     }
     switch (palette) {
-      case 'pure-carbon': return 'bg-[#05070A] text-slate-100';
-      case 'cyber-orchid': return 'bg-[#0B0E14] text-slate-100';
-      default: return 'bg-[#070B0E] text-slate-100';
+      case 'pure-carbon': return 'bg-[#09090B] text-zinc-100';
+      case 'cyber-orchid': return 'bg-[#0E0E10] text-zinc-100';
+      default: return 'bg-[#0E0E10] text-zinc-100';
     }
   };
 
@@ -1002,7 +1002,7 @@ export default function App() {
     : currentItem?.radio?.name;
 
   return (
-    <div className={`min-h-[100dvh] h-[100dvh] max-h-[100dvh] w-full flex flex-col font-sans ${getPaletteBg(settings.themePalette, settings.themeMode)} antialiased selection:bg-teal-500 selection:text-white overflow-hidden`}>
+    <div className={`min-h-[100dvh] h-[100dvh] max-h-[100dvh] w-full flex flex-col font-sans ${getPaletteBg(settings.themePalette, settings.themeMode)} antialiased selection:bg-emerald-500 selection:text-zinc-950 overflow-hidden`}>
       {/* Desktop Top Titlebar & Header */}
       <DesktopHeader
         searchQuery={searchQuery}
@@ -1101,22 +1101,22 @@ export default function App() {
         />
 
         {/* Main Content Scrollable Workspace */}
-        <main ref={mainRef} className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 pb-64 md:pb-48">
+        <main ref={mainRef} className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 pb-64 md:pb-48">
           {/* Offline Warning Banner */}
           {!isOnline && (
-            <div className="mb-4 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-xs font-bold flex flex-wrap items-center justify-between gap-3 shadow-lg">
-              <div className="flex items-center space-x-2.5">
-                <WifiOff className="w-5 h-5 text-amber-500 animate-pulse shrink-0" />
+            <div className="mb-6 p-4 rounded-2xl bg-zinc-100 dark:bg-[#18181B] border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <WifiOff className="w-5 h-5 text-emerald-500 shrink-0" strokeWidth={1.5} />
                 <div>
-                  <span className="block font-black text-sm text-zinc-900 dark:text-amber-300">İnternet Bağlantısı Kesildi — Çevrimdışı Mod</span>
-                  <span className="font-normal text-[11px] text-zinc-600 dark:text-zinc-300">
+                  <span className="block font-semibold text-sm text-zinc-900 dark:text-zinc-100">İnternet Bağlantısı Kesildi — Çevrimdışı Mod</span>
+                  <span className="font-normal text-[11px] text-zinc-600 dark:text-zinc-400">
                     Sadece cihazınıza önceden indirilmiş podcast bölümlerini kesintisiz dinleyebilirsiniz.
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => changeTab('downloads')}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs shrink-0 cursor-pointer shadow-sm active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs shrink-0 cursor-pointer active:scale-95 transition-all"
               >
                 İndirilenler Sekmesine Git
               </button>
@@ -1344,7 +1344,8 @@ export default function App() {
 
       {/* Floating Notification Toast */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-6 bg-slate-900 border border-purple-500/60 text-purple-200 text-xs px-4 py-2.5 rounded-2xl shadow-2xl z-50 animate-bounce flex items-center space-x-2">
+        <div className="fixed bottom-20 right-6 bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-medium px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
