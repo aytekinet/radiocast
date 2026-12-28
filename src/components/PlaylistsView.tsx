@@ -162,7 +162,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = React.memo(({
                   <StationCard
                     station={station}
                     isPlaying={isPlaying}
-                    status={playbackStatus}
+                    playbackStatus={playbackStatus}
                     isCurrentStation={currentStation?.stationuuid === station.stationuuid}
                     isFavorite={favorites.some((f) => f.stationuuid === station.stationuuid)}
                     onPlay={onPlayStation}

@@ -57,21 +57,38 @@ export function savePodcastProgress(
   timeSeconds: number,
   durationSeconds?: number,
   completed?: boolean,
-  episode?: PodcastEpisode
+  episode?: PodcastEpisode,
+  options?: { allowResetToZero?: boolean; mediaVerifiedDuration?: boolean }
 ): void {
   try {
+    if (!episodeId) return;
     const all = getAllPodcastProgress();
     const existing = all[episodeId] || { timeSeconds: 0 };
-    const dur = durationSeconds && durationSeconds > 0 ? durationSeconds : existing.durationSeconds;
-    const epObj = episode || existing.episode;
 
-    // Auto mark completed if passed or played >= 92% of duration
+    const incomingTime = Number.isFinite(timeSeconds) ? Math.max(0, timeSeconds) : 0;
+    const nextTime =
+      !options?.allowResetToZero && completed !== true && incomingTime === 0 && existing.timeSeconds > 0
+        ? existing.timeSeconds
+        : incomingTime;
+
+    const incomingDur = durationSeconds && Number.isFinite(durationSeconds) && durationSeconds > 0
+      ? Math.round(durationSeconds)
+      : 0;
+    const dur = options?.mediaVerifiedDuration && incomingDur > 0
+      ? incomingDur
+      : (incomingDur > 0 ? incomingDur : existing.durationSeconds);
+
+    const epObj = episode
+      ? (dur && dur > 0 ? { ...episode, durationSeconds: dur } : episode)
+      : (existing.episode && dur && dur > 0 ? { ...existing.episode, durationSeconds: dur } : existing.episode);
+
+    // Auto mark completed only when duration is valid and saved time <= duration + small tolerance
     const isCompleted = completed !== undefined
       ? completed
-      : (dur && dur > 0 ? timeSeconds >= dur * 0.92 : false);
+      : (dur && dur > 0 && nextTime <= dur + 5 ? nextTime >= dur * 0.92 : Boolean(existing.completed));
 
     all[episodeId] = {
-      timeSeconds: Math.max(0, timeSeconds),
+      timeSeconds: nextTime,
       durationSeconds: dur,
       completed: isCompleted,
       updatedAt: Date.now(),
@@ -97,11 +114,38 @@ export function markPodcastEpisodeCompleted(episodeId: string, completed: boolea
 
   savePodcastProgress(
     episodeId,
-    completed ? (dur > 0 ? dur : 99999) : 0,
+    completed ? (dur > 0 ? dur : 0) : 0,
     dur,
     completed,
-    episode || existing.episode
+    episode || existing.episode,
+    { allowResetToZero: !completed }
   );
+}
+
+const RECENT_COUNTRIES_KEY = 'radiocast_recent_countries_v1';
+
+export function getRecentCountries(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_COUNTRIES_KEY);
+    if (!raw) return ['TR'];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return ['TR'];
+    return parsed.filter((c): c is string => typeof c === 'string' && c.length === 2);
+  } catch {
+    return ['TR'];
+  }
+}
+
+export function addRecentCountry(code: string): void {
+  const cc = (code || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return;
+  try {
+    const existing = getRecentCountries().filter((c) => c !== cc);
+    const next = [cc, ...existing].slice(0, 6);
+    localStorage.setItem(RECENT_COUNTRIES_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function clearPodcastProgress(episodeId?: string): void {

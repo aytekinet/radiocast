@@ -3,39 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0E0E10" id="theme-color-meta" />
+    <meta name="theme-color" content="#F8F8F5" id="theme-color-meta" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="apple-status-bar-meta" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" id="apple-status-bar-meta" />
     <title>RadioCast - Canlı Radyo & Podcast</title>
-    <meta name="description" content="RadioCast - Canlı Radyo & Güncel Türkçe Podcast dinleme platformu. 629 doğrulanmış canlı radyo ve 133+ güncel Türkçe podcast." />
+    <meta name="description" content="RadioCast - Canlı radyo ve podcast dinleme platformu." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- Anti-FOUC Instant Theme Initializer -->
     <script>
       (function() {
         try {
-          var theme = 'dark';
-          var stored = localStorage.getItem('radiocast_settings');
+          var theme = 'light';
+          var stored = localStorage.getItem('radyo_dunyasi_settings_v1') || localStorage.getItem('radiocast_settings');
           if (stored) {
             var parsed = JSON.parse(stored);
             if (parsed && (parsed.themeMode === 'light' || parsed.themeMode === 'dark')) {
               theme = parsed.themeMode;
             }
-          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-            theme = 'light';
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
           }
           var doc = document.documentElement;
           doc.classList.remove('light', 'dark');
           doc.classList.add(theme);
           var metaColor = document.getElementById('theme-color-meta');
           if (metaColor) {
-            metaColor.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#0E0E10');
+            metaColor.setAttribute('content', theme === 'light' ? '#F8F8F5' : '#0F1412');
           }
           var metaApple = document.getElementById('apple-status-bar-meta');
           if (metaApple) {
@@ -86,21 +86,21 @@
         overflow-x: hidden;
       }
       html.dark, html.dark body {
-        background-color: #0E0E10;
-        color: #FAFAFA;
+        background-color: #0F1412;
+        color: #F2F4F2;
       }
       html.light, html.light body {
-        background-color: #FAFAFA;
-        color: #09090B;
+        background-color: #F8F8F5;
+        color: #19221F;
       }
       @keyframes spin {
         to { transform: rotate(360deg); }
       }
       .initial-spinner {
-        width: 32px;
-        height: 32px;
-        border: 2px solid rgba(16, 185, 129, 0.2);
-        border-top-color: #10B981;
+        width: 28px;
+        height: 28px;
+        border: 2px solid rgba(0, 107, 84, 0.2);
+        border-top-color: #006B54;
         border-radius: 50%;
         animation: spin 0.75s linear infinite;
       }
@@ -113,12 +113,12 @@
         font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }
       html.dark #app-loading-screen {
-        background-color: #0E0E10;
-        color: #FAFAFA;
+        background-color: #0F1412;
+        color: #F2F4F2;
       }
       html.light #app-loading-screen {
-        background-color: #FAFAFA;
-        color: #09090B;
+        background-color: #F8F8F5;
+        color: #19221F;
       }
     </style>
   </head>

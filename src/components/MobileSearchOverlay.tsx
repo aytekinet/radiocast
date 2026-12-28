@@ -1,79 +1,69 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { 
-  ArrowLeft, 
-  Search, 
-  X, 
-  Play, 
-  Radio, 
-  Mic, 
-  ArrowRight, 
+import {
+  ArrowLeft,
+  Search,
+  X,
+  Play,
+  Radio,
+  Mic,
+  ArrowRight,
   Loader2,
-  TrendingUp,
-  Sparkles
 } from 'lucide-react';
 import { RadioStation, PodcastShow, PodcastEpisode } from '../types';
-import { ALL_TURKISH_STATIONS } from '../data/fallbackStations';
-import { CURATED_TURKISH_PODCASTS } from '../data/curatedTurkishPodcasts';
-import { normalizeTurkishText, calculateRelevanceScore } from '../utils/turkishSearch';
-import { searchStations } from '../services/radioApi';
-import { searchPodcasts } from '../services/podcastApi';
+import { ALL_COUNTRIES } from '../constants/categories';
+import { getLocalSearchMatches, runUnifiedSearch } from '../services/searchService';
+import { cleanStationMeta, formatVerifiedDate, getStationMonogram } from '../utils/formatters';
 
 interface MobileSearchOverlayProps {
   isOpen: boolean;
   onClose: () => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  selectedCountry?: string;
+  activeCountryStations?: RadioStation[];
   onNavigateToSearch: (query: string, type?: 'all' | 'radio' | 'podcast') => void;
-  onPlayStation: (station: RadioStation) => void;
+  onPlayStation: (station: RadioStation, queue?: RadioStation[]) => void;
   onOpenPodcastShow?: (show: PodcastShow) => void;
   onPlayPodcastEpisode?: (episode: PodcastEpisode) => void;
 }
 
-const POPULAR_SEARCH_CHIPS = [
-  'Kral Pop',
-  'TRT FM',
-  'Evrim Ağacı',
-  'Kafa Radyo',
-  'Aposto Altı Otuz',
-  'PowerTürk',
-  'SlowTürk',
-  'Yazılımcının Dünyası',
-  'Haber',
-  'Spor'
-];
-
-function getMonogram(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-}
+const POPULAR_SEARCH_TR = ['Kafa Radyo', 'Alem FM', 'Kral Pop', 'TRT FM', 'Evrim Ağacı', 'PowerTürk'];
+const POPULAR_SEARCH_GLOBAL = ['Haber', 'Pop', 'Caz', 'Rock', 'Evrim Ağacı', 'Klasik'];
 
 export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
   isOpen,
   onClose,
   searchQuery,
   setSearchQuery,
+  selectedCountry = 'TR',
+  activeCountryStations = [],
   onNavigateToSearch,
   onPlayStation,
   onOpenPodcastShow,
-  onPlayPodcastEpisode
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [remoteStations, setRemoteStations] = useState<RadioStation[]>([]);
+  const [remoteRadios, setRemoteRadios] = useState<RadioStation[]>([]);
   const [remotePodcasts, setRemotePodcasts] = useState<PodcastShow[]>([]);
   const [isSearchingRemote, setIsSearchingRemote] = useState(false);
+  const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
   const pushedHistoryRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
-  // Auto-focus input when opened & prevent iOS zoom with 16px font
+  const countryLabel = useMemo(() => {
+    const found = ALL_COUNTRIES.find((c) => c.code === selectedCountry.toUpperCase());
+    return found ? found.name : selectedCountry.toUpperCase();
+  }, [selectedCountry]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(searchQuery), 200);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  // Auto-focus input when opened & wire Android hardware back button
   useEffect(() => {
     if (isOpen) {
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 60);
+      const timer = setTimeout(() => inputRef.current?.focus(), 60);
 
-      // Push history state so Android gesture/hardware back button closes this overlay
       try {
         if (!pushedHistoryRef.current) {
           window.history.pushState({ mobileSearchOverlay: true }, '');
@@ -95,11 +85,12 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
       };
     } else {
       pushedHistoryRef.current = false;
+      abortRef.current?.abort();
     }
   }, [isOpen, onClose]);
 
-  // Handle explicit close via Back Arrow button
   const handleBackClose = useCallback(() => {
+    abortRef.current?.abort();
     if (pushedHistoryRef.current) {
       pushedHistoryRef.current = false;
       try {
@@ -112,136 +103,84 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
     }
   }, [onClose]);
 
-  // Turkish-aware normalized query
-  const normalizedQuery = useMemo(() => normalizeTurkishText(searchQuery), [searchQuery]);
+  // Shared instant local matches scoped strictly to active country
+  const localMatches = useMemo(() => {
+    if (!debouncedQuery.trim()) {
+      return { radios: [] as RadioStation[], podcasts: [] as PodcastShow[], preferRadiosFirst: true };
+    }
+    return getLocalSearchMatches({
+      query: debouncedQuery,
+      countryCode: selectedCountry,
+      activeCountryStations,
+      scope: 'all',
+    });
+  }, [debouncedQuery, selectedCountry, activeCountryStations]);
 
-  // Remote debounced search for queries >= 2 chars
+  // Remote debounced search with AbortController (never races across country switches)
   useEffect(() => {
-    const trimmed = searchQuery.trim();
-    if (trimmed.length < 2) {
-      setRemoteStations([]);
+    const trimmed = debouncedQuery.trim();
+    if (!isOpen || trimmed.length < 2) {
+      setRemoteRadios([]);
       setRemotePodcasts([]);
       setIsSearchingRemote(false);
       return;
     }
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setIsSearchingRemote(true);
-    const timer = setTimeout(async () => {
-      try {
-        const [stRes, podRes] = await Promise.allSettled([
-          searchStations({ q: trimmed }),
-          searchPodcasts(trimmed)
-        ]);
-        if (stRes.status === 'fulfilled') {
-          setRemoteStations(stRes.value || []);
-        }
-        if (podRes.status === 'fulfilled') {
-          // Strictly Turkish podcasts only
-          const filteredPods = (podRes.value || []).filter(p => {
-            const lang = ((p as any).language || '').toLowerCase();
-            return !lang || lang.startsWith('tr') || lang.includes('turkish');
-          });
-          setRemotePodcasts(filteredPods);
-        }
-      } catch {
-        // ignore network error
-      } finally {
-        setIsSearchingRemote(false);
-      }
-    }, 280);
 
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+    runUnifiedSearch({
+      query: trimmed,
+      countryCode: selectedCountry,
+      activeCountryStations,
+      scope: 'all',
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        setRemoteRadios(res.radios);
+        setRemotePodcasts(res.podcasts);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setRemoteRadios([]);
+          setRemotePodcasts([]);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsSearchingRemote(false);
+      });
 
-  // Local scored stations + deduplicated remote
+    return () => controller.abort();
+  }, [isOpen, debouncedQuery, selectedCountry, activeCountryStations]);
+
   const matchingStations = useMemo(() => {
-    if (!normalizedQuery) return [];
-    const seenUuids = new Set<string>();
-    const seenNames = new Set<string>();
-    const list: RadioStation[] = [];
-
-    // 1. Scored local stations
-    const scoredLocal = ALL_TURKISH_STATIONS
-      .map(station => ({
-        station,
-        score: calculateRelevanceScore(station.name, '', station.tags || '', '', normalizedQuery)
-      }))
-      .filter(m => m.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map(m => m.station);
-
-    for (const s of scoredLocal) {
-      const id = s.stationuuid || s.id;
-      const cleanName = s.name.toLowerCase().trim();
-      if (!seenUuids.has(id) && !seenNames.has(cleanName)) {
-        seenUuids.add(id);
-        seenNames.add(cleanName);
-        list.push(s);
-      }
+    if (!debouncedQuery.trim()) return [];
+    const seen = new Set<string>();
+    const combined: RadioStation[] = [];
+    for (const s of [...remoteRadios, ...localMatches.radios]) {
+      const id = s.stationuuid || s.id || s.name;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      combined.push(s);
     }
+    return combined.slice(0, 8);
+  }, [debouncedQuery, remoteRadios, localMatches.radios]);
 
-    // 2. Remote station search results
-    for (const s of remoteStations) {
-      const id = s.stationuuid || s.id;
-      const cleanName = s.name.toLowerCase().trim();
-      if (!seenUuids.has(id) && !seenNames.has(cleanName)) {
-        seenUuids.add(id);
-        seenNames.add(cleanName);
-        list.push(s);
-      }
-    }
-
-    return list.slice(0, 8);
-  }, [normalizedQuery, remoteStations]);
-
-  // Local scored Turkish podcasts + remote
   const matchingPodcasts = useMemo(() => {
-    if (!normalizedQuery) return [];
-    const seenIds = new Set<string>();
-    const seenTitles = new Set<string>();
-    const list: PodcastShow[] = [];
-
-    // 1. Curated Turkish podcasts
-    const scoredCurated = CURATED_TURKISH_PODCASTS
-      .map(podcast => ({
-        podcast: {
-          id: podcast.id,
-          title: podcast.title,
-          publisher: podcast.publisher,
-          feedUrl: podcast.feedUrl,
-          coverUrl: podcast.coverUrl,
-          category: podcast.category,
-          description: podcast.description,
-          lastEpisodeDate: (podcast as any).lastEpisodeDate || (podcast as any).dateLabel || '',
-          episodes: []
-        } as PodcastShow,
-        score: calculateRelevanceScore(podcast.title, podcast.publisher, podcast.category, podcast.description, normalizedQuery)
-      }))
-      .filter(m => m.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map(m => m.podcast);
-
-    for (const p of scoredCurated) {
-      const cleanTitle = p.title.toLowerCase().trim();
-      if (!seenIds.has(p.id) && !seenTitles.has(cleanTitle)) {
-        seenIds.add(p.id);
-        seenTitles.add(cleanTitle);
-        list.push(p);
-      }
+    if (!debouncedQuery.trim()) return [];
+    const seen = new Set<string>();
+    const combined: PodcastShow[] = [];
+    for (const p of [...remotePodcasts, ...localMatches.podcasts]) {
+      const key = p.feedUrl || p.id || p.title;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(p);
     }
-
-    // 2. Remote Turkish podcasts
-    for (const p of remotePodcasts) {
-      const cleanTitle = p.title.toLowerCase().trim();
-      if (!seenIds.has(p.id) && !seenTitles.has(cleanTitle)) {
-        seenIds.add(p.id);
-        seenTitles.add(cleanTitle);
-        list.push(p);
-      }
-    }
-
-    return list.slice(0, 6);
-  }, [normalizedQuery, remotePodcasts]);
+    return combined.slice(0, 6);
+  }, [debouncedQuery, remotePodcasts, localMatches.podcasts]);
 
   const handleSubmitSearch = useCallback(() => {
     const q = searchQuery.trim();
@@ -262,23 +201,146 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
 
   if (!isOpen) return null;
 
+  const quickChips = selectedCountry.toUpperCase() === 'TR' ? POPULAR_SEARCH_TR : POPULAR_SEARCH_GLOBAL;
+
+  const radioSection = matchingStations.length > 0 && (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between px-1 pb-1">
+        <span className="text-[12px] font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+          <Radio className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.5} />
+          Radyolar ({countryLabel}) · {matchingStations.length} gösteriliyor
+        </span>
+      </div>
+
+      <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        {matchingStations.map((station) => {
+          const stId = station.stationuuid || station.id;
+          const meta = cleanStationMeta(station);
+          return (
+            <button
+              key={stId}
+              type="button"
+              onClick={() => {
+                onPlayStation(station, matchingStations);
+                handleBackClose();
+              }}
+              className="w-full min-h-[58px] px-3 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 min-w-[40px] rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] flex items-center justify-center font-semibold text-xs text-[var(--accent)] shrink-0 overflow-hidden">
+                  {station.favicon ? (
+                    <img
+                      src={station.favicon}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  ) : (
+                    getStationMonogram(station.name)
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">
+                    {station.name}
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">
+                    {meta.metaLine || countryLabel}
+                  </div>
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] flex items-center justify-center text-[var(--accent)] shrink-0">
+                <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const podcastSection = matchingPodcasts.length > 0 && (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between px-1 pb-1">
+        <span className="text-[12px] font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+          <Mic className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.5} />
+          Podcastler · {matchingPodcasts.length} gösteriliyor
+        </span>
+      </div>
+
+      <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        {matchingPodcasts.map((podcast) => {
+          const verifiedDate = formatVerifiedDate(podcast.releaseDateMillis);
+          return (
+            <button
+              key={podcast.id || podcast.feedUrl}
+              type="button"
+              onClick={() => {
+                if (onOpenPodcastShow) {
+                  onOpenPodcastShow(podcast);
+                } else {
+                  handleSubmitSearch();
+                }
+                handleBackClose();
+              }}
+              className="w-full min-h-[58px] px-3 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 min-w-[40px] rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] flex items-center justify-center font-semibold text-xs text-[var(--text-muted)] shrink-0 overflow-hidden">
+                  {podcast.coverUrl ? (
+                    <img
+                      src={podcast.coverUrl}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  ) : (
+                    getStationMonogram(podcast.title)
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">
+                    {podcast.title}
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5 tnum">
+                    {podcast.publisher}
+                    {verifiedDate ? ` · ${verifiedDate}` : ''}
+                  </div>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" strokeWidth={1.5} />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#FAFAFA] dark:bg-[#0E0E10] text-zinc-900 dark:text-zinc-100 select-none overscroll-contain h-[100dvh]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Arama"
+      className="fixed inset-0 z-50 flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] overscroll-contain h-[100dvh]"
+    >
       {/* Search Header Bar */}
-      <div className="flex items-center gap-2.5 px-3 py-3 bg-white dark:bg-[#121215] border-b border-zinc-200 dark:border-zinc-800 shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        {/* Back Button */}
+      <div className="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] shrink-0 pt-[max(0.625rem,env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={handleBackClose}
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#202024] active:scale-95 transition-colors cursor-pointer"
-          aria-label="Aramayı Kapat ve Geri Dön"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          aria-label="Aramayı kapat"
         >
           <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
         </button>
 
-        {/* Search Input Box */}
         <div className="flex-1 relative flex items-center">
-          <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 pointer-events-none" strokeWidth={1.5} />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 pointer-events-none" strokeWidth={1.5} />
           <input
             ref={inputRef}
             type="search"
@@ -286,9 +348,8 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Radyo veya podcast ara..."
-            style={{ fontSize: '16px' }}
-            className="w-full h-11 pl-10 pr-10 rounded-lg bg-zinc-100 dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 text-base focus:outline-none focus:border-emerald-500 transition-colors"
+            placeholder={`${countryLabel} radyoları veya podcast ara…`}
+            className="w-full h-11 pl-9 pr-10 rounded-lg bg-[var(--bg-app)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-[16px] focus:outline-none focus:border-[var(--accent)] transition-colors"
           />
 
           {searchQuery && (
@@ -298,47 +359,41 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                 setSearchQuery('');
                 inputRef.current?.focus();
               }}
-              className="absolute right-0 top-0 bottom-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
-              aria-label="Aramayı Temizle"
+              className="absolute right-0 top-0 bottom-0 w-11 h-11 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              aria-label="Aramayı temizle"
             >
               <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           )}
         </div>
 
-        {/* Submit "Ara" Button */}
         {searchQuery.trim() && (
           <button
             type="button"
             onClick={handleSubmitSearch}
-            className="h-11 px-4 min-h-[44px] rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 active:scale-95 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="h-11 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-[13px] transition-colors shrink-0 cursor-pointer"
           >
-            <span>Ara</span>
-            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+            Ara
           </button>
         )}
       </div>
 
       {/* Scrollable Results & Suggestions Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        {/* Loading Spinner Indicator */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 overscroll-contain pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         {isSearchingRemote && (
-          <div className="flex items-center justify-center gap-2 py-1 text-xs text-emerald-600 dark:text-emerald-400">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
-            <span>Arama sonuçları güncelleniyor...</span>
+          <div className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]" aria-live="polite">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent)]" strokeWidth={1.5} />
+            <span>Sonuçlar güncelleniyor…</span>
           </div>
         )}
 
-        {/* When Query is Empty: Show Popular Searches */}
-        {!normalizedQuery ? (
-          <div className="space-y-5 pt-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
-              <span>Popüler Aramalar</span>
+        {!debouncedQuery.trim() ? (
+          <div className="space-y-4">
+            <div className="text-[12px] font-semibold text-[var(--text-secondary)]">
+              Hızlı aramalar · {countryLabel}
             </div>
-
             <div className="flex flex-wrap gap-2">
-              {POPULAR_SEARCH_CHIPS.map((chip) => (
+              {quickChips.map((chip) => (
                 <button
                   key={chip}
                   type="button"
@@ -346,159 +401,51 @@ export const MobileSearchOverlay: React.FC<MobileSearchOverlayProps> = ({
                     setSearchQuery(chip);
                     inputRef.current?.focus();
                   }}
-                  className="px-3.5 py-2 min-h-[40px] rounded-lg bg-white dark:bg-[#18181B] hover:bg-zinc-100 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer active:scale-95"
+                  className="px-3.5 min-h-[44px] rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] text-[13px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   {chip}
                 </button>
               ))}
             </div>
-
-            {/* Quick Hints */}
-            <div className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-              <p className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
-                Hızlı Arama İpuçları
-              </p>
-              <p className="text-[11px] leading-relaxed">
-                İstasyon adı (örn. <em>Kral Pop</em>), müzik türü (örn. <em>Pop, Haber</em>) veya podcast yayıncısı (örn. <em>Evrim Ağacı</em>) yazarak arayabilirsiniz.
-              </p>
-            </div>
           </div>
         ) : (
           <>
-            {/* "Tüm Sonuçları Gör" Prominent Action Card */}
-            <div
+            <button
+              type="button"
               onClick={handleSubmitSearch}
-              className="p-3.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-colors"
+              className="w-full min-h-[48px] px-3.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent)] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
-                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                  "{searchQuery}" için tüm sonuçları gör
-                </span>
-              </div>
-              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-xs font-semibold shrink-0">
-                <span>Sonuçlar</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </div>
-            </div>
+              <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
+                “{searchQuery.trim()}” için tüm sonuçları gör
+              </span>
+              <ArrowRight className="w-4 h-4 text-[var(--accent)] shrink-0" strokeWidth={1.5} />
+            </button>
 
-            {/* Matching Radio Stations Section */}
-            {matchingStations.length > 0 && (
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Radio className="w-3.5 h-3.5" strokeWidth={1.5} /> Radyolar ({matchingStations.length})
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {matchingStations.map((station) => {
-                    const stId = station.stationuuid || station.id;
-                    return (
-                      <div
-                        key={stId}
-                        onClick={() => {
-                          onPlayStation(station);
-                          handleBackClose();
-                        }}
-                        className="p-3 rounded-lg bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 min-w-[40px] rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-bold text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
-                            {getMonogram(station.name)}
-                          </div>
-                          <div className="min-w-0">
-                            <h4 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">
-                              {station.name}
-                            </h4>
-                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
-                              {station.tags || 'Canlı Radyo • Türkiye'}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Play Button */}
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500 text-zinc-950 flex items-center justify-center shrink-0">
-                          <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.5} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+            {localMatches.preferRadiosFirst ? (
+              <>
+                {radioSection}
+                {podcastSection}
+              </>
+            ) : (
+              <>
+                {podcastSection}
+                {radioSection}
+              </>
             )}
 
-            {/* Matching Turkish Podcasts Section */}
-            {matchingPodcasts.length > 0 && (
-              <div className="space-y-2.5 pt-1">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5" strokeWidth={1.5} /> Türkçe Podcastler ({matchingPodcasts.length})
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {matchingPodcasts.map((podcast) => (
-                    <div
-                      key={podcast.id}
-                      onClick={() => {
-                        if (onOpenPodcastShow) {
-                          onOpenPodcastShow(podcast);
-                        } else {
-                          handleSubmitSearch();
-                        }
-                        handleBackClose();
-                      }}
-                      className="p-3 rounded-lg bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        {/* Podcast Cover or Monogram */}
-                        {podcast.coverUrl ? (
-                          <img
-                            src={podcast.coverUrl}
-                            alt={podcast.title}
-                            className="w-10 h-10 min-w-[40px] rounded-lg object-cover border border-zinc-200 dark:border-zinc-800 shrink-0"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        ) : (
-                          <div className="w-10 h-10 min-w-[40px] rounded-lg bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-bold text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
-                            {getMonogram(podcast.title)}
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <h4 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate">
-                            {podcast.title}
-                          </h4>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
-                            {podcast.publisher} {(podcast as any).lastEpisodeDate || (podcast as any).dateLabel ? `• Son bölüm: ${(podcast as any).lastEpisodeDate || (podcast as any).dateLabel}` : ''}
-                          </p>
-                        </div>
-                      </div>
-
-                      <ArrowRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0 mr-1" strokeWidth={1.5} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Empty State */}
             {matchingStations.length === 0 && matchingPodcasts.length === 0 && !isSearchingRemote && (
-              <div className="py-12 px-4 text-center space-y-3">
-                <Search className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto" strokeWidth={1.5} />
-                <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">Sonuç bulunamadı</h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto">
-                  "{searchQuery}" aramanızla eşleşen radyo veya Türkçe podcast bulunamadı.
+              <div className="py-12 text-center space-y-3">
+                <Search className="w-8 h-8 text-[var(--text-muted)] mx-auto" strokeWidth={1.5} />
+                <div className="text-[14px] font-semibold text-[var(--text-primary)]">Sonuç bulunamadı</div>
+                <p className="text-[13px] text-[var(--text-secondary)] max-w-xs mx-auto">
+                  {countryLabel} içinde “{searchQuery.trim()}” ile eşleşen radyo veya podcast bulunamadı.
                 </p>
                 <button
                   type="button"
                   onClick={handleSubmitSearch}
-                  className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer"
+                  className="px-4 min-h-[44px] rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-[13px] transition-colors cursor-pointer"
                 >
-                  Geniş Kapsamlı Arama Yap
+                  Tüm sonuç sayfasında ara
                 </button>
               </div>
             )}

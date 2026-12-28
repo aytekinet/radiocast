@@ -1,250 +1,205 @@
-import React, { useState, useEffect } from 'react';
-import { PlayableItem } from '../types';
-import { audioEngine, PlaybackStatus } from '../services/audioEngine';
-import { AppLocale, getTranslation } from '../services/localization';
-import { Play, Pause, Volume2, VolumeX, X, Radio, Disc3, Maximize, Minimize, RefreshCw } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Play, Pause, Volume2, VolumeX, Radio, Mic, Loader2 } from 'lucide-react';
+import { PlayableItem, ThemePalette } from '../types';
+import { PlaybackStatus } from '../services/audioEngine';
+import { getStationMonogram } from '../utils/formatters';
 
 interface BigScreenModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentItem: PlayableItem | null;
   status: PlaybackStatus;
-  locale: AppLocale;
+  volume: number;
+  isMuted: boolean;
+  onPlayPause: () => void;
+  onVolumeChange: (val: number) => void;
+  onToggleMute: () => void;
+  themePalette?: ThemePalette;
   clock24h?: boolean;
 }
 
-export function BigScreenModal({
+export const BigScreenModal: React.FC<BigScreenModalProps> = ({
   isOpen,
   onClose,
   currentItem,
   status,
-  locale,
-  clock24h = true
-}: BigScreenModalProps) {
-  const [timeStr, setTimeStr] = useState<string>('');
-  const [secondsStr, setSecondsStr] = useState<string>('');
-  const [volume, setVolume] = useState<number>(() => audioEngine.getVolume());
-  const [isMuted, setIsMuted] = useState<boolean>(() => audioEngine.isMuted());
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [imgError, setImgError] = useState<boolean>(false);
+  volume,
+  isMuted,
+  onPlayPause,
+  onVolumeChange,
+  onToggleMute,
+  clock24h = true,
+}) => {
+  const [timeStr, setTimeStr] = useState('');
+  const [imgError, setImgError] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const coverUrl =
+    currentItem?.type === 'podcast'
+      ? currentItem.podcastEpisode?.coverUrl
+      : currentItem?.type === 'audiobook'
+      ? currentItem.audiobookTrack?.book.cover
+      : currentItem?.radio?.favicon;
+
+  const title =
+    currentItem?.type === 'podcast'
+      ? currentItem.podcastEpisode?.title
+      : currentItem?.type === 'audiobook'
+      ? currentItem.audiobookTrack?.track.title
+      : currentItem?.radio?.name || 'Yayın seçilmedi';
+
+  const subtitle =
+    currentItem?.type === 'podcast'
+      ? currentItem.podcastEpisode?.showTitle
+      : currentItem?.type === 'audiobook'
+      ? currentItem.audiobookTrack?.book.authors
+      : currentItem?.radio?.country || '';
 
   useEffect(() => {
     setImgError(false);
-  }, [currentItem]);
+  }, [coverUrl]);
 
   useEffect(() => {
     if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const t = setTimeout(() => closeBtnRef.current?.focus(), 20);
 
     const updateClock = () => {
       const now = new Date();
-      let hours = now.getHours();
-      const minutes = now.getMinutes().toString().padStart(2, '0');
-      const seconds = now.getSeconds().toString().padStart(2, '0');
-
-      if (!clock24h) {
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12 || 12;
-        setTimeStr(`${hours}:${minutes} ${ampm}`);
-      } else {
-        setTimeStr(`${hours.toString().padStart(2, '0')}:${minutes}`);
-      }
-      setSecondsStr(seconds);
+      setTimeStr(
+        now.toLocaleTimeString('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: !clock24h,
+        })
+      );
     };
-
     updateClock();
     const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
-  }, [isOpen, clock24h]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
-      } else if (e.code === 'Space' && (e.target as HTMLElement).tagName !== 'INPUT') {
-        e.preventDefault();
-        audioEngine.togglePlayPause();
-      } else if (e.key.toLowerCase() === 'm' && (e.target as HTMLElement).tagName !== 'INPUT') {
-        e.preventDefault();
-        const muted = audioEngine.toggleMute();
-        setIsMuted(muted);
       }
     };
+    window.addEventListener('keydown', handleKey);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-        setIsFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setIsFullscreen(false);
-      }
-    } catch {
-      // Fullscreen not permitted in iframe sandbox
-    }
-  };
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseFloat(e.target.value);
-    setVolume(val);
-    audioEngine.setVolume(val);
-    if (isMuted && val > 0) {
-      audioEngine.toggleMute();
-      setIsMuted(false);
-    }
-  };
-
-  const handleMuteToggle = () => {
-    const muted = audioEngine.toggleMute();
-    setIsMuted(muted);
-  };
+    return () => {
+      clearTimeout(t);
+      clearInterval(interval);
+      window.removeEventListener('keydown', handleKey);
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen, onClose, clock24h]);
 
   if (!isOpen) return null;
 
-  let title = 'RadioCast';
-  let subtitle = getTranslation('appName', locale);
-  let coverUrl = '';
-  const isRadio = currentItem?.type === 'radio';
-
-  if (currentItem?.type === 'radio' && currentItem.radio) {
-    title = currentItem.radio.name;
-    subtitle = [currentItem.radio.country, currentItem.radio.tags].filter(Boolean).join(' · ');
-    coverUrl = currentItem.radio.favicon || '';
-  } else if (currentItem?.type === 'podcast' && currentItem.podcastEpisode) {
-    title = currentItem.podcastEpisode.title;
-    subtitle = currentItem.podcastEpisode.showTitle;
-    coverUrl = currentItem.podcastEpisode.coverUrl || '';
-  }
-
   const isPlaying = status === 'playing';
-  const isConnecting = status === 'connecting';
+  const isConnecting = status === 'connecting' || status === 'buffering';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={getTranslation('bigScreen', locale)}
-      className="fixed inset-0 z-50 bg-[#FAFAFA] dark:bg-[#0E0E10] text-zinc-900 dark:text-zinc-50 flex flex-col justify-between p-6 md:p-12 select-none overflow-hidden"
+      aria-label="Sunum modu"
+      className="fixed inset-0 z-50 bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col items-center justify-between p-6 sm:p-10"
     >
-      {/* Top Bar */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-            <Radio className="w-5 h-5" strokeWidth={1.5} />
-          </div>
-          <div>
-            <span className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">RadioCast</span>
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 block">{getTranslation('bigScreen', locale)}</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          {isRadio && isPlaying && (
-            <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-sm bg-emerald-500 animate-pulse" />
-              {getTranslation('live', locale)}
-            </div>
-          )}
-
-          <button
-            onClick={toggleFullscreen}
-            title="Tam Ekran"
-            className="p-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#222226] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
-            aria-label="Tam Ekran"
-          >
-            {isFullscreen ? <Minimize className="w-5 h-5" strokeWidth={1.5} /> : <Maximize className="w-5 h-5" strokeWidth={1.5} />}
-          </button>
-
-          <button
-            onClick={onClose}
-            title={getTranslation('escapeToExit', locale)}
-            className="p-2.5 rounded-lg bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 hover:bg-rose-500/10 hover:text-rose-500 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
-            aria-label="Kapat"
-          >
-            <X className="w-5 h-5" strokeWidth={1.5} />
-          </button>
-        </div>
+      <div className="w-full max-w-4xl flex items-center justify-between">
+        <span className="text-[13px] font-medium text-[var(--text-muted)]">
+          Sunum modu
+        </span>
+        <button
+          ref={closeBtnRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Sunum modunu kapat"
+          className="w-11 h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center cursor-pointer"
+        >
+          <X className="w-5 h-5" strokeWidth={1.5} />
+        </button>
       </div>
 
-      {/* Center Display */}
-      <div className="flex flex-col items-center justify-center my-auto text-center max-w-4xl mx-auto w-full">
-        <div className="mb-8 select-none">
-          <div className="font-mono tabular-nums text-6xl sm:text-8xl md:text-9xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-baseline justify-center gap-2.5">
-            <span>{timeStr}</span>
-            <span className="text-2xl sm:text-4xl text-emerald-600 dark:text-emerald-400 font-normal">{secondsStr}</span>
-          </div>
+      <div className="flex flex-col items-center text-center max-w-xl w-full space-y-6 my-auto">
+        <div className="text-[48px] sm:text-[64px] font-bold tracking-tight tnum leading-none text-[var(--text-primary)]">
+          {timeStr}
         </div>
 
-        {/* Crisp Framed Media Artwork */}
-        <div className="mb-7">
-          <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex items-center justify-center">
-            {coverUrl && !imgError ? (
-              <img
-                src={coverUrl}
-                alt={title}
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-              />
-            ) : (
-              <Disc3 className="w-20 h-20 text-zinc-400 dark:text-zinc-600" strokeWidth={1.25} />
-            )}
-          </div>
+        <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex items-center justify-center">
+          {coverUrl && !imgError ? (
+            <img
+              src={coverUrl}
+              alt=""
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : currentItem?.type === 'podcast' ? (
+            <Mic className="w-12 h-12 text-[var(--text-muted)]" strokeWidth={1.5} />
+          ) : currentItem?.radio?.name ? (
+            <span className="text-[36px] font-bold text-[var(--text-secondary)]">
+              {getStationMonogram(currentItem.radio.name)}
+            </span>
+          ) : (
+            <Radio className="w-12 h-12 text-[var(--text-muted)]" strokeWidth={1.5} />
+          )}
         </div>
 
-        {/* Title & Subtitle */}
-        <div className="space-y-2 max-w-2xl px-4">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight line-clamp-2">
+        <div className="space-y-1.5">
+          <h2 className="text-[24px] sm:text-[32px] font-bold tracking-tight leading-tight">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 font-medium line-clamp-1">
-              {subtitle}
-            </p>
+            <p className="text-[15px] text-[var(--text-secondary)]">{subtitle}</p>
           )}
+          <p className="text-[13px] font-medium text-[var(--accent)] pt-1">
+            {isPlaying
+              ? currentItem?.type === 'radio' ? 'Yayında' : 'Oynatılıyor'
+              : isConnecting
+              ? 'Bağlanıyor…'
+              : status === 'error'
+              ? 'Bağlantı hatası'
+              : 'Duraklatıldı'}
+          </p>
         </div>
       </div>
 
-      {/* Bottom Controls Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-        <span className="text-xs text-zinc-500 hidden sm:block">
-          {getTranslation('escapeToExit', locale)} · Space: {isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)} · M: Sessiz
-        </span>
+      <div className="w-full max-w-md flex items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6">
+        <button
+          type="button"
+          onClick={onPlayPause}
+          aria-label={isPlaying ? 'Duraklat' : isConnecting ? 'Bağlantıyı iptal et' : 'Oynat'}
+          className="h-12 px-6 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-[15px] flex items-center gap-2 cursor-pointer"
+        >
+          {isPlaying ? (
+            <>
+              <Pause className="w-5 h-5 fill-current" strokeWidth={1.5} />
+              <span>Duraklat</span>
+            </>
+          ) : isConnecting ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" strokeWidth={1.5} />
+              <span>İptal</span>
+            </>
+          ) : (
+            <>
+              <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.5} />
+              <span>Oynat</span>
+            </>
+          )}
+        </button>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5 flex-1 max-w-[180px]">
           <button
-            onClick={() => audioEngine.togglePlayPause()}
-            disabled={isConnecting}
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
-            aria-label={isPlaying ? getTranslation('pause', locale) : getTranslation('play', locale)}
-          >
-            {isConnecting ? (
-              <RefreshCw className="w-6 h-6 animate-spin" strokeWidth={1.5} />
-            ) : isPlaying ? (
-              <Pause className="w-7 h-7 fill-current" strokeWidth={1.5} />
-            ) : (
-              <Play className="w-7 h-7 fill-current translate-x-0.5" strokeWidth={1.5} />
-            )}
-          </button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleMuteToggle}
-            className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
-            aria-label={isMuted ? 'Sesi Aç' : 'Sessiz'}
+            type="button"
+            onClick={onToggleMute}
+            aria-label={isMuted ? 'Sesi aç' : 'Sesi kapat'}
+            className="w-10 h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center cursor-pointer"
           >
             {isMuted || volume === 0 ? (
-              <VolumeX className="w-5 h-5 text-rose-500" strokeWidth={1.5} />
+              <VolumeX className="w-4 h-4" strokeWidth={1.5} />
             ) : (
-              <Volume2 className="w-5 h-5" strokeWidth={1.5} />
+              <Volume2 className="w-4 h-4" strokeWidth={1.5} />
             )}
           </button>
           <input
@@ -253,12 +208,12 @@ export function BigScreenModal({
             max="1"
             step="0.01"
             value={isMuted ? 0 : volume}
-            onChange={handleVolumeChange}
-            className="matte-slider w-24 sm:w-32"
-            aria-label={getTranslation('volume', locale)}
+            onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
+            aria-label="Ses düzeyi"
+            className="matte-slider w-full"
           />
         </div>
       </div>
     </div>
   );
-}
+};

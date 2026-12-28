@@ -194,61 +194,176 @@ function mergeVerifiedAndApiStations(verified: RadioStation[], apiStations: Radi
 
 import { normalizeTurkishText, turkishIncludes, turkishMatchScore } from '../utils/turkishSearch';
 
-export async function getStationsByCountry(countryCode = 'TR', page = 1): Promise<RadioStation[]> {
+export interface CountryStationsResult {
+  ok: boolean;
+  countryCode: string;
+  stations: RadioStation[];
+  fetchedAt: number;
+  source: 'local' | 'api' | 'mirror' | 'cache';
+  error?: string;
+  aborted?: boolean;
+}
+
+const countryCache = new Map<string, { stations: RadioStation[]; fetchedAt: number; source: 'local' | 'api' | 'mirror' }>();
+
+export function getCachedCountryStations(countryCode: string): { stations: RadioStation[]; fetchedAt: number; source: 'local' | 'api' | 'mirror' } | null {
+  const codeUpper = (countryCode || 'TR').toUpperCase().trim();
+  if (codeUpper === 'TR') {
+    return { stations: ALL_TURKISH_STATIONS, fetchedAt: Date.now(), source: 'local' };
+  }
+  return countryCache.get(codeUpper) || null;
+}
+
+async function fetchFromRadioBrowserDirectWithSignal(path: string, externalSignal?: AbortSignal): Promise<any[]> {
+  for (const mirror of RADIO_BROWSER_MIRRORS) {
+    if (externalSignal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const onExternalAbort = () => controller.abort();
+      externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
+
+      const res = await fetch(`${mirror}${path}`, {
+        headers: { 'Accept': 'application/json' },
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      externalSignal?.removeEventListener('abort', onExternalAbort);
+
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            return data;
+          }
+        }
+      }
+    } catch (e: any) {
+      if (externalSignal?.aborted || e?.name === 'AbortError') {
+        throw e;
+      }
+      // try next mirror
+    }
+  }
+  throw new Error('NETWORK_UNAVAILABLE');
+}
+
+export async function getStationsByCountryResult(
+  countryCode = 'TR',
+  page = 1,
+  signal?: AbortSignal
+): Promise<CountryStationsResult> {
   const codeUpper = (countryCode || 'TR').toUpperCase().trim();
 
-  // If requesting Turkey on page 1, immediately return the 629 verified Turkish stations!
   if (codeUpper === 'TR' && page === 1) {
-    return ALL_TURKISH_STATIONS;
+    return {
+      ok: true,
+      countryCode: 'TR',
+      stations: ALL_TURKISH_STATIONS,
+      fetchedAt: Date.now(),
+      source: 'local',
+    };
   }
+
+  let networkFailed = false;
 
   // 1. Try local Express API route (if running full-stack)
   try {
-    const res = await fetch(`/api/radio/stations?country=${encodeURIComponent(codeUpper)}&page=${page}`);
+    const res = await fetch(`/api/radio/stations?country=${encodeURIComponent(codeUpper)}&page=${page}`, { signal });
     if (res.ok) {
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          if (codeUpper === 'TR') {
-            return ALL_TURKISH_STATIONS;
+          const deduped = codeUpper === 'TR' ? ALL_TURKISH_STATIONS : deduplicateStationsByName(data);
+          const fetchedAt = Date.now();
+          if (page === 1) {
+            countryCache.set(codeUpper, { stations: deduped, fetchedAt, source: 'api' });
           }
-          return deduplicateStationsByName(data);
+          return { ok: true, countryCode: codeUpper, stations: deduped, fetchedAt, source: 'api' };
         }
       }
+    } else {
+      networkFailed = true;
     }
-  } catch (err) {
-    // Backend API unavailable
+  } catch (err: any) {
+    if (signal?.aborted || err?.name === 'AbortError') {
+      return { ok: false, countryCode: codeUpper, stations: [], fetchedAt: 0, source: 'api', aborted: true };
+    }
+    networkFailed = true;
   }
 
-  // 2. Direct client-side fetch from Radio-Browser API mirrors (For foreign countries)
+  // 2. Direct client-side fetch from Radio-Browser API mirrors
   try {
     const limit = 300;
     const offset = (page - 1) * limit;
 
-    let rawList = await fetchFromRadioBrowserDirect(
-      `/json/stations/bycountrycodeexact/${encodeURIComponent(codeUpper)}?hidebroken=true&order=clickcount&reverse=true&limit=${limit}&offset=${offset}`
+    let rawList = await fetchFromRadioBrowserDirectWithSignal(
+      `/json/stations/bycountrycodeexact/${encodeURIComponent(codeUpper)}?hidebroken=true&order=clickcount&reverse=true&limit=${limit}&offset=${offset}`,
+      signal
     );
 
     if (!rawList || rawList.length === 0) {
-      rawList = await fetchFromRadioBrowserDirect(
-        `/json/stations/bycountry/${encodeURIComponent(codeUpper)}?hidebroken=true&order=clickcount&reverse=true&limit=${limit}&offset=${offset}`
+      rawList = await fetchFromRadioBrowserDirectWithSignal(
+        `/json/stations/bycountry/${encodeURIComponent(codeUpper)}?hidebroken=true&order=clickcount&reverse=true&limit=${limit}&offset=${offset}`,
+        signal
       );
     }
 
-    if (rawList && rawList.length > 0) {
+    if (Array.isArray(rawList) && rawList.length > 0) {
       const formatted = rawList.map(formatRawStation);
-      return deduplicateStationsByName(formatted);
+      const deduped = deduplicateStationsByName(formatted);
+      const fetchedAt = Date.now();
+      if (page === 1) {
+        countryCache.set(codeUpper, { stations: deduped, fetchedAt, source: 'mirror' });
+      }
+      return { ok: true, countryCode: codeUpper, stations: deduped, fetchedAt, source: 'mirror' };
     }
-  } catch (directErr) {
-    // Direct radio browser fetch failed
+
+    return { ok: true, countryCode: codeUpper, stations: [], fetchedAt: Date.now(), source: 'mirror' };
+  } catch (directErr: any) {
+    if (signal?.aborted || directErr?.name === 'AbortError') {
+      return { ok: false, countryCode: codeUpper, stations: [], fetchedAt: 0, source: 'mirror', aborted: true };
+    }
+    networkFailed = true;
   }
 
-  // 3. Fallback for TR
-  if (codeUpper === 'TR') {
-    return ALL_TURKISH_STATIONS;
+  // 3. Explicit cached fallback ONLY for the SAME requested country (never silently return TR for DE!)
+  if (page === 1) {
+    const cached = countryCache.get(codeUpper);
+    if (cached && cached.stations.length > 0) {
+      return {
+        ok: true,
+        countryCode: codeUpper,
+        stations: cached.stations,
+        fetchedAt: cached.fetchedAt,
+        source: 'cache',
+      };
+    }
   }
-  return [];
+
+  if (codeUpper === 'TR') {
+    return { ok: true, countryCode: 'TR', stations: ALL_TURKISH_STATIONS, fetchedAt: Date.now(), source: 'local' };
+  }
+
+  return {
+    ok: false,
+    countryCode: codeUpper,
+    stations: [],
+    fetchedAt: 0,
+    source: 'mirror',
+    error: networkFailed
+      ? `${codeUpper} istasyonlarına şu anda ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.`
+      : `${codeUpper} için istasyon bulunamadı.`,
+  };
+}
+
+export async function getStationsByCountry(countryCode = 'TR', page = 1): Promise<RadioStation[]> {
+  const res = await getStationsByCountryResult(countryCode, page);
+  return res.stations;
 }
 
 export async function searchStations(params: {
@@ -259,17 +374,31 @@ export async function searchStations(params: {
   country?: string;
   countrycode?: string;
   page?: number;
+  signal?: AbortSignal;
 }): Promise<RadioStation[]> {
   const query = (params.q || params.name || '').trim();
-  const country = (params.country || params.countrycode || '').toUpperCase();
+  const country = (params.country || params.countrycode || '').toUpperCase().trim();
   const tag = params.tag || '';
   const language = params.language || '';
   const page = params.page || 1;
+  const signal = params.signal;
 
   const results: RadioStation[] = [];
   const seenIds = new Set<string>();
+  const seenKeys = new Set<string>();
 
-  // 1. First, search local 629 Turkish stations with Turkish normalization
+  const pushUnique = (s: RadioStation) => {
+    if (!s || !s.name || isStationBlocked(s)) return;
+    const id = s.stationuuid || s.id || s.name;
+    // Deduplicate identical station + country without merging regional variants
+    const dedupeKey = `${normalizeTurkishText(s.name)}__${(s.countrycode || s.countryCode || '').toUpperCase()}__${normalizeTurkishText(s.state || '')}`;
+    if (seenIds.has(id) || seenKeys.has(dedupeKey)) return;
+    seenIds.add(id);
+    seenKeys.add(dedupeKey);
+    results.push(s);
+  };
+
+  // 1. Search local Turkish pool ONLY when global or TR
   if (query && (!country || country === 'TR')) {
     const matchedLocal = ALL_TURKISH_STATIONS.filter(s => {
       if (tag && s.tags && !turkishIncludes(s.tags, tag)) return false;
@@ -278,51 +407,90 @@ export async function searchStations(params: {
         (s.tags && turkishIncludes(s.tags, query)) ||
         (s.state && turkishIncludes(s.state, query))
       );
-    }).sort((a, b) => {
-      const scoreA = turkishMatchScore(a.name, query) * 2 + (a.votes || 0);
-      const scoreB = turkishMatchScore(b.name, query) * 2 + (b.votes || 0);
-      return scoreB - scoreA;
     });
-
     for (const s of matchedLocal) {
-      const id = s.stationuuid || s.id || s.name;
-      if (!seenIds.has(id)) {
-        seenIds.add(id);
-        results.push(s);
+      pushUnique(s);
+    }
+  }
+
+  // 2. Search cached country stations pool when searching inside a non-TR country (instant SWR3 match!)
+  if (query && country && country !== 'TR') {
+    const cached = countryCache.get(country);
+    if (cached) {
+      for (const s of cached.stations) {
+        if (
+          turkishIncludes(s.name, query) ||
+          (s.tags && turkishIncludes(s.tags, query)) ||
+          (s.state && turkishIncludes(s.state, query))
+        ) {
+          pushUnique(s);
+        }
       }
     }
   }
 
-  // 2. Fetch live from Radio Browser (especially for global stations or additional matches)
+  // 3. Fetch live from backend API
+  let backendSucceeded = false;
   try {
-    const queryParams = new URLSearchParams({
-      page: page.toString()
-    });
+    const queryParams = new URLSearchParams({ page: page.toString() });
     if (query) queryParams.set('q', query);
     if (country) queryParams.set('country', country);
     if (tag) queryParams.set('tag', tag);
     if (language) queryParams.set('language', language);
 
-    const res = await fetch(`/api/radio/search?${queryParams.toString()}`);
+    const res = await fetch(`/api/radio/search?${queryParams.toString()}`, { signal });
     if (res.ok) {
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         const data = await res.json();
         if (Array.isArray(data)) {
+          backendSucceeded = true;
           for (const s of data) {
-            const id = s.stationuuid || s.id || s.name;
-            const normName = normalizeTurkishText(s.name);
-            const exists = results.some(r => normalizeTurkishText(r.name) === normName);
-            if (!seenIds.has(id) && !exists) {
-              seenIds.add(id);
-              results.push(s);
-            }
+            pushUnique(country === 'TR' ? enrichWithVerifiedStationData(s) : s);
           }
         }
       }
     }
-  } catch (err) {
-    // Backend search API failed
+  } catch (err: any) {
+    if (signal?.aborted || err?.name === 'AbortError') {
+      throw err;
+    }
+  }
+
+  // 4. Direct Radio-Browser mirror search fallback (crucial for DE/SWR3 & static hosting)
+  if (query && (!backendSucceeded || (country && country !== 'TR' && results.length === 0))) {
+    try {
+      const sp = new URLSearchParams({
+        hidebroken: 'true',
+        order: 'clickcount',
+        reverse: 'true',
+        limit: '60',
+        name: query,
+      });
+      if (country) sp.set('countrycode', country);
+      if (tag) sp.set('tag', tag);
+
+      const raw = await fetchFromRadioBrowserDirectWithSignal(`/json/stations/search?${sp.toString()}`, signal);
+      if (Array.isArray(raw)) {
+        for (const item of raw) {
+          pushUnique(formatRawStation(item));
+        }
+      }
+    } catch (err: any) {
+      if (signal?.aborted || err?.name === 'AbortError') {
+        throw err;
+      }
+    }
+  }
+
+  // Strict exact-match-first sorting (votes only break ties inside same relevance tier!)
+  if (query) {
+    results.sort((a, b) => {
+      const scoreA = turkishMatchScore(a.name, query);
+      const scoreB = turkishMatchScore(b.name, query);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return (b.votes || 0) - (a.votes || 0);
+    });
   }
 
   return results;
@@ -398,8 +566,8 @@ export async function getCountries(): Promise<RadioCountry[]> {
     code: c.code,
     iso_3166_1: c.code,
     name: c.name,
-    stationCount: 100,
-    stationcount: 100
+    stationCount: 0,
+    stationcount: 0
   }));
 }
 

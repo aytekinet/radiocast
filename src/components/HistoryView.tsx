@@ -2,6 +2,7 @@ import React, { useState, useEffect, memo } from 'react';
 import { Clock, Play, Trash2, Radio, Mic } from 'lucide-react';
 import { RadioStation, PodcastEpisode } from '../types';
 import { getRecentlyPlayed, clearRecentlyPlayed } from '../services/storage';
+import { cleanStationMeta } from '../utils/formatters';
 
 interface HistoryViewProps {
   onPlayStation: (station: RadioStation) => void;
@@ -29,10 +30,10 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12 select-none">
-      <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-3">
-          <Clock className="w-6 h-6 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Dinleme Geçmişi</h1>
+          <Clock className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.5} />
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">Dinleme Geçmişi</h1>
         </div>
 
         {historyItems.length > 0 && (
@@ -47,10 +48,10 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
       </div>
 
       {historyItems.length === 0 ? (
-        <div className="text-center py-20 p-8 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800">
-          <Clock className="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" strokeWidth={1.5} />
-          <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Henüz dinleme geçmişiniz yok</h3>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
+        <div className="text-center py-20 p-8 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+          <Clock className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" strokeWidth={1.5} />
+          <h3 className="text-base font-bold text-[var(--text-primary)]">Henüz dinleme geçmişiniz yok</h3>
+          <p className="text-xs text-[var(--text-secondary)] mt-1.5">
             Dinlediğiniz radyo istasyonları ve podcast bölümleri burada listelenecektir.
           </p>
         </div>
@@ -58,8 +59,11 @@ export const HistoryView: React.FC<HistoryViewProps> = memo(({
         <div className="space-y-3">
           {historyItems.map((item, idx) => {
             const isRadio = item.type === 'radio';
-            const title = isRadio ? item.radioStation?.name : item.podcastEpisode?.title;
-            const subtitle = isRadio ? (item.radioStation?.tags || 'Canlı Radyo') : item.podcastEpisode?.showTitle;
+            const station = item.radioStation || item.radio;
+            const title = isRadio ? station?.name : item.podcastEpisode?.title;
+            const subtitle = isRadio
+              ? (station ? (cleanStationMeta(station).metaLine || station.countrycode || station.country || 'Canlı Radyo') : 'Canlı Radyo')
+              : item.podcastEpisode?.showTitle;
 
             return (
               <div

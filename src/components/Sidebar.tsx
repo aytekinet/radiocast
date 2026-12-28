@@ -1,120 +1,136 @@
-import React, { memo } from 'react';
+import React from 'react';
 import {
   Compass,
   Radio,
   Mic,
   Heart,
   Clock,
+  ListMusic,
+  DownloadCloud,
   Settings,
+  Scale,
+  BarChart2,
 } from 'lucide-react';
 
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   favoritesCount: number;
-  playlistsCount?: number;
+  playlistsCount: number;
   currentlyPlayingName?: string;
-  onSelectQuickFilter?: (filter: 'popular' | 'aac') => void;
+  onSelectQuickFilter?: (filter: 'all' | 'popular' | 'aac') => void;
   onOpenBigScreen?: () => void;
+  onOpenWrapped?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = memo(({
+export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   setActiveTab,
-  favoritesCount
+  favoritesCount,
+  playlistsCount,
+  onOpenWrapped,
 }) => {
-  const navItems = [
-    {
-      id: 'discover',
-      label: 'Keşfet',
-      icon: Compass
-    },
-    {
-      id: 'radios',
-      label: 'Radyolar',
-      icon: Radio
-    },
-    {
-      id: 'podcasts',
-      label: 'Podcastler',
-      icon: Mic
-    },
-    {
-      id: 'favorites',
-      label: 'Favoriler',
-      icon: Heart,
-      count: favoritesCount
-    },
-    {
-      id: 'history',
-      label: 'Geçmiş',
-      icon: Clock
-    },
-    {
-      id: 'settings',
-      label: 'Ayarlar',
-      icon: Settings
-    }
+  const mainNav = [
+    { id: 'discover', label: 'Keşfet', icon: Compass },
+    { id: 'radios', label: 'Radyolar', icon: Radio },
+    { id: 'podcasts', label: 'Podcastler', icon: Mic },
   ];
 
-  return (
-    <aside className="hidden md:flex w-60 lg:w-64 bg-white dark:bg-[#121215] border-r border-zinc-200 dark:border-zinc-800 flex-col justify-between shrink-0 p-5 select-none transition-colors">
-      <div>
-        {/* Brand Header */}
-        <div
-          onClick={() => setActiveTab('discover')}
-          className="flex items-center gap-3 px-2.5 py-2 cursor-pointer group mb-7"
-        >
-          <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 transition-colors">
-            <Radio className="w-[18px] h-[18px]" strokeWidth={1.5} />
-          </div>
-          <span className="font-bold text-lg text-zinc-900 dark:text-zinc-50 tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-            RadioCast
+  const libraryNav = [
+    { id: 'favorites', label: 'Favoriler', icon: Heart, count: favoritesCount },
+    { id: 'history', label: 'Geçmiş', icon: Clock },
+    { id: 'playlists', label: 'Listeler', icon: ListMusic, count: playlistsCount },
+    { id: 'downloads', label: 'İndirilenler', icon: DownloadCloud },
+  ];
+
+  const renderItem = (item: {
+    id: string;
+    label: string;
+    icon: React.FC<{ className?: string; strokeWidth?: number }>;
+    count?: number;
+  }) => {
+    const Icon = item.icon;
+    const isActive =
+      activeTab === item.id ||
+      (item.id === 'radios' && activeTab === 'countries');
+
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => setActiveTab(item.id)}
+        aria-current={isActive ? 'page' : undefined}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-[14px] transition-colors cursor-pointer text-left min-h-[40px] ${
+          isActive
+            ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent)] font-semibold'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]/70 font-medium'
+        }`}
+      >
+        <span className="flex items-center gap-3 min-w-0">
+          <Icon
+            className={`w-4 h-4 shrink-0 ${
+              isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+            }`}
+            strokeWidth={1.5}
+          />
+          <span className="truncate">{item.label}</span>
+        </span>
+        {typeof item.count === 'number' && item.count > 0 && (
+          <span className="text-[12px] text-[var(--text-muted)] tnum shrink-0">
+            {item.count}
           </span>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <aside
+      aria-label="Ana menü"
+      className="hidden md:flex flex-col w-[212px] shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-5 select-none overflow-y-auto"
+    >
+      {/* Brand mark aligned on the exact same left axis as nav items */}
+      <button
+        type="button"
+        onClick={() => setActiveTab('discover')}
+        className="flex items-center gap-2.5 px-3 mb-6 text-left cursor-pointer"
+        aria-label="RadioCast ana sayfa"
+      >
+        <span className="w-7 h-7 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] flex items-center justify-center shrink-0">
+          <Radio className="w-4 h-4" strokeWidth={1.5} />
+        </span>
+        <span className="text-[16px] font-bold tracking-tight text-[var(--text-primary)]">
+          RadioCast
+        </span>
+      </button>
+
+      <nav className="flex-1 flex flex-col gap-6">
+        <div className="space-y-0.5">
+          {mainNav.map(renderItem)}
         </div>
 
-        {/* Navigation Menu */}
-        <nav className="space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] transition-colors cursor-pointer group ${
-                  isActive
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-500/25'
-                    : 'text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-[#18181B] border border-transparent'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon
-                    strokeWidth={1.5}
-                    className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                      isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-200'
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </div>
-                {item.count !== undefined && item.count > 0 && (
-                  <span className={`text-xs font-mono tabular-nums ${
-                    isActive ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-zinc-400 dark:text-zinc-500'
-                  }`}>
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+        <div className="space-y-0.5">
+          <div className="px-3 pb-1.5 text-[12px] font-medium text-[var(--text-muted)]">
+            Kitaplık
+          </div>
+          {libraryNav.map(renderItem)}
+          {onOpenWrapped && (
+            <button
+              type="button"
+              onClick={onOpenWrapped}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]/70 transition-colors cursor-pointer text-left min-h-[40px]"
+            >
+              <BarChart2 className="w-4 h-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+              <span className="truncate">Dinleme özeti</span>
+            </button>
+          )}
+        </div>
+      </nav>
 
-      {/* Footer Branding */}
-      <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 px-2.5">
-        <h4 className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 tracking-tight">RadioCast</h4>
-        <p className="text-[11px] text-zinc-500 mt-0.5">Canlı Radyo & Podcast</p>
+      <div className="pt-4 mt-4 border-t border-[var(--border-subtle)] space-y-0.5">
+        {renderItem({ id: 'settings', label: 'Ayarlar', icon: Settings })}
+        {renderItem({ id: 'copyright', label: 'Yasal ve telif', icon: Scale })}
       </div>
     </aside>
   );
-});
+};

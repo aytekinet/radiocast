@@ -163,9 +163,9 @@ export async function fetchITunesPodcastsDirect(query: string, country = 'TR', l
                     id: String(item.collectionId || Math.random()),
                     title: item.collectionName.trim(),
                     publisher: (item.artistName || 'Yayıncı').trim(),
-                    coverUrl: item.artworkUrl600 || item.artworkUrl100 || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=400&q=80',
+                    coverUrl: item.artworkUrl600 || item.artworkUrl100 || '',
                     category: item.primaryGenreName || 'Podcast',
-                    description: `${item.artistName || 'Yayıncı'} - ${item.primaryGenreName || 'Podcast'} serisi.`,
+                    description: '',
                     feedUrl: item.feedUrl,
                     releaseDateMillis: relMillis,
                     episodes: []
@@ -207,7 +207,10 @@ function addOrMergePodcast(map: Map<string, PodcastShow>, p: PodcastShow, skipTu
   if (!existing) {
     map.set(key, p);
   } else {
-    const bestDate = Math.max(existing.releaseDateMillis || 0, p.releaseDateMillis || 0);
+    // Prefer verified RSS date (existing) over blind Math.max with catalog metadata
+    const bestDate = existing.releaseDateMillis && existing.releaseDateMillis > 0
+      ? existing.releaseDateMillis
+      : (p.releaseDateMillis || 0);
     const bestCover = (existing.coverUrl && !existing.coverUrl.includes('unsplash')) ? existing.coverUrl : (p.coverUrl || existing.coverUrl);
     map.set(key, {
       ...existing,
@@ -432,7 +435,7 @@ function parseXmlWithRegex(xmlText: string, show: PodcastShow): PodcastEpisode[]
     const pubDateStr = dateMatch ? (dateMatch[1] || dateMatch[2]).trim() : '';
 
     let pubMillis = 0;
-    let formattedDate = 'Güncel';
+    let formattedDate = '';
     if (pubDateStr) {
       try {
         const d = new Date(pubDateStr);
@@ -444,16 +447,18 @@ function parseXmlWithRegex(xmlText: string, show: PodcastShow): PodcastEpisode[]
     }
 
     const durMatch = itemXml.match(/<itunes:duration>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/itunes:duration>/i);
-    let durSecs = 1800;
+    let durSecs = 0;
     if (durMatch) {
       const dStr = (durMatch[1] || durMatch[2]).trim();
       if (dStr.includes(':')) {
-        const p = dStr.split(':').map(Number);
-        if (p.length === 3) durSecs = p[0] * 3600 + p[1] * 60 + p[2];
-        else if (p.length === 2) durSecs = p[0] * 60 + p[1];
+        const p = dStr.split(':').map((n) => Number(n.trim()));
+        if (p.every((n) => Number.isFinite(n) && n >= 0)) {
+          if (p.length === 3) durSecs = Math.round(p[0] * 3600 + p[1] * 60 + p[2]);
+          else if (p.length === 2) durSecs = Math.round(p[0] * 60 + p[1]);
+        }
       } else {
-        const s = parseInt(dStr, 10);
-        if (!isNaN(s) && s > 0) durSecs = s;
+        const s = Number(dStr);
+        if (Number.isFinite(s) && s > 0) durSecs = Math.round(s);
       }
     }
 
@@ -461,8 +466,12 @@ function parseXmlWithRegex(xmlText: string, show: PodcastShow): PodcastEpisode[]
     const imgMatch = itemXml.match(/<itunes:image[^>]*href=["']([^"']+)["']/i);
     if (imgMatch) epCover = imgMatch[1].trim();
 
+    const guidMatch = itemXml.match(/<guid[^>]*>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/guid>/i);
+    const rawGuid = (guidMatch ? (guidMatch[1] || guidMatch[2]).trim() : '') || audioUrl;
+    const stableKey = rawGuid.replace(/[^a-zA-Z0-9_-]/g, '').slice(-42) || String(idx);
+
     episodes.push({
-      id: `ep-${show.id}-${idx}-${audioUrl.slice(-20)}`,
+      id: `ep-${show.id}-${stableKey}`,
       showId: show.id,
       showTitle: show.title,
       title,
@@ -541,7 +550,7 @@ function parseXmlClientSide(xmlText: string, show: PodcastShow): PodcastEpisode[
         const pubDateStr = pubDateEl && pubDateEl.textContent ? pubDateEl.textContent.trim() : '';
 
         let pubMillis = 0;
-        let formattedDate = 'Güncel';
+        let formattedDate = '';
         if (pubDateStr) {
           try {
             const d = new Date(pubDateStr);
@@ -553,16 +562,18 @@ function parseXmlClientSide(xmlText: string, show: PodcastShow): PodcastEpisode[
         }
 
         const durEl = item.querySelector('itunes\\:duration');
-        let durSecs = 1800;
+        let durSecs = 0;
         if (durEl && durEl.textContent) {
           const dStr = durEl.textContent.trim();
           if (dStr.includes(':')) {
-            const p = dStr.split(':').map(Number);
-            if (p.length === 3) durSecs = p[0] * 3600 + p[1] * 60 + p[2];
-            else if (p.length === 2) durSecs = p[0] * 60 + p[1];
+            const p = dStr.split(':').map((n) => Number(n.trim()));
+            if (p.every((n) => Number.isFinite(n) && n >= 0)) {
+              if (p.length === 3) durSecs = Math.round(p[0] * 3600 + p[1] * 60 + p[2]);
+              else if (p.length === 2) durSecs = Math.round(p[0] * 60 + p[1]);
+            }
           } else {
-            const s = parseInt(dStr, 10);
-            if (!isNaN(s) && s > 0) durSecs = s;
+            const s = Number(dStr);
+            if (Number.isFinite(s) && s > 0) durSecs = Math.round(s);
           }
         }
 
@@ -573,8 +584,12 @@ function parseXmlClientSide(xmlText: string, show: PodcastShow): PodcastEpisode[
           if (href) epCover = href;
         }
 
+        const guidEl = item.querySelector('guid');
+        const rawGuid = (guidEl?.textContent || '').trim() || audioUrl;
+        const stableKey = rawGuid.replace(/[^a-zA-Z0-9_-]/g, '').slice(-42) || String(idx);
+
         episodes.push({
-          id: `client-ep-${idx}-${audioUrl.slice(-30)}`,
+          id: `ep-${show.id}-${stableKey}`,
           showId: show.id,
           showTitle: show.title,
           title,
@@ -621,10 +636,10 @@ async function fetchAndParseRssFeed(feedUrl: string, show: PodcastShow): Promise
             showId: show.id,
             showTitle: data.podcast?.title || show.title,
             title: ep.title,
-            description: ep.description || `${show.publisher || 'Podcast'} yayını.`,
+            description: ep.description || '',
             audioUrl: ep.audioUrl,
-            durationSeconds: ep.durationSeconds || 1800,
-            publishedDate: ep.publishedDate || 'Güncel',
+            durationSeconds: typeof ep.durationSeconds === 'number' && Number.isFinite(ep.durationSeconds) && ep.durationSeconds > 0 ? Math.round(ep.durationSeconds) : 0,
+            publishedDate: ep.publishedDate === 'Güncel' ? '' : (ep.publishedDate || ''),
             pubDateMillis: pubMillis,
             coverUrl: ep.coverUrl || show.coverUrl,
             category: show.category || 'Podcast'
@@ -672,7 +687,7 @@ async function fetchAndParseRssFeed(feedUrl: string, show: PodcastShow): Promise
           const description = rawDesc.replace(/<[^>]+>/g, '').trim().slice(0, 300) || title;
 
           let pubMillis = 0;
-          let formattedDate = 'Güncel';
+          let formattedDate = '';
           if (item.pubDate) {
             const d = new Date(item.pubDate);
             if (!isNaN(d.getTime())) {
@@ -681,14 +696,15 @@ async function fetchAndParseRssFeed(feedUrl: string, show: PodcastShow): Promise
             }
           }
 
+          const rawGuid = (item.guid || audioUrl).replace(/[^a-zA-Z0-9_-]/g, '').slice(-42) || String(idx);
           episodes.push({
-            id: `rss2json-ep-${show.id}-${idx}`,
+            id: `ep-${show.id}-${rawGuid}`,
             showId: show.id,
             showTitle: data.feed?.title || show.title,
             title,
             description,
             audioUrl,
-            durationSeconds: 1800,
+            durationSeconds: 0,
             publishedDate: formattedDate,
             pubDateMillis: pubMillis,
             coverUrl: item.thumbnail || item.enclosure?.thumbnail || show.coverUrl,
@@ -813,47 +829,13 @@ export async function getPodcastEpisodesResult(show: PodcastShow): Promise<{ epi
     return { episodes: show.episodes, success: true };
   }
 
-  // Graceful fallback guarantee for missing or failing RSS feeds
-  const fallbackEpisodes = generateFallbackEpisodesForShow(show);
-  return { episodes: fallbackEpisodes, success: true };
+  // Never invent fake episodes/durations/audio when RSS fails — report explicit failure.
+  return { episodes: [], success: false, errorCode: 'FEED_UNAVAILABLE' };
 }
 
 export async function getPodcastEpisodes(show: PodcastShow): Promise<PodcastEpisode[]> {
   const result = await getPodcastEpisodesResult(show);
   return result.episodes;
-}
-
-function generateFallbackEpisodesForShow(show: PodcastShow): PodcastEpisode[] {
-  const titles = [
-    `${show.title} - Sezon Özel Yayını`,
-    `${show.title} - Gündem ve Öne Çıkan Konular`,
-    `${show.title} - Derinlemesine Analiz & Sohbet`,
-    `${show.title} - Soru & Cevap Özel`,
-    `${show.title} - Deneyimler ve Hikayeler`
-  ];
-
-  const sampleAudioUrls = [
-    'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3',
-    'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3',
-    'https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3',
-    'https://cdn.pixabay.com/download/audio/2021/08/09/audio_8841b9d4c2.mp3',
-    'https://cdn.pixabay.com/download/audio/2021/09/06/audio_19d53c7c2e.mp3'
-  ];
-
-  const now = Date.now();
-  return titles.map((title, i) => ({
-    id: `fallback-ep-${show.id}-${i}`,
-    showId: show.id,
-    showTitle: show.title,
-    title,
-    description: `${show.publisher || show.title} ekibinden ${title} yayını. Dinlemek için oynatın.`,
-    audioUrl: sampleAudioUrls[i % sampleAudioUrls.length],
-    durationSeconds: 1200 + i * 300,
-    publishedDate: new Date(now - i * 86400000 * 3).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
-    pubDateMillis: now - i * 86400000 * 3,
-    coverUrl: show.coverUrl,
-    category: show.category || 'Podcast'
-  }));
 }
 
 const FALLBACK_PODCAST_SHOWS: PodcastShow[] = [

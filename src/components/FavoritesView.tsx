@@ -356,7 +356,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = React.memo(({
                 const locationLabel =
                   station.state && station.state !== 'Turkey'
                     ? station.state
-                    : station.country || '';
+                    : station.country || station.countrycode || station.countryCode || '';
                 if (locationLabel) subtitleParts.push(locationLabel);
                 const subtitle = subtitleParts.join(' · ') || 'Canlı Radyo';
 

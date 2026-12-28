@@ -236,7 +236,7 @@ export async function handleRadioSearch(req: Request, res: Response) {
   const results: any[] = [];
   const seenIds = new Set<string>();
 
-  // 1. Local 629 Turkish stations search first
+  // 1. Local 629 Turkish stations search first (only when global or TR)
   if (q && (!country || country === 'TR')) {
     const matchedLocal = ALL_TURKISH_STATIONS.filter(s => {
       if (tag && s.tags && !turkishIncludes(s.tags, tag)) return false;
@@ -246,9 +246,10 @@ export async function handleRadioSearch(req: Request, res: Response) {
         (s.state && turkishIncludes(s.state, q))
       );
     }).sort((a, b) => {
-      const scoreA = turkishMatchScore(a.name, q) * 2 + (a.votes || 0);
-      const scoreB = turkishMatchScore(b.name, q) * 2 + (b.votes || 0);
-      return scoreB - scoreA;
+      const scoreA = turkishMatchScore(a.name, q);
+      const scoreB = turkishMatchScore(b.name, q);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return (b.votes || 0) - (a.votes || 0);
     });
 
     for (const item of matchedLocal) {
@@ -285,6 +286,15 @@ export async function handleRadioSearch(req: Request, res: Response) {
     }
   } catch {
     // If radio browser fails, local results remain
+  }
+
+  if (q) {
+    results.sort((a, b) => {
+      const scoreA = turkishMatchScore(a.name || '', q);
+      const scoreB = turkishMatchScore(b.name || '', q);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return (b.votes || 0) - (a.votes || 0);
+    });
   }
 
   setToCache(cacheKey, results, 10 * 60 * 1000);

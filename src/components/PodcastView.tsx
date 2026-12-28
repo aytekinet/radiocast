@@ -42,6 +42,15 @@ import {
   Loader2
 } from 'lucide-react';
 
+import {
+  computePodcastProgress,
+  formatDurationLabel,
+  formatTimeMMSS,
+  formatVerifiedDate,
+  isGenericPlaceholderDescription,
+  isPodcastOlderThanDays,
+} from '../utils/formatters';
+
 function decodeHtmlEntities(str: string): string {
   if (!str) return '';
   return str
@@ -58,14 +67,7 @@ function decodeHtmlEntities(str: string): string {
 }
 
 function formatPodcastCardDate(millis?: number): string {
-  if (!millis || millis <= 0) return 'Güncel';
-  try {
-    const d = new Date(millis);
-    if (isNaN(d.getTime())) return 'Güncel';
-    return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-  } catch {
-    return 'Güncel';
-  }
+  return formatVerifiedDate(millis);
 }
 
 const PodcastArtwork: React.FC<{
@@ -529,34 +531,42 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
   };
 
   const formatDuration = (secs: number) => {
-    if (!secs) return 'Bilinmiyor';
-    const m = Math.floor(secs / 60);
-    if (m < 60) return `${m} dk`;
-    const h = Math.floor(m / 60);
-    const remM = m % 60;
-    return `${h} sa ${remM} dk`;
+    return formatDurationLabel(secs) || 'Süre bilinmiyor';
   };
 
   const getEpisodeState = (ep: PodcastEpisode) => {
     if (!ep || !ep.id) {
-      return { entry: undefined, savedSecs: 0, dur: 0, isCompleted: false, hasProgress: false, isUnplayed: true, pct: 0 };
+      return {
+        entry: undefined,
+        savedSecs: 0,
+        dur: 0,
+        isCompleted: false,
+        hasProgress: false,
+        isUnplayed: true,
+        isValidDuration: false,
+        remainingSecs: 0,
+        pct: null as number | null,
+      };
     }
     const entry = (progressMap || {})[ep.id];
-    const savedSecs = entry?.timeSeconds || 0;
-    const dur = ep.durationSeconds || entry?.durationSeconds || 0;
-    const isCompleted = Boolean(entry?.completed || (dur > 0 && savedSecs >= dur * 0.92));
-    const hasProgress = !isCompleted && savedSecs > 10;
-    const isUnplayed = !isCompleted && savedSecs <= 10;
-    const pct = isCompleted ? 100 : (dur > 0 && savedSecs > 0 ? Math.min(99, Math.round((savedSecs / dur) * 100)) : 0);
+    const computed = computePodcastProgress({
+      savedSeconds: entry?.timeSeconds || 0,
+      // Prefer verified finite media duration saved during playback over catalog/RSS guess
+      mediaDurationSeconds: entry?.durationSeconds || 0,
+      episodeDurationSeconds: ep.durationSeconds || 0,
+      completed: entry?.completed,
+    });
 
     return {
       entry,
-      savedSecs,
-      dur,
-      isCompleted,
-      hasProgress,
-      isUnplayed,
-      pct
+      savedSecs: computed.savedSeconds,
+      dur: computed.durationSeconds,
+      isCompleted: computed.isCompleted,
+      hasProgress: computed.hasProgress && computed.savedSeconds > 5,
+      isUnplayed: !computed.isCompleted && computed.savedSeconds <= 5,
+      isValidDuration: computed.isValidDuration,
+      remainingSecs: computed.remainingSeconds,
+      pct: computed.pct,
     };
   };
 
@@ -572,10 +582,8 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
   };
 
   const handleClearAllHistory = () => {
-    if (window.confirm('Tüm podcast dinleme geçmişinizi sıfırlamak istediğinize emin misiniz?')) {
-      clearPodcastProgress();
-      setProgressMap({});
-    }
+    clearPodcastProgress();
+    setProgressMap({});
   };
 
   const savedHistoryList = React.useMemo(() => {
@@ -783,21 +791,29 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
             <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
               {selectedShow.title}
             </h1>
-            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-3">
-              {selectedShow.description}
-            </p>
+            {!isGenericPlaceholderDescription(selectedShow.description) && (
+              <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-3">
+                {selectedShow.description}
+              </p>
+            )}
 
             {/* Direct Play Latest Episode Button & Favorite Button */}
             <div className="pt-1 flex flex-wrap items-center gap-3">
-              {showEpisodes.length > 0 && (
-                <button
-                  onClick={() => onPlayEpisode(showEpisodes[0], showEpisodes)}
-                  className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-colors active:scale-95 cursor-pointer"
-                >
-                  <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
-                  <span>En Son Bölümü Dinle ({showEpisodes[0].publishedDate || 'Güncel'})</span>
-                </button>
-              )}
+              {showEpisodes.length > 0 && (() => {
+                const firstEp = showEpisodes[0];
+                const isOld = isPodcastOlderThanDays(firstEp.pubDateMillis, 180);
+                const dateLabel = formatVerifiedDate(firstEp.pubDateMillis) || firstEp.publishedDate || '';
+                const label = isOld ? 'Erişilebilen son bölümü dinle' : 'Son bölümü dinle';
+                return (
+                  <button
+                    onClick={() => onPlayEpisode(firstEp, showEpisodes)}
+                    className="px-5 py-2.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-xs md:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
+                    <span>{dateLabel ? `${label} (${dateLabel})` : label}</span>
+                  </button>
+                );
+              })()}
 
               {onToggleFavoritePodcast && (
                 <button
@@ -817,33 +833,41 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         </div>
 
         {/* Smart Banner: Active Resume or Next Recommended Episode */}
-        {activeResumeEp && (
-          <div className="p-5 rounded-xl bg-white dark:bg-[#18181B] border border-emerald-500/35 space-y-3">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-1.5 flex-1 min-w-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500 text-zinc-950 font-bold text-[10px] uppercase tracking-wider">
-                  <Clock className="w-3 h-3" strokeWidth={1.5} /> Kaldığın Yerden Devam Et
-                </span>
-                <h3 className="text-sm md:text-base font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1">
-                  {activeResumeEp.title}
-                </h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
-                  Kaldığın yer: <strong className="text-emerald-600 dark:text-emerald-400">{formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)}</strong> / {formatDuration(activeResumeEp.durationSeconds)} (%{getEpisodeState(activeResumeEp).pct})
-                </p>
+        {activeResumeEp && (() => {
+          const rState = getEpisodeState(activeResumeEp);
+          return (
+            <div className="p-5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1.5 flex-1 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--accent)]">
+                    <Clock className="w-3.5 h-3.5" strokeWidth={1.5} /> Kaldığın yerden devam et
+                  </span>
+                  <h3 className="text-sm md:text-base font-bold text-[var(--text-primary)] line-clamp-1">
+                    {activeResumeEp.title}
+                  </h3>
+                  <p className="text-[13px] text-[var(--text-secondary)] tnum">
+                    {formatTimeMMSS(rState.savedSecs)}
+                    {rState.isValidDuration ? ` / ${formatTimeMMSS(rState.dur)}` : ''}
+                    {rState.pct !== null ? ` · %${rState.pct}` : ''}
+                    {rState.isValidDuration ? ` · ${formatTimeMMSS(rState.remainingSecs)} kalan` : ''}
+                  </p>
+                </div>
+                <button
+                  onClick={() => onPlayEpisode(activeResumeEp, showEpisodes)}
+                  className="px-5 py-2.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-xs md:text-sm flex items-center gap-2 transition-colors shrink-0 cursor-pointer tnum"
+                >
+                  <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
+                  <span>Devam et · {formatTimeMMSS(rState.savedSecs)}</span>
+                </button>
               </div>
-              <button
-                onClick={() => onPlayEpisode(activeResumeEp, showEpisodes)}
-                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm flex items-center gap-2 transition-colors active:scale-95 shrink-0 cursor-pointer"
-              >
-                <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} />
-                <span>Devam Et ({formatDuration(progressMap[activeResumeEp.id]?.timeSeconds || 0)})</span>
-              </button>
+              {rState.isValidDuration && rState.pct !== null && (
+                <div className="w-full h-1.5 bg-[var(--border-subtle)] rounded-sm overflow-hidden">
+                  <div className="h-full bg-[var(--accent)] rounded-sm transition-all duration-300" style={{ width: `${rState.pct}%` }} />
+                </div>
+              )}
             </div>
-            <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-sm transition-all duration-300" style={{ width: `${getEpisodeState(activeResumeEp).pct}%` }} />
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {!activeResumeEp && recommendedNextEp && (
           <div className="p-5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -989,37 +1013,40 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
                         {idxInFullList === 0 ? (
-                          <span className="font-bold text-[10px] px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 flex items-center gap-1">
-                            <Sparkles className="w-3 h-3" strokeWidth={1.5} /> En Son Bölüm
+                          <span className="font-semibold text-[12px] text-[var(--accent)]">
+                            {isPodcastOlderThanDays(ep.pubDateMillis, 180) ? 'Erişilebilen son bölüm' : 'Son bölüm'}
                           </span>
                         ) : (
-                          <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="tnum font-medium text-[var(--text-muted)]">
                             Bölüm {showEpisodes.length - idxInFullList}
                           </span>
                         )}
 
-                        {/* Status Badges */}
                         {epState.isCompleted ? (
-                          <span className="font-semibold text-[10px] px-2.5 py-0.5 rounded-md bg-zinc-100 dark:bg-[#222226] text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-500" strokeWidth={1.5} /> Tamamlandı
+                          <span className="font-medium text-[12px] text-[var(--accent)] flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Tamamlandı
                           </span>
                         ) : epState.hasProgress ? (
-                          <span className="font-mono tabular-nums font-semibold text-[10px] px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-emerald-500" strokeWidth={1.5} /> {formatDuration(epState.savedSecs)} (%{epState.pct})
+                          <span className="tnum font-medium text-[12px] text-[var(--accent)] flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5" strokeWidth={1.5} /> {formatTimeMMSS(epState.savedSecs)}{epState.pct !== null ? ` (%${epState.pct})` : ''}
                           </span>
-                        ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-[#222226] text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/80">
-                            Dinlenmedi
-                          </span>
-                        )}
+                        ) : null}
 
-                        <span>•</span>
-                        <span className="flex items-center gap-1"><Calendar className="w-3 h-3 text-zinc-400" strokeWidth={1.5} /> {ep.publishedDate}</span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1 font-mono tabular-nums"><Clock className="w-3 h-3 text-zinc-400" strokeWidth={1.5} /> {formatDuration(ep.durationSeconds)}</span>
+                        {(formatVerifiedDate(ep.pubDateMillis) || ep.publishedDate) && (
+                          <>
+                            <span>·</span>
+                            <span className="tnum">{formatVerifiedDate(ep.pubDateMillis) || ep.publishedDate}</span>
+                          </>
+                        )}
+                        {epState.isValidDuration && epState.dur > 0 && (
+                          <>
+                            <span>·</span>
+                            <span className="tnum">{formatTimeMMSS(epState.dur)}</span>
+                          </>
+                        )}
                       </div>
 
-                      <h3 className={`text-sm md:text-base font-bold ${isThisPlaying ? 'text-emerald-600 dark:text-emerald-400' : epState.isCompleted ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-900 dark:text-zinc-100'}`}>
+                      <h3 className={`text-sm md:text-base font-bold ${isThisPlaying ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
                         {ep.title}
                       </h3>
                       <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
@@ -1110,7 +1137,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                           </>
                         ) : epState.hasProgress ? (
                           <>
-                            <RotateCcw className="w-4 h-4" strokeWidth={1.5} /> Devam Et ({formatDuration(epState.savedSecs)})
+                            <RotateCcw className="w-4 h-4" strokeWidth={1.5} /> Devam Et ({formatTimeMMSS(epState.savedSecs)})
                           </>
                         ) : epState.isCompleted ? (
                           <>
@@ -1127,25 +1154,30 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
 
                   {/* Progress bar under episode */}
                   {(epState.hasProgress || epState.isCompleted) && (
-                    <div className="mt-3.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                      <div className="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-medium font-mono tabular-nums">
+                    <div className="mt-3.5 pt-2.5 border-t border-[var(--border-subtle)] space-y-1.5">
+                      <div className="flex justify-between text-[11px] text-[var(--text-secondary)] font-medium tnum">
                         {epState.isCompleted ? (
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                          <span className="text-[var(--accent)] font-semibold flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Tüm bölüm dinlendi (%100)
                           </span>
                         ) : (
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                            <Clock className="w-3 h-3" strokeWidth={1.5} /> Kaldığın Yer: {formatDuration(epState.savedSecs)}
+                          <span className="text-[var(--accent)] font-semibold flex items-center gap-1">
+                            <Clock className="w-3 h-3" strokeWidth={1.5} />
+                            {formatTimeMMSS(epState.savedSecs)}
+                            {epState.isValidDuration ? ` / ${formatTimeMMSS(epState.dur)}` : ''}
+                            {epState.isValidDuration && epState.remainingSecs > 0 ? ` · ${formatTimeMMSS(epState.remainingSecs)} kalan` : ''}
                           </span>
                         )}
-                        <span>%{epState.pct}</span>
+                        {epState.pct !== null && <span>%{epState.pct}</span>}
                       </div>
-                      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
-                        <div
-                          className="h-full bg-emerald-500 rounded-sm transition-all duration-300"
-                          style={{ width: `${epState.pct}%` }}
-                        />
-                      </div>
+                      {epState.pct !== null && (
+                        <div className="w-full h-1.5 bg-[var(--border-subtle)] rounded-sm overflow-hidden">
+                          <div
+                            className="h-full bg-[var(--accent)] rounded-sm transition-all duration-300"
+                            style={{ width: `${epState.pct}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1162,50 +1194,36 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
   // -------------------------------------------------------------
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-10 max-w-7xl mx-auto pb-56 sm:pb-48 md:pb-40">
-      {/* Header Banner */}
-      <div className="rounded-xl bg-white dark:bg-[#18181B] p-6 md:p-8 border border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-3xl space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold tracking-wide border border-emerald-500/25">
-              <Mic className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> Canlı Apple Podcast Ağı
-            </div>
+      {/* Clean Header (no Apple Podcast badge, no Wrapped button, no duplicate desktop search box) */}
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <h1 className="text-[24px] sm:text-[28px] font-bold text-[var(--text-primary)] tracking-tight">
+            Podcastler
+          </h1>
+          <p className="text-[14px] text-[var(--text-secondary)]">
+            Bölüm detaylarını inceleyin ve kaldığınız saniyeden devam edin.
+          </p>
+        </div>
 
-            <button
-              onClick={() => setIsWrappedOpen(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#222226] hover:bg-emerald-500/15 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500/35 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-xs flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer"
-            >
-              <BarChart2 className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} />
-              <span>Podcast Wrapped & Isı Haritası</span>
-            </button>
+        {/* Mobile-only local search box (desktop uses single unified top bar search with Podcast scope) */}
+        <form onSubmit={handleSearch} className="md:hidden flex items-center gap-2 max-w-md">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Podcastlerde ara…"
+              className="w-full h-11 pl-10 pr-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg text-[14px] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            />
           </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl md:text-4xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
-              Türkiye Podcast Yayınları
-            </h1>
-            <p className="text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed max-w-2xl">
-              Popüler Türkçe podcast serilerini ve güncel bölümlerini doğrudan dinleyin. İleri-geri sarma, bölüm takip durumu ve otomatik kaldığın yerden devam etme özelliğinin tadını çıkarın.
-            </p>
-          </div>
-
-          {/* Search Box */}
-          <form onSubmit={handleSearch} className="flex items-center gap-2.5 pt-1 max-w-md">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" strokeWidth={1.5} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Podcast veya konu ara (örn: felsefe, haber)..."
-                className="w-full pl-10 pr-4 py-2.5 bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-colors"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs md:text-sm rounded-lg transition-colors active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
-            >
-              Ara
-            </button>
-          </form>
+          <button
+            type="submit"
+            className="h-11 px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-[14px] rounded-lg transition-colors shrink-0 cursor-pointer"
+          >
+            Ara
+          </button>
+        </form>
 
           {/* Category Chips */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -1225,7 +1243,6 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 </button>
               );
             })}
-          </div>
         </div>
       </div>
 
@@ -1299,92 +1316,96 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
           </div>
         ) : (
           <div className="space-y-5">
-            {/* Featured "Son Kaldığın Bölüm" Hero Resume Card */}
-            {latestResumeItem && historyFilter !== 'completed' && (
-              <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#18181B] border border-emerald-500/35 p-5 group">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-[#222226]">
-                      <PodcastArtwork
-                        src={latestResumeItem.episode.coverUrl}
-                        alt={latestResumeItem.episode.title}
-                        iconClassName="w-7 h-7 text-zinc-400 dark:text-zinc-500"
-                      />
-                      <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
+            {/* Featured "Son Kaldığın Bölüm" Hero Resume Card with exact verified duration math */}
+            {latestResumeItem && historyFilter !== 'completed' && (() => {
+              const heroProg = computePodcastProgress({
+                savedSeconds: latestResumeItem.entry?.timeSeconds || 0,
+                mediaDurationSeconds: latestResumeItem.entry?.durationSeconds || 0,
+                episodeDurationSeconds: latestResumeItem.episode.durationSeconds || 0,
+                completed: latestResumeItem.entry?.completed,
+              });
+              return (
+                <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                      <div className="relative w-16 h-16 shrink-0 rounded-md overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
+                        <PodcastArtwork
+                          src={latestResumeItem.episode.coverUrl}
+                          alt={latestResumeItem.episode.title}
+                          iconClassName="w-7 h-7 text-[var(--text-muted)]"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[12px] font-semibold text-[var(--accent)] flex items-center gap-1">
+                            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} /> Son kaldığın yer
+                          </span>
+                          {heroProg.pct !== null && (
+                            <span className="text-[12px] text-[var(--text-secondary)] tnum font-semibold">
+                              %{heroProg.pct}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="text-[15px] font-bold text-[var(--text-primary)] truncate">
+                          {latestResumeItem.episode.title}
+                        </h3>
+                        <p className="text-[13px] text-[var(--text-secondary)] truncate">
+                          {latestResumeItem.episode.showTitle || 'Podcast'}
+                        </p>
+
+                        <div className="pt-1 space-y-1 max-w-md">
+                          {heroProg.isValidDuration && heroProg.pct !== null && (
+                            <div className="w-full h-1.5 bg-[var(--border-subtle)] rounded-sm overflow-hidden">
+                              <div
+                                className="h-full bg-[var(--accent)] rounded-sm transition-all"
+                                style={{ width: `${heroProg.pct}%` }}
+                              />
+                            </div>
+                          )}
+                          <div className="flex justify-between text-[12px] text-[var(--text-secondary)] tnum">
+                            <span>
+                              {formatTimeMMSS(heroProg.savedSeconds)}
+                              {heroProg.isValidDuration ? ` / ${formatTimeMMSS(heroProg.durationSeconds)}` : ''}
+                            </span>
+                            {heroProg.isValidDuration && (
+                              <span>{formatTimeMMSS(heroProg.remainingSeconds)} kalan</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)]">
+                      <button
+                        onClick={() => onPlayEpisode(latestResumeItem.episode)}
+                        className="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors cursor-pointer tnum"
+                      >
                         {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
-                          <Pause className="w-7 h-7 text-emerald-400 fill-current" strokeWidth={1.5} />
+                          <>
+                            <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
+                            <span>Duraklat</span>
+                          </>
                         ) : (
-                          <Play className="w-7 h-7 text-white fill-current ml-0.5" strokeWidth={1.5} />
+                          <>
+                            <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
+                            <span>Devam et · {formatTimeMMSS(heroProg.savedSeconds)}</span>
+                          </>
                         )}
-                      </div>
+                      </button>
+                      <button
+                        onClick={(e) => handleRemoveHistoryItem(latestResumeItem.episode.id, e)}
+                        className="w-10 h-10 rounded-lg border border-[var(--border-subtle)] hover:text-rose-500 text-[var(--text-muted)] flex items-center justify-center transition-colors cursor-pointer"
+                        aria-label="Geçmişten kaldır"
+                      >
+                        <X className="w-4 h-4" strokeWidth={1.5} />
+                      </button>
                     </div>
-
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-emerald-500 text-zinc-950 flex items-center gap-1">
-                          <RotateCcw className="w-3 h-3" strokeWidth={1.5} /> Son Kaldığın Yer
-                        </span>
-                        <span className="text-xs text-emerald-600 dark:text-emerald-400 font-mono tabular-nums font-bold">
-                          %{Math.min(99, Math.round(((latestResumeItem.entry?.timeSeconds || 0) / (latestResumeItem.episode.durationSeconds || latestResumeItem.entry?.durationSeconds || 1)) * 100))}
-                        </span>
-                      </div>
-
-                      <h3 className="text-sm md:text-base font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                        {latestResumeItem.episode.title}
-                      </h3>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                        {latestResumeItem.episode.showTitle || 'Podcast'}
-                      </p>
-
-                      {/* Progress bar */}
-                      <div className="pt-1 space-y-1 max-w-md">
-                        <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 rounded-sm transition-all"
-                            style={{
-                              width: `${Math.min(99, Math.round(((latestResumeItem.entry?.timeSeconds || 0) / (latestResumeItem.episode.durationSeconds || latestResumeItem.entry?.durationSeconds || 1)) * 100))}%`
-                            }}
-                          />
-                        </div>
-                        <div className="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-medium font-mono tabular-nums">
-                          <span>Kaldığın Süre: {formatDuration(latestResumeItem.entry?.timeSeconds || 0)}</span>
-                          {latestResumeItem.episode.durationSeconds ? (
-                            <span>Kalan: {formatDuration(Math.max(0, latestResumeItem.episode.durationSeconds - (latestResumeItem.entry?.timeSeconds || 0)))}</span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action buttons */}
-                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-200 dark:border-zinc-800">
-                    <button
-                      onClick={() => onPlayEpisode(latestResumeItem.episode)}
-                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                    >
-                      {currentEpisodeId === latestResumeItem.episode.id && isPlaying ? (
-                        <>
-                          <Pause className="w-4 h-4 fill-current" strokeWidth={1.5} />
-                          <span>Duraklat</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
-                          <span>Devam Et ({formatDuration(latestResumeItem.entry?.timeSeconds || 0)})</span>
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={(e) => handleRemoveHistoryItem(latestResumeItem.episode.id, e)}
-                      className="p-2.5 rounded-lg bg-zinc-100 dark:bg-[#222226] hover:bg-rose-500/15 hover:text-rose-500 text-zinc-400 transition-colors cursor-pointer"
-                      title="Geçmişten Kaldır"
-                    >
-                      <X className="w-4 h-4" strokeWidth={1.5} />
-                    </button>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Filter Tabs */}
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 max-w-full overflow-hidden">
@@ -1461,10 +1482,12 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                 className="flex gap-4 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x scroll-smooth max-w-full touch-pan-x overscroll-x-contain"
               >
                 {displayHistoryList.map(({ episode: ep, entry }) => {
-                  const savedSecs = entry?.timeSeconds || 0;
-                  const dur = ep.durationSeconds || entry?.durationSeconds || 0;
-                  const isCompleted = Boolean(entry?.completed || (dur > 0 && savedSecs >= dur * 0.92));
-                  const pct = isCompleted ? 100 : (dur > 0 && savedSecs > 0 ? Math.min(99, Math.round((savedSecs / dur) * 100)) : 0);
+                  const prog = computePodcastProgress({
+                    savedSeconds: entry?.timeSeconds || 0,
+                    mediaDurationSeconds: entry?.durationSeconds || 0,
+                    episodeDurationSeconds: ep.durationSeconds || 0,
+                    completed: entry?.completed,
+                  });
                   const isThisPlaying = currentEpisodeId === ep.id && isPlaying;
 
                   return (
@@ -1473,69 +1496,76 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                       onClick={() => onPlayEpisode(ep)}
                       className={`w-64 md:w-72 shrink-0 snap-start flex flex-col justify-between p-4 rounded-xl border cursor-pointer transition-colors relative group ${
                         isThisPlaying
-                          ? 'bg-emerald-500/10 border-emerald-500/60'
-                          : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border-zinc-200 dark:border-zinc-800'
+                          ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+                          : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-subtle)]'
                       }`}
                     >
-                      {/* Top right delete x button */}
+                      {/* Top right delete x button (always reachable on touch) */}
                       <button
+                        type="button"
                         onClick={(e) => handleRemoveHistoryItem(ep.id, e)}
-                        className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-zinc-200 dark:bg-[#222226] hover:bg-rose-500 text-zinc-500 dark:text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer"
+                        className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-[var(--bg-app)] hover:bg-rose-500 text-[var(--text-muted)] hover:text-white opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all z-10 cursor-pointer"
                         title="Geçmişten Kaldır"
+                        aria-label="Geçmişten kaldır"
                       >
                         <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </button>
 
                       <div className="flex items-center gap-3">
-                        <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
+                        <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--bg-app)] border border-[var(--border-subtle)]">
                           <PodcastArtwork
                             src={ep.coverUrl}
                             alt={ep.title}
-                            iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
+                            iconClassName="w-5 h-5 text-[var(--text-muted)]"
                           />
                           <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
                             {isThisPlaying ? (
-                              <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
-                            ) : isCompleted ? (
-                              <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                              <Pause className="w-5 h-5 text-white fill-current" strokeWidth={1.5} />
+                            ) : prog.isCompleted ? (
+                              <CheckCircle2 className="w-5 h-5 text-white" strokeWidth={1.5} />
                             ) : (
                               <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
                             )}
                           </div>
                         </div>
 
-                        <div className="min-w-0 flex-1 pr-4">
-                          <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <div className="min-w-0 flex-1 pr-6">
+                          <h4 className="text-xs font-bold text-[var(--text-primary)] line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
                             {ep.title}
                           </h4>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                          <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1">
                             {ep.showTitle || 'Podcast'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-3.5 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-1.5">
-                        <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 rounded-sm"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <div className="flex justify-between items-center text-[10px] font-medium font-mono tabular-nums">
-                          {isCompleted ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                      <div className="mt-3.5 pt-2.5 border-t border-[var(--border-subtle)] space-y-1.5">
+                        {prog.pct !== null && (
+                          <div className="w-full h-1 bg-[var(--border-subtle)] rounded-sm overflow-hidden">
+                            <div
+                              className="h-full bg-[var(--accent)] rounded-sm"
+                              style={{ width: `${prog.pct}%` }}
+                            />
+                          </div>
+                        )}
+                        <div className="flex justify-between items-center text-[11px] font-medium tnum">
+                          {prog.isCompleted ? (
+                            <span className="text-[var(--accent)] font-semibold flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} /> Tamamlandı
                             </span>
-                          ) : savedSecs > 0 ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                              <Clock className="w-3 h-3" strokeWidth={1.5} /> {formatDuration(savedSecs)}
+                          ) : prog.savedSeconds > 0 ? (
+                            <span className="text-[var(--accent)] font-semibold flex items-center gap-1">
+                              <Clock className="w-3 h-3" strokeWidth={1.5} /> {formatTimeMMSS(prog.savedSeconds)}
+                              {prog.isValidDuration ? ` / ${formatTimeMMSS(prog.durationSeconds)}` : ''}
                             </span>
                           ) : (
-                            <span className="text-zinc-400 font-semibold">Başlatıldı</span>
+                            <span className="text-[var(--text-muted)] font-semibold">Başlatıldı</span>
                           )}
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                            %{pct}
-                          </span>
+                          {prog.pct !== null && (
+                            <span className="text-[var(--accent)] font-semibold">
+                              %{prog.pct}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1547,10 +1577,12 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {(isHistoryExpanded ? displayHistoryList : displayHistoryList.slice(0, 6)).map(({ episode: ep, entry }) => {
-                    const savedSecs = entry?.timeSeconds || 0;
-                    const dur = ep.durationSeconds || entry?.durationSeconds || 0;
-                    const isCompleted = Boolean(entry?.completed || (dur > 0 && savedSecs >= dur * 0.92));
-                    const pct = isCompleted ? 100 : (dur > 0 && savedSecs > 0 ? Math.min(99, Math.round((savedSecs / dur) * 100)) : 0);
+                    const prog = computePodcastProgress({
+                      savedSeconds: entry?.timeSeconds || 0,
+                      mediaDurationSeconds: entry?.durationSeconds || 0,
+                      episodeDurationSeconds: ep.durationSeconds || 0,
+                      completed: entry?.completed,
+                    });
                     const isThisPlaying = currentEpisodeId === ep.id && isPlaying;
 
                     return (
@@ -1559,62 +1591,69 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                         onClick={() => onPlayEpisode(ep)}
                         className={`flex items-center gap-3.5 p-3.5 rounded-xl border cursor-pointer transition-colors relative group ${
                           isThisPlaying
-                            ? 'bg-emerald-500/10 border-emerald-500/60'
-                            : 'bg-white dark:bg-[#18181B] hover:bg-zinc-50 dark:hover:bg-[#202024] border-zinc-200 dark:border-zinc-800'
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+                            : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border-[var(--border-subtle)]'
                         }`}
                       >
-                        <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#222226] border border-zinc-200 dark:border-zinc-800">
+                        <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-[var(--bg-app)] border border-[var(--border-subtle)]">
                           <PodcastArtwork
                             src={ep.coverUrl}
                             alt={ep.title}
-                            iconClassName="w-5 h-5 text-zinc-400 dark:text-zinc-500"
+                            iconClassName="w-5 h-5 text-[var(--text-muted)]"
                           />
                           <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
                             {isThisPlaying ? (
-                              <Pause className="w-5 h-5 text-emerald-400 fill-current" strokeWidth={1.5} />
-                            ) : isCompleted ? (
-                              <CheckCircle2 className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />
+                              <Pause className="w-5 h-5 text-white fill-current" strokeWidth={1.5} />
+                            ) : prog.isCompleted ? (
+                              <CheckCircle2 className="w-5 h-5 text-white" strokeWidth={1.5} />
                             ) : (
                               <Play className="w-5 h-5 text-white fill-current ml-0.5" strokeWidth={1.5} />
                             )}
                           </div>
                         </div>
 
-                        <div className="flex-1 min-w-0 pr-6 space-y-1">
-                          <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <div className="flex-1 min-w-0 pr-7 space-y-1">
+                          <h4 className="text-xs font-bold text-[var(--text-primary)] line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
                             {ep.title}
                           </h4>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                          <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1">
                             {ep.showTitle || 'Podcast'}
                           </p>
                           <div className="space-y-1">
-                            <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-sm overflow-hidden">
-                              <div
-                                className="h-full bg-emerald-500 rounded-sm"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <div className="flex justify-between text-[10px] font-medium font-mono tabular-nums">
-                              {isCompleted ? (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                            {prog.pct !== null && (
+                              <div className="w-full h-1 bg-[var(--border-subtle)] rounded-sm overflow-hidden">
+                                <div
+                                  className="h-full bg-[var(--accent)] rounded-sm"
+                                  style={{ width: `${prog.pct}%` }}
+                                />
+                              </div>
+                            )}
+                            <div className="flex justify-between text-[11px] font-medium tnum">
+                              {prog.isCompleted ? (
+                                <span className="text-[var(--accent)] font-semibold flex items-center gap-1">
                                   <CheckCircle2 className="w-2.5 h-2.5" strokeWidth={1.5} /> Tamamlandı
                                 </span>
-                              ) : savedSecs > 0 ? (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                                  {formatDuration(savedSecs)} dinlendi
+                              ) : prog.savedSeconds > 0 ? (
+                                <span className="text-[var(--accent)] font-semibold">
+                                  {formatTimeMMSS(prog.savedSeconds)}
+                                  {prog.isValidDuration ? ` / ${formatTimeMMSS(prog.durationSeconds)}` : ''}
                                 </span>
                               ) : (
-                                <span className="text-zinc-400 font-semibold">Başlatıldı</span>
+                                <span className="text-[var(--text-muted)] font-semibold">Başlatıldı</span>
                               )}
-                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">%{pct}</span>
+                              {prog.pct !== null && (
+                                <span className="text-[var(--accent)] font-semibold">%{prog.pct}</span>
+                              )}
                             </div>
                           </div>
                         </div>
 
                         <button
+                          type="button"
                           onClick={(e) => handleRemoveHistoryItem(ep.id, e)}
-                          className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-zinc-200 dark:bg-[#222226] hover:bg-rose-500 text-zinc-500 dark:text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer"
+                          className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-[var(--bg-app)] hover:bg-rose-500 text-[var(--text-muted)] hover:text-white opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all z-10 cursor-pointer"
                           title="Geçmişten Kaldır"
+                          aria-label="Geçmişten kaldır"
                         >
                           <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                         </button>
@@ -1665,10 +1704,10 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               <div className="space-y-1">
                 <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                   <Mic className="w-5 h-5 text-emerald-500" strokeWidth={1.5} />
-                  Öne Çıkan Türkçe Podcast Yayınları
+                  Öne Çıkan Podcast Yayınları
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {totalPodcasts || podcasts.length} doğrulanmış Türkçe yayın • Gerçek RSS akışıyla güncellenir
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {totalPodcasts || podcasts.length} yayın listeleniyor · Gerçek RSS akışıyla güncellenir
                 </p>
               </div>
 
@@ -1780,17 +1819,18 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1 mt-0.5">{show.publisher}</p>
                       </div>
 
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
-                        {show.description}
-                      </p>
+                      {!isGenericPlaceholderDescription(show.description) && (
+                        <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                          {show.description}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="pt-3 mt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                      <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-emerald-500 shrink-0" strokeWidth={1.5} />
-                        <span>Son bölüm: {formatPodcastCardDate(show.releaseDateMillis)}</span>
+                    <div className="pt-3 mt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-[12px] text-[var(--text-muted)]">
+                      <span className="truncate tnum">
+                        {formatPodcastCardDate(show.releaseDateMillis)}
                       </span>
-                      <span className="flex items-center gap-1 group-hover:text-emerald-500 transition-colors font-semibold">
+                      <span className="flex items-center gap-1 text-[var(--accent)] font-semibold shrink-0">
                         Bölümler <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </span>
                     </div>

@@ -270,7 +270,7 @@ export function parseRssXmlContent(xmlText: string, feedUrl: string): {
       const pubDateStr = extractXmlTextValue(item.pubDate) || extractXmlTextValue(item.pubdate) || extractXmlTextValue(item['dc:date']) || extractXmlTextValue(item.published) || extractXmlTextValue(item.updated);
 
       let pubDateMillis = 0;
-      let formattedDate = 'Güncel';
+      let formattedDate = '';
       if (pubDateStr) {
         try {
           const d = new Date(pubDateStr);
@@ -279,20 +279,22 @@ export function parseRssXmlContent(xmlText: string, feedUrl: string): {
             formattedDate = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
           }
         } catch {
-          formattedDate = pubDateStr;
+          formattedDate = '';
         }
       }
 
       const durVal = extractXmlTextValue(item['itunes:duration']);
-      let durationSeconds = 1800;
+      let durationSeconds = 0;
       if (durVal) {
         if (durVal.includes(':')) {
-          const parts = durVal.split(':').map(Number);
-          if (parts.length === 3) durationSeconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
-          else if (parts.length === 2) durationSeconds = parts[0] * 60 + parts[1];
+          const parts = durVal.split(':').map((p) => Number(p.trim()));
+          if (parts.every((p) => Number.isFinite(p) && p >= 0)) {
+            if (parts.length === 3) durationSeconds = Math.round(parts[0] * 3600 + parts[1] * 60 + parts[2]);
+            else if (parts.length === 2) durationSeconds = Math.round(parts[0] * 60 + parts[1]);
+          }
         } else {
-          const sec = parseInt(durVal, 10);
-          if (!isNaN(sec) && sec > 0) durationSeconds = sec;
+          const sec = Number(durVal.trim());
+          if (Number.isFinite(sec) && sec > 0) durationSeconds = Math.round(sec);
         }
       }
 
@@ -302,7 +304,7 @@ export function parseRssXmlContent(xmlText: string, feedUrl: string): {
       }
 
       const rawGuid = extractXmlTextValue(item.guid) || audioUrl;
-      const episodeId = `ep-${idx}-${rawGuid.replace(/[^a-zA-Z0-9_-]/g, '').slice(-35)}`;
+      const episodeId = `ep-${rawGuid.replace(/[^a-zA-Z0-9_-]/g, '').slice(-42) || idx}`;
 
       episodes.push({
         id: episodeId,
