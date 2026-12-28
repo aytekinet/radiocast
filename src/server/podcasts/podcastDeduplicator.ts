@@ -17,6 +17,7 @@ export interface WebPodcast {
   language: string;
   categories: string[];
   latestEpisodeDate?: string;
+  lastVerifiedEpisodeDate?: number;
   releaseDateMillis?: number;
   episodeCount?: number;
   source: 'curated' | 'podcast-index' | 'apple' | 'merged';

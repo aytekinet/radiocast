@@ -2,7 +2,6 @@ import express from 'express';
 import http from 'http';
 import https from 'https';
 import { URL } from 'url';
-import { XMLParser } from 'fast-xml-parser';
 import { VERIFIED_TURKISH_STATIONS, ALL_TURKISH_STATIONS } from './data/fallbackStations';
 import { processTakedownRequest } from './services/takedownHandler';
 import { 
@@ -11,7 +10,8 @@ import {
   handlePodcastCatalog,
   handlePodcastTrending,
   handlePodcastRecent,
-  handlePodcastRefresh
+  handlePodcastRefresh,
+  handlePodcastEpisodeSearch
 } from './server/podcastHandler';
 import { handleRadioStations as unifiedRadioStations, handleRadioSearch as unifiedRadioSearch, handleRadioCountries as unifiedRadioCountries, handleRadioTags as unifiedRadioTags, handleRadioClick as unifiedRadioClick } from './server/radioHandler';
 
@@ -276,15 +276,35 @@ function isSafePublicUrl(urlStr: string): boolean {
     const parsed = new URL(urlStr);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
 
-    const hostname = parsed.hostname.toLowerCase();
+    const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (
+      !hostname ||
       hostname === 'localhost' ||
       hostname === '127.0.0.1' ||
       hostname === '::1' ||
+      hostname === '0.0.0.0' ||
+      hostname === '169.254.169.254' ||
       hostname.endsWith('.local') ||
-      hostname.endsWith('.internal')
+      hostname.endsWith('.internal') ||
+      hostname.endsWith('.localhost')
     ) {
       return false;
+    }
+
+    // Block private/loopback/link-local IPv6 literals and IPv4-mapped IPv6
+    if (hostname.includes(':')) {
+      if (
+        hostname.startsWith('fc') ||
+        hostname.startsWith('fd') ||
+        hostname.startsWith('fe80') ||
+        hostname.startsWith('::ffff:127.') ||
+        hostname.startsWith('::ffff:10.') ||
+        hostname.startsWith('::ffff:192.168.') ||
+        hostname.startsWith('::ffff:169.254.') ||
+        hostname.startsWith('::ffff:172.')
+      ) {
+        return false;
+      }
     }
 
     const ipv4Match = hostname.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
@@ -293,304 +313,15 @@ function isSafePublicUrl(urlStr: string): boolean {
       if (a === 10) return false;
       if (a === 172 && b >= 16 && b <= 31) return false;
       if (a === 192 && b === 168) return false;
-      if (a === 127) return false;
-      if (a === 0) return false;
+      if (a === 169 && b === 254) return false;
+      if (a === 100 && b >= 64 && b <= 127) return false;
+      if (a === 127 || a === 0) return false;
     }
 
     return true;
   } catch {
     return false;
   }
-}
-
-// XML RSS Parser
-const rssXmlParser = new XMLParser({
-  ignoreAttributes: false,
-  attributeNamePrefix: '@_',
-  trimValues: true,
-  parseAttributeValue: false
-});
-
-function extractXmlTextValue(val: any): string {
-  if (val === null || val === undefined) return '';
-  if (typeof val === 'string') return val.trim();
-  if (typeof val === 'number') return String(val);
-  if (typeof val === 'object') {
-    if (val['#text'] !== undefined) return extractXmlTextValue(val['#text']);
-    if (val['#cdata'] !== undefined) return extractXmlTextValue(val['#cdata']);
-  }
-  return '';
-}
-
-export function parseRssXml(xmlText: string) {
-  try {
-    const jsonObj = rssXmlParser.parse(xmlText);
-    const channel = jsonObj?.rss?.channel || jsonObj?.['rdf:RDF']?.channel || jsonObj?.channel || jsonObj?.feed || jsonObj;
-
-    const channelTitle = extractXmlTextValue(channel?.title) || extractXmlTextValue(jsonObj?.rss?.channel?.title) || 'Podcast';
-    const rawDesc = extractXmlTextValue(channel?.description) || extractXmlTextValue(channel?.['itunes:summary']) || extractXmlTextValue(channel?.subtitle) || '';
-    const channelDesc = rawDesc.replace(/<[^>]+>/g, '').trim();
-
-    let channelImage = '';
-    if (channel?.['itunes:image'] && channel['itunes:image']['@_href']) {
-      channelImage = channel['itunes:image']['@_href'];
-    } else if (channel?.image && channel.image.url) {
-      channelImage = extractXmlTextValue(channel.image.url);
-    } else if (channel?.image && channel.image['@_href']) {
-      channelImage = channel.image['@_href'];
-    }
-
-    let rawItems = channel?.item || channel?.entry || jsonObj?.feed?.entry || jsonObj?.['rdf:RDF']?.item || [];
-    if (!Array.isArray(rawItems)) {
-      rawItems = [rawItems];
-    }
-
-    const items: any[] = [];
-    let idx = 0;
-
-    for (const item of rawItems) {
-      if (!item) continue;
-
-      let audioUrl = '';
-
-      // 1. Check enclosure tag
-      if (item.enclosure) {
-        if (Array.isArray(item.enclosure)) {
-          for (const enc of item.enclosure) {
-            const url = enc?.['@_url'] || enc?.url;
-            const type = enc?.['@_type'] || enc?.type || '';
-            if (url && (type.includes('audio') || url.match(/\.(mp3|m4a|aac|ogg|wav|flac)($|\?)/i))) {
-              audioUrl = url;
-              break;
-            }
-          }
-          if (!audioUrl && item.enclosure[0]) {
-            audioUrl = item.enclosure[0]['@_url'] || item.enclosure[0].url || '';
-          }
-        } else if (typeof item.enclosure === 'object') {
-          audioUrl = item.enclosure['@_url'] || item.enclosure.url || '';
-        }
-      }
-
-      // 2. FeedBurner origEnclosureLink
-      if (!audioUrl && item['feedburner:origEnclosureLink']) {
-        audioUrl = extractXmlTextValue(item['feedburner:origEnclosureLink']);
-      }
-
-      // 3. Check media:content tag
-      if (!audioUrl && item['media:content']) {
-        const mcList = Array.isArray(item['media:content']) ? item['media:content'] : [item['media:content']];
-        for (const mc of mcList) {
-          if (mc && (mc['@_url'] || mc.url)) {
-            const url = mc['@_url'] || mc.url;
-            const type = mc['@_type'] || mc.type || '';
-            if (type.includes('audio') || url.match(/\.(mp3|m4a|aac|ogg|wav|flac)($|\?)/i) || !audioUrl) {
-              audioUrl = url;
-              if (type.includes('audio')) break;
-            }
-          }
-        }
-      }
-
-      // 4. Atom link tags
-      if (!audioUrl && item.link) {
-        const links = Array.isArray(item.link) ? item.link : [item.link];
-        for (const l of links) {
-          if (typeof l === 'object') {
-            const rel = l['@_rel'] || '';
-            const href = l['@_href'] || l.href || '';
-            const type = l['@_type'] || l.type || '';
-            if (rel === 'enclosure' || type.includes('audio') || href.match(/\.(mp3|m4a|aac|ogg)($|\?)/i)) {
-              audioUrl = href;
-              break;
-            }
-          } else if (typeof l === 'string' && l.match(/\.(mp3|m4a|aac|ogg)($|\?)/i)) {
-            audioUrl = l;
-            break;
-          }
-        }
-      }
-
-      // 5. GUID check
-      if (!audioUrl) {
-        const guidVal = extractXmlTextValue(item.guid);
-        if (guidVal && guidVal.match(/^https?:\/\/.*\.(mp3|m4a|aac|ogg)($|\?)/i)) {
-          audioUrl = guidVal;
-        }
-      }
-
-      if (!audioUrl) continue;
-      audioUrl = audioUrl.replace(/&amp;/g, '&').trim();
-
-      const title = extractXmlTextValue(item.title) || `Bölüm ${idx + 1}`;
-      const rawItemDesc = extractXmlTextValue(item.description) || extractXmlTextValue(item['itunes:summary']) || extractXmlTextValue(item['content:encoded']) || extractXmlTextValue(item.summary) || title;
-      const description = rawItemDesc.replace(/<[^>]+>/g, '').trim();
-
-      const pubDateStr = extractXmlTextValue(item.pubDate) || extractXmlTextValue(item.pubdate) || extractXmlTextValue(item['dc:date']) || extractXmlTextValue(item.published) || extractXmlTextValue(item.updated);
-
-      let pubDateMillis = 0;
-      let formattedDate = 'Güncel';
-      if (pubDateStr) {
-        try {
-          const d = new Date(pubDateStr);
-          if (!isNaN(d.getTime())) {
-            pubDateMillis = d.getTime();
-            formattedDate = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-          }
-        } catch {
-          formattedDate = pubDateStr;
-        }
-      }
-
-      const durVal = extractXmlTextValue(item['itunes:duration']);
-      let durationSeconds = 1800;
-      if (durVal) {
-        if (durVal.includes(':')) {
-          const parts = durVal.split(':').map(Number);
-          if (parts.length === 3) durationSeconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
-          else if (parts.length === 2) durationSeconds = parts[0] * 60 + parts[1];
-        } else {
-          const sec = parseInt(durVal, 10);
-          if (!isNaN(sec) && sec > 0) durationSeconds = sec;
-        }
-      }
-
-      let epCover = channelImage;
-      if (item['itunes:image'] && item['itunes:image']['@_href']) {
-        epCover = item['itunes:image']['@_href'];
-      }
-
-      const rawGuid = extractXmlTextValue(item.guid) || audioUrl;
-      const episodeId = `ep-${idx}-${rawGuid.replace(/[^a-zA-Z0-9_-]/g, '').slice(-35)}`;
-
-      items.push({
-        id: episodeId,
-        showTitle: channelTitle,
-        title,
-        description: description || title,
-        audioUrl,
-        durationSeconds,
-        publishedDate: formattedDate,
-        pubDateMillis,
-        coverUrl: epCover
-      });
-
-      idx++;
-    }
-
-    items.sort((a, b) => (b.pubDateMillis || 0) - (a.pubDateMillis || 0));
-
-    if (items.length === 0) {
-      return fallbackParseRssXml(xmlText);
-    }
-
-    return {
-      title: channelTitle,
-      description: channelDesc,
-      coverUrl: channelImage,
-      episodes: items
-    };
-  } catch {
-    return fallbackParseRssXml(xmlText);
-  }
-}
-
-function fallbackParseRssXml(xmlText: string) {
-  const cleanXml = xmlText.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-  const channelTitleMatch = cleanXml.match(/<channel>[\s\S]*?<title>(.*?)<\/title>/i) || cleanXml.match(/<title>(.*?)<\/title>/i);
-  const channelDescMatch = cleanXml.match(/<channel>[\s\S]*?<description>(.*?)<\/description>/i);
-  const channelImageMatch = cleanXml.match(/<itunes:image[^>]*href=["']([^"']+)["']/i) || cleanXml.match(/<image>[\s\S]*?<url>(.*?)<\/url>/i);
-
-  const channelTitle = channelTitleMatch ? channelTitleMatch[1].replace(/<[^>]+>/g, '').trim() : 'Podcast';
-  const channelDesc = channelDescMatch ? channelDescMatch[1].replace(/<[^>]+>/g, '').trim() : '';
-  const channelImage = channelImageMatch ? channelImageMatch[1].trim() : '';
-
-  const items: any[] = [];
-  let pos = 0;
-  let idx = 0;
-
-  while (true) {
-    const itemStart = cleanXml.indexOf('<item', pos);
-    if (itemStart === -1) break;
-    const itemEnd = cleanXml.indexOf('</item>', itemStart);
-    if (itemEnd === -1) break;
-
-    const itemContent = cleanXml.substring(itemStart, itemEnd + 7);
-    pos = itemEnd + 7;
-
-    let audioUrl = '';
-    const encMatch = itemContent.match(/<enclosure[^>]*\burl=["']([^"']+)["']/i);
-    if (encMatch && encMatch[1]) {
-      audioUrl = encMatch[1].trim();
-    } else {
-      const mediaMatch = itemContent.match(/<media:content[^>]*\burl=["']([^"']+)["']/i);
-      if (mediaMatch && mediaMatch[1]) {
-        audioUrl = mediaMatch[1].trim();
-      }
-    }
-
-    if (!audioUrl) continue;
-    audioUrl = audioUrl.replace(/&amp;/g, '&').trim();
-
-    const titleMatch = itemContent.match(/<title>(.*?)<\/title>/i);
-    const descMatch = itemContent.match(/<description>(.*?)<\/description>/i) || itemContent.match(/<itunes:summary>(.*?)<\/itunes:summary>/i);
-    const pubDateMatch = itemContent.match(/<pubDate>(.*?)<\/pubDate>/i);
-    const durationMatch = itemContent.match(/<itunes:duration>(.*?)<\/itunes:duration>/i);
-
-    const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : `Bölüm ${idx + 1}`;
-    const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, '').trim() : title;
-    const pubDateStr = pubDateMatch ? pubDateMatch[1].trim() : '';
-
-    let pubDateMillis = 0;
-    let formattedDate = 'Güncel';
-    if (pubDateStr) {
-      try {
-        const d = new Date(pubDateStr);
-        if (!isNaN(d.getTime())) {
-          pubDateMillis = d.getTime();
-          formattedDate = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-        }
-      } catch {
-        formattedDate = pubDateStr;
-      }
-    }
-
-    let durationSeconds = 1800;
-    if (durationMatch && durationMatch[1]) {
-      const durStr = durationMatch[1].trim();
-      if (durStr.includes(':')) {
-        const parts = durStr.split(':').map(Number);
-        if (parts.length === 3) durationSeconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
-        else if (parts.length === 2) durationSeconds = parts[0] * 60 + parts[1];
-      } else {
-        const sec = parseInt(durStr, 10);
-        if (!isNaN(sec)) durationSeconds = sec;
-      }
-    }
-
-    items.push({
-      id: `ep-${idx}-${audioUrl.slice(-30)}`,
-      showTitle: channelTitle,
-      title,
-      description,
-      audioUrl,
-      durationSeconds,
-      publishedDate: formattedDate,
-      pubDateMillis,
-      coverUrl: channelImage
-    });
-
-    idx++;
-  }
-
-  items.sort((a, b) => (b.pubDateMillis || 0) - (a.pubDateMillis || 0));
-
-  return {
-    title: channelTitle,
-    description: channelDesc,
-    coverUrl: channelImage,
-    episodes: items
-  };
 }
 
 interface CatalogEntry {
@@ -601,26 +332,58 @@ interface CatalogEntry {
   updatedAt: number;
 }
 const STATION_CATALOG = new Map<string, CatalogEntry>();
+const ALLOWED_PROXY_HOSTS = new Set<string>();
+
+function registerAllowedHost(urlStr?: string) {
+  if (!urlStr) return;
+  try {
+    const parsed = new URL(urlStr.trim());
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      ALLOWED_PROXY_HOSTS.add(parsed.hostname.toLowerCase());
+    }
+  } catch {
+    // ignore malformed URL
+  }
+}
+
+function isAllowedProxyTarget(urlStr: string): boolean {
+  if (/chat_sound\.mp3|embed\.tawk\.to/i.test(urlStr)) return false;
+  if (!isSafePublicUrl(urlStr)) return false;
+  try {
+    const parsed = new URL(urlStr.trim());
+    return ALLOWED_PROXY_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
 
 function registerInCatalog(station: any, source = 'radio-browser') {
   if (!station) return;
   const id = station.id || station.stationuuid;
   if (!id) return;
 
+  const splitFb = typeof station.fallbackUrl === 'string'
+    ? station.fallbackUrl.split(/;(?=https?:\/\/)/i).map((u: string) => u.trim()).filter(Boolean)
+    : [];
   const rawCandidates = [
     station.playUrl,
     station.url_resolved || station.urlResolved,
     station.url,
     station.streamUrl,
-    station.fallbackUrl
+    ...(Array.isArray(station.fallbackUrls) ? station.fallbackUrls : []),
+    ...splitFb
   ];
 
   const candidateUrls = rawCandidates
-    .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+    .filter((u): u is string => typeof u === 'string' && u.trim().length > 0 && !/chat_sound\.mp3|embed\.tawk\.to/i.test(u))
     .map(u => u.trim())
     .filter((u, i, self) => self.indexOf(u) === i);
 
   if (candidateUrls.length === 0) return;
+
+  for (const u of candidateUrls) {
+    registerAllowedHost(u);
+  }
 
   STATION_CATALOG.set(id, {
     id,
@@ -665,7 +428,7 @@ function rewriteM3u8Playlist(manifestText: string, baseUrl: string): string {
 }
 
 function proxyAudioStream(targetUrl: string, req: express.Request, res: express.Response, redirectCount = 0) {
-  if (redirectCount > 12) {
+  if (redirectCount > 8) {
     return res.status(502).json({ error: 'Too many redirects' });
   }
 
@@ -683,17 +446,16 @@ function proxyAudioStream(targetUrl: string, req: express.Request, res: express.
   const client = parsed.protocol === 'https:' ? https : http;
 
   const requestHeaders: Record<string, string> = {
-    // VLC User-Agent is accepted by all Shoutcast, Icecast, Radionomy, and Cloudstream servers
-    'User-Agent': (req.headers['user-agent'] as string) || 'VLC/3.0.18 LibVLC/3.0.18 (compatible; RadioCast/1.0; Mozilla/5.0)',
-    'Accept': (req.headers['accept'] as string) || '*/*',
+    'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18 (compatible; RadioCast/2.0)',
+    'Accept': '*/*',
     'Accept-Encoding': 'identity'
   };
 
   if (req.headers['range']) {
-    requestHeaders['Range'] = req.headers['range'] as string;
+    requestHeaders['Range'] = String(req.headers['range']);
   }
   if (req.headers['icy-metadata']) {
-    requestHeaders['Icy-MetaData'] = req.headers['icy-metadata'] as string;
+    requestHeaders['Icy-MetaData'] = String(req.headers['icy-metadata']);
   }
 
   const options: https.RequestOptions = {
@@ -702,13 +464,11 @@ function proxyAudioStream(targetUrl: string, req: express.Request, res: express.
     path: parsed.pathname + parsed.search,
     method: 'GET',
     headers: requestHeaders,
-    rejectUnauthorized: false, // Allow radios with self-signed or expired SSL certs
-    insecureHTTPParser: true, // CRITICAL: Allows Shoutcast v1/v2 servers sending non-standard "ICY 200 OK" status lines
-    timeout: 30000 // 30 seconds connection timeout
+    insecureHTTPParser: true, // Supports Shoutcast v1/v2 "ICY 200 OK" status lines
+    timeout: 15000
   };
 
   const proxyReq = client.request(options, (upstreamRes) => {
-    // Disable timeout once streaming starts so radio/podcast playback is uninterrupted
     proxyReq.setTimeout(0);
 
     if (upstreamRes.statusCode && upstreamRes.statusCode >= 300 && upstreamRes.statusCode < 400 && upstreamRes.headers.location) {
@@ -720,6 +480,10 @@ function proxyAudioStream(targetUrl: string, req: express.Request, res: express.
           redirectLocation = `${parsed.protocol}//${parsed.host}${redirectLocation}`;
         }
       }
+      if (!isSafePublicUrl(redirectLocation)) {
+        return res.status(400).json({ error: 'Forbidden redirect target' });
+      }
+      registerAllowedHost(redirectLocation);
       return proxyAudioStream(redirectLocation, req, res, redirectCount + 1);
     }
 
@@ -863,6 +627,7 @@ app.get('/api/radio/resolve-station/:stationuuid', async (req, res) => {
   try {
     const raw = await fetchRadioBrowser<any[]>(`/json/stations/byuuid/${encodeURIComponent(stationuuid)}`);
     if (Array.isArray(raw) && raw.length > 0 && raw[0]) {
+      registerInCatalog(raw[0], 'radio-browser-resolve');
       setToCache(cacheKey, raw[0], 30 * 60 * 1000); // 30 min cache
       return res.json({ success: true, station: raw[0] });
     }
@@ -889,10 +654,16 @@ app.get(['/api/radio/stream/:stationId', '/api/radio/stream', '/api/radio/proxy'
     return res.status(400).json({ error: 'Stream URL or valid stationId required' });
   }
 
+  // Only allow direct URL proxying for cataloged/resolved station hosts (prevents open proxy abuse)
+  if (!stationId && !isAllowedProxyTarget(targetUrl)) {
+    return res.status(403).json({ error: 'Stream host is not in the allowed catalog' });
+  }
+
   proxyAudioStream(targetUrl, req, res);
 });
 
 app.get(['/api/podcasts/search', '/podcasts/search'], (req, res) => unifiedPodcastSearch(req, res));
+app.get(['/api/podcasts/episodes/search', '/podcasts/episodes/search'], (req, res) => handlePodcastEpisodeSearch(req, res));
 app.get(['/api/podcasts/catalog', '/podcasts/catalog'], (req, res) => handlePodcastCatalog(req, res));
 app.get(['/api/podcasts/trending', '/podcasts/trending'], (req, res) => handlePodcastTrending(req, res));
 app.get(['/api/podcasts/recent', '/podcasts/recent'], (req, res) => handlePodcastRecent(req, res));
@@ -1047,4 +818,24 @@ app.post('/api/takedown', async (req, res) => {
       contactEmail: 'radiocastlive@proton.me',
     });
   }
+});
+
+// Strict JSON 404 for unknown /api/* routes (never leak HTML error pages)
+app.use('/api/*', (_req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.status(404).json({
+    success: false,
+    error: 'API endpoint bulunamadı.',
+  });
+});
+
+// Global Express JSON error handler
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('[api:unhandled-error]', err?.message || err);
+  if (res.headersSent) return;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.status(typeof err?.status === 'number' ? err.status : 500).json({
+    success: false,
+    error: 'Sunucu isteği işlenirken beklenmeyen bir hata oluştu.',
+  });
 });

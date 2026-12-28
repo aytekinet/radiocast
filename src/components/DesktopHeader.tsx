@@ -29,7 +29,7 @@ interface DesktopHeaderProps {
   setLowDataMode: (val: boolean) => void;
   activeTab: string;
   onNavigateToDiscover: () => void;
-  onNavigateToSearch: (q: string, type?: 'all' | 'radio' | 'podcast') => void;
+  onNavigateToSearch: (q: string, type?: 'all' | 'radio' | 'podcast' | 'episode') => void;
   onOpenSearch: () => void;
   onPlayStation: (s: RadioStation) => void;
   onPlayPodcastEpisode: (ep: PodcastEpisode, list?: PodcastEpisode[]) => void;
@@ -397,7 +397,7 @@ export const DesktopHeader: React.FC<DesktopHeaderProps> = ({
           <Search className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        {!isPodcastPage && (
+        {!isPodcastPage && activeTab !== 'countries' && activeTab !== 'radios' && (
           <div className="hidden sm:block">
             <CountryPicker
               selectedCountry={selectedCountry}

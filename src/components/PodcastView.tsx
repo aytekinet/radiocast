@@ -205,7 +205,7 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
   const [totalPodcasts, setTotalPodcasts] = useState<number>(0);
   const [hasMore, setHasMore] = useState<boolean>(false);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [catalogSort, setCatalogSort] = useState<'newest' | 'popular' | 'az'>('newest');
+  const [catalogSort, setCatalogSort] = useState<'newest' | 'editorial' | 'az'>('newest');
 
   const sortedCatalogPodcasts = React.useMemo(() => {
     const list = [...podcasts];
@@ -444,7 +444,12 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
     }
   };
 
-  const loadPodcasts = async (query = '', category = activeCategory, isReset = true) => {
+  const loadPodcasts = async (
+    query = '',
+    category = activeCategory,
+    isReset = true,
+    sort: 'newest' | 'editorial' | 'az' = catalogSort
+  ) => {
     if (isReset) {
       setLoading(true);
       setOffset(0);
@@ -454,7 +459,8 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
         limit: 50,
         offset: isReset ? 0 : offset,
         category,
-        query
+        query,
+        sort,
       });
 
       if (isReset) {
@@ -1715,7 +1721,10 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="text-zinc-400 text-[11px] font-medium hidden sm:inline mr-1">Sıralama:</span>
                 <button
-                  onClick={() => setCatalogSort('newest')}
+                  onClick={() => {
+                    setCatalogSort('newest');
+                    loadPodcasts(searchQuery, activeCategory, true, 'newest');
+                  }}
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     catalogSort === 'newest'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
@@ -1726,17 +1735,23 @@ export const PodcastView: React.FC<PodcastViewProps> = React.memo(({
                   <span>En Yeni Bölüm</span>
                 </button>
                 <button
-                  onClick={() => setCatalogSort('popular')}
+                  onClick={() => {
+                    setCatalogSort('editorial');
+                    loadPodcasts(searchQuery, activeCategory, true, 'editorial');
+                  }}
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    catalogSort === 'popular'
+                    catalogSort === 'editorial'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'
                       : 'bg-zinc-100 dark:bg-[#222226] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  Popüler
+                  Editör seçkisi
                 </button>
                 <button
-                  onClick={() => setCatalogSort('az')}
+                  onClick={() => {
+                    setCatalogSort('az');
+                    loadPodcasts(searchQuery, activeCategory, true, 'az');
+                  }}
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                     catalogSort === 'az'
                       ? 'bg-emerald-500 text-zinc-950 font-bold'

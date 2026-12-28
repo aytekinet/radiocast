@@ -21,7 +21,7 @@ interface MobileSearchOverlayProps {
   setSearchQuery: (query: string) => void;
   selectedCountry?: string;
   activeCountryStations?: RadioStation[];
-  onNavigateToSearch: (query: string, type?: 'all' | 'radio' | 'podcast') => void;
+  onNavigateToSearch: (query: string, type?: 'all' | 'radio' | 'podcast' | 'episode') => void;
   onPlayStation: (station: RadioStation, queue?: RadioStation[]) => void;
   onOpenPodcastShow?: (show: PodcastShow) => void;
   onPlayPodcastEpisode?: (episode: PodcastEpisode) => void;

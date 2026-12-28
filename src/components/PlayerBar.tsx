@@ -55,6 +55,7 @@ interface PlayerBarProps {
   onNavigateToPodcastShow?: (show: PodcastShow | any) => void;
   onOpenBigScreen?: () => void;
   reconnectState?: ReconnectState;
+  autoplayBlocked?: boolean;
   activeQueueLabel?: string;
 }
 
@@ -78,6 +79,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   onNavigateToPodcastShow,
   onOpenBigScreen,
   reconnectState,
+  autoplayBlocked = false,
   activeQueueLabel,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -202,14 +204,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
 
   const statusLabel = isPlaying
     ? isRadio ? 'Yayında' : 'Oynatılıyor'
+    : autoplayBlocked
+    ? 'Devam etmek için dokunun'
+    : reconnectState?.waitingForOnline
+    ? 'Çevrimdışı — bağlantı bekleniyor'
     : isConnecting
-    ? reconnectState?.isReconnecting
+    ? reconnectState?.isReconnecting && reconnectState.attempt > 0
       ? `Yeniden bağlanıyor (${reconnectState.attempt}/${reconnectState.maxAttempts})`
       : 'Bağlanıyor…'
     : isError
     ? 'Bağlantı kurulamadı'
     : status === 'ended'
-    ? 'Bölüm bitti'
+    ? isRadio ? 'Bağlantı kesildi' : 'Bölüm bitti'
     : 'Duraklatıldı';
 
   const primaryActionLabel = isPlaying
@@ -218,6 +224,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
     ? 'Bağlantıyı iptal et'
     : isError
     ? 'Tekrar dene'
+    : autoplayBlocked
+    ? 'Son radyoyu aç'
     : 'Oynat';
 
   const progress = computePodcastProgress({
@@ -523,7 +531,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
                       className="w-full px-3 py-2 text-left text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center gap-2.5 cursor-pointer"
                     >
                       <MonitorPlay className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
-                      <span>Sunum modu</span>
+                      <span>Araç modu</span>
                     </button>
                   )}
                   <button

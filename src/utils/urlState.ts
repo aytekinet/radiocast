@@ -10,7 +10,7 @@ export type AppTab =
   | 'settings'
   | 'legal';
 
-export type SearchResultType = 'all' | 'radio' | 'podcast';
+export type SearchResultType = 'all' | 'radio' | 'podcast' | 'episode';
 
 export interface ParsedHashState {
   tab: AppTab;
@@ -44,6 +44,9 @@ export function normalizeSearchType(type?: string | null): SearchResultType {
   const t = (type || '').trim().toLowerCase();
   if (t === 'radio' || t === 'radios' || t === 'radyo' || t === 'radyolar') return 'radio';
   if (t === 'podcast' || t === 'podcasts' || t === 'podcastler') return 'podcast';
+  if (t === 'episode' || t === 'episodes' || t === 'bolum' || t === 'bolumler' || t === 'bölüm' || t === 'bölümler') {
+    return 'episode';
+  }
   return 'all';
 }
 

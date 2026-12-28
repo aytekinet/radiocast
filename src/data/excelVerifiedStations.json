@@ -24,7 +24,10 @@
     "requiresProxy": false,
     "categoryGroup": "Arabesk",
     "categoryGroupId": "arabesk",
-    "popularRank": 1
+    "popularRank": 1,
+    "fallbackUrls": [
+      "https://ssldyg.radyotvonline.com/smil/smil:kralfm.smil/playlist.m3u8"
+    ]
   },
   {
     "stationuuid": "f9fe2c7e-6f2f-4780-a682-8317604fe0ce",
@@ -51,7 +54,10 @@
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 2
+    "popularRank": 2,
+    "fallbackUrls": [
+      "https://dygedge2.radyotvonline.net/kralpop/playlist.m3u8"
+    ]
   },
   {
     "stationuuid": "0a2c3506-a136-40f2-b008-38daf2b12fd6",
@@ -78,14 +84,17 @@
     "mainCategory": "Türkçe Pop",
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 3
+    "popularRank": 3,
+    "fallbackUrls": [
+      "https://rd-trtfm.medya.trt.com.tr/master.m3u8"
+    ]
   },
   {
     "stationuuid": "df369586-40fc-11e9-aa55-52543be04c81",
     "name": "Radyo 7",
     "playUrl": "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8",
     "streamUrl": "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8",
-    "fallbackUrl": "http://46.20.3.251/stream/169/",
+    "fallbackUrl": "http://46.20.3.250/;stream",
     "url": "http://46.20.3.251/stream/169/",
     "url_resolved": "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8",
     "homepage": "https://www.radyo7.com.tr/",
@@ -105,15 +114,19 @@
     "requiresProxy": false,
     "categoryGroup": "Slow",
     "categoryGroupId": "slow",
-    "popularRank": 4
+    "popularRank": 4,
+    "fallbackUrls": [
+      "http://46.20.3.250/;stream",
+      "http://46.20.3.251/stream/169/"
+    ]
   },
   {
     "stationuuid": "4668f445-6cf1-45bc-93aa-9b1d9bf16c7a",
     "name": "Virgin Radio Türkiye",
     "playUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC",
     "streamUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC",
-    "fallbackUrl": "http://28503.live.streamtheworld.com/VIRGIN_RADIO_SC",
-    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC",
+    "fallbackUrl": "http://28003.live.streamtheworld.com/VIRGIN_RADIO_SC",
+    "url": "http://28503.live.streamtheworld.com/VIRGIN_RADIO_SC",
     "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC",
     "homepage": "https://karnaval.com/virginradioturkiye",
     "favicon": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&q=80",
@@ -132,15 +145,19 @@
     "requiresProxy": false,
     "categoryGroup": "Yabancı Pop",
     "categoryGroupId": "yabanci_pop",
-    "popularRank": 5
+    "popularRank": 5,
+    "fallbackUrls": [
+      "http://28003.live.streamtheworld.com/VIRGIN_RADIO_SC",
+      "http://25703.live.streamtheworld.com/VIRGIN_RADIOAAC_SC"
+    ]
   },
   {
     "stationuuid": "b61b2e1f-7467-4299-b1d5-bc44d8258b3f",
     "name": "Süper FM",
     "playUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC",
     "streamUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC",
-    "fallbackUrl": "https://yayin.superfmradyo.com.tr/superfm/stream",
-    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC",
+    "fallbackUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2_SC",
+    "url": "http://22673.live.streamtheworld.com/SUPER_FMAAC_SC",
     "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC",
     "homepage": "https://karnaval.com/superfm",
     "favicon": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&q=80",
@@ -159,16 +176,20 @@
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 6
+    "popularRank": 6,
+    "fallbackUrls": [
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2_SC",
+      "https://yayin.superfmradyo.com.tr/superfm/stream"
+    ]
   },
   {
     "stationuuid": "d3db258f-b9be-4cf2-8356-82ff36113b28",
     "name": "Slow Türk",
-    "playUrl": "https://radyo.duhnet.tv/ak_dtvh_slowturk",
-    "streamUrl": "https://radyo.duhnet.tv/ak_dtvh_slowturk",
-    "fallbackUrl": "https://radyo.duhnet.tv/slowturk",
-    "url": "https://radyo.duhnet.tv/ak_dtvh_slowturk",
-    "url_resolved": "https://radyo.duhnet.tv/ak_dtvh_slowturk",
+    "playUrl": "https://stream.radyotvonline.net/hls/play/slowturk.m3u8",
+    "streamUrl": "https://stream.radyotvonline.net/hls/play/slowturk.m3u8",
+    "fallbackUrl": null,
+    "url": "https://stream.radyotvonline.net/hls/play/slowturk.m3u8",
+    "url_resolved": "https://stream.radyotvonline.net/hls/play/slowturk.m3u8",
     "homepage": "https://slowturk.com.tr",
     "favicon": "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=300&q=80",
     "tags": "Popüler, Slow, Slow / Romantik, İstanbul",
@@ -180,13 +201,14 @@
     "state": "İstanbul",
     "language": "turkish",
     "votes": 97000,
-    "codec": "AAC",
+    "codec": "HLS",
     "bitrate": 128,
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Slow",
     "categoryGroupId": "slow",
-    "popularRank": 7
+    "popularRank": 7,
+    "hls": true
   },
   {
     "stationuuid": "de28a78a-6cee-453d-b9df-13557334dfdb",
@@ -236,19 +258,21 @@
     "votes": 96000,
     "codec": "HLS",
     "bitrate": 128,
-    "hls": true,
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 9
+    "popularRank": 9,
+    "fallbackUrls": [
+      "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio"
+    ]
   },
   {
     "stationuuid": "585600d9-bdc4-4a2e-93c5-2421041cc55c",
     "name": "Radyo 45lik",
     "playUrl": "https://stream.radyo45lik.com:4545/",
     "streamUrl": "https://stream.radyo45lik.com:4545/",
-    "fallbackUrl": null,
+    "fallbackUrl": "http://stream.radyo45lik.com:4545/",
     "url": "https://stream.radyo45lik.com:4545/",
     "url_resolved": "https://stream.radyo45lik.com:4545/",
     "homepage": "https://www.radyo45lik.com/",
@@ -268,7 +292,10 @@
     "requiresProxy": false,
     "categoryGroup": "Nostalji & TSM",
     "categoryGroupId": "nostalji_tsm",
-    "popularRank": 10
+    "popularRank": 10,
+    "fallbackUrls": [
+      "http://stream.radyo45lik.com:4545/"
+    ]
   },
   {
     "stationuuid": "4dc09559-aa5c-4ecd-a8cf-4fc450471ae4",
@@ -291,19 +318,21 @@
     "votes": 95000,
     "codec": "HLS",
     "bitrate": 128,
-    "hls": true,
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
     "categoryGroupId": "yerel_genel",
-    "popularRank": 11
+    "popularRank": 11,
+    "fallbackUrls": [
+      "https://moondigitaledge2.radyotvonline.net/kafaradyo/playlist.m3u8"
+    ]
   },
   {
     "stationuuid": "fc04c24b-1a01-4ec6-b7d3-64eba89e075f",
     "name": "Kalp FM",
     "playUrl": "https://yayin.kalpfm.com:8080/",
     "streamUrl": "https://yayin.kalpfm.com:8080/",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://yayin.kalpfm.com:8080/stream",
     "url": "https://yayin.kalpfm.com:8080/",
     "url_resolved": "https://yayin.kalpfm.com:8080/",
     "homepage": "https://kalpfm.com/",
@@ -323,15 +352,18 @@
     "requiresProxy": false,
     "categoryGroup": "Slow",
     "categoryGroupId": "slow",
-    "popularRank": 12
+    "popularRank": 12,
+    "fallbackUrls": [
+      "https://yayin.kalpfm.com:8080/stream"
+    ]
   },
   {
     "stationuuid": "55030248-c116-43c3-b09b-648b2eb594b9",
     "name": "Alem FM",
     "playUrl": "https://turkmedya.radyotvonline.net/alemfmaac",
     "streamUrl": "https://turkmedya.radyotvonline.net/alemfmaac",
-    "fallbackUrl": "https://turkmedya.radyotvonline.net/alemfm/playlist.m3u8",
-    "url": "https://turkmedya.radyotvonline.net/alemfmaac",
+    "fallbackUrl": "https://alemfm.radyotvonline.net/alemfmaac",
+    "url": "http://turkmedya.radyotvonline.com/turkmedya/alemfm.stream/playlist.m3u8",
     "url_resolved": "https://turkmedya.radyotvonline.net/alemfmaac",
     "homepage": "https://alemfm.com",
     "favicon": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=300&q=80",
@@ -350,14 +382,17 @@
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 13
+    "popularRank": 13,
+    "fallbackUrls": [
+      "https://alemfm.radyotvonline.net/alemfmaac"
+    ]
   },
   {
     "stationuuid": "v-power-fm",
     "name": "Power FM",
-    "playUrl": "https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8",
-    "url": "https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8",
-    "url_resolved": "https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8",
+    "playUrl": "https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio",
+    "url": "https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio",
+    "url_resolved": "https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio",
     "homepage": "https://www.powerapp.com.tr",
     "favicon": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&q=80",
     "tags": "Popüler, Yabancı Pop, Yabancı Pop / Hit, İstanbul",
@@ -366,25 +401,26 @@
     "state": "İstanbul",
     "language": "turkish",
     "votes": 93500,
-    "codec": "HLS",
+    "codec": "MP3",
     "bitrate": 128,
     "isPopular": true,
     "countryCode": "TR",
-    "streamUrl": "https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8",
-    "fallbackUrl": "https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8",
+    "streamUrl": "https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio",
+    "fallbackUrl": null,
     "isHttps": true,
     "requiresProxy": false,
     "mainCategory": "Yabancı Pop / Hit",
     "categoryGroup": "Yabancı Pop",
     "categoryGroupId": "yabanci_pop",
-    "popularRank": 14
+    "popularRank": 14,
+    "hls": false
   },
   {
     "stationuuid": "03ca2219-c637-47b7-b089-813fba3fb235",
     "name": "Show Radyo",
     "playUrl": "https://showradyo.radyotvonline.net/showradyo",
     "streamUrl": "https://showradyo.radyotvonline.net/showradyo",
-    "fallbackUrl": "https://showradyo.radyotvonline.net/showradyo/playlist.m3u8",
+    "fallbackUrl": "http://showradyo.radyotvonline.net/showradyoaac/",
     "url": "https://showradyo.radyotvonline.net/showradyo",
     "url_resolved": "https://showradyo.radyotvonline.net/showradyo",
     "homepage": "https://showradyo.com.tr",
@@ -404,7 +440,10 @@
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 15
+    "popularRank": 15,
+    "fallbackUrls": [
+      "http://showradyo.radyotvonline.net/showradyoaac/"
+    ]
   },
   {
     "stationuuid": "76918d36-8a03-4927-a169-ae9f131a3962",
@@ -439,8 +478,8 @@
     "name": "Joy Türk",
     "playUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC",
     "streamUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC",
-    "fallbackUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_ITUNES.mp3",
-    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC",
+    "fallbackUrl": "https://27873.live.streamtheworld.com/JOY_TURK_SC",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC?/",
     "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC",
     "homepage": "https://karnaval.com/joyturk",
     "favicon": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80",
@@ -459,15 +498,19 @@
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
     "categoryGroupId": "turkce_pop",
-    "popularRank": 18
+    "popularRank": 18,
+    "fallbackUrls": [
+      "https://27873.live.streamtheworld.com/JOY_TURK_SC",
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_ITUNES.mp3"
+    ]
   },
   {
     "stationuuid": "2c8cf2bc-d5e8-4660-8438-e4b78c8574a6",
     "name": "Metro FM",
     "playUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC",
     "streamUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC",
-    "fallbackUrl": "http://27753.live.streamtheworld.com:3690/METRO_FMAAC_SC",
-    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC",
+    "fallbackUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC?",
+    "url": "http://27753.live.streamtheworld.com:3690/METRO_FMAAC_SC",
     "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC",
     "homepage": "https://karnaval.com/metrofm",
     "favicon": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=300&q=80",
@@ -486,7 +529,11 @@
     "requiresProxy": false,
     "categoryGroup": "Yabancı Pop",
     "categoryGroupId": "yabanci_pop",
-    "popularRank": 19
+    "popularRank": 19,
+    "fallbackUrls": [
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC?",
+      "http://25643.live.streamtheworld.com/METRO_FMAAC_SC"
+    ]
   },
   {
     "stationuuid": "2a98f1f7-e7e6-427c-95b8-8c148e6c750b",
@@ -519,7 +566,7 @@
     "name": "Arabesk FM",
     "playUrl": "https://yayin.radyoarabesk.com.tr:8000/stream",
     "streamUrl": "https://yayin.radyoarabesk.com.tr:8000/stream",
-    "fallbackUrl": null,
+    "fallbackUrl": "http://yayin.arabeskfm.biz:8042/",
     "url": "https://yayin.radyoarabesk.com.tr:8000/stream",
     "url_resolved": "https://yayin.radyoarabesk.com.tr:8000/stream",
     "homepage": "https://www.radyoarabesk.com.tr/",
@@ -538,14 +585,17 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Arabesk",
-    "categoryGroupId": "arabesk"
+    "categoryGroupId": "arabesk",
+    "fallbackUrls": [
+      "http://yayin.arabeskfm.biz:8042/"
+    ]
   },
   {
     "stationuuid": "f3dfbec0-8ddb-457c-94cd-368631337c0f",
     "name": "Damar Türk FM",
     "playUrl": "https://live.radyositesihazir.com:10997/",
     "streamUrl": "https://live.radyositesihazir.com:10997/",
-    "fallbackUrl": "https://live.radyositesihazir.com:10997/stream?type=http&nocache=99881",
+    "fallbackUrl": "https://live.radyositesihazir.com:10997/;",
     "url": "https://live.radyositesihazir.com:10997/",
     "url_resolved": "https://live.radyositesihazir.com:10997/",
     "homepage": "https://www.damarturkfm.com/",
@@ -564,7 +614,11 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Arabesk",
-    "categoryGroupId": "arabesk"
+    "categoryGroupId": "arabesk",
+    "fallbackUrls": [
+      "https://live.radyositesihazir.com:10997/;",
+      "https://live.radyositesihazir.com:10997/stream.nsv"
+    ]
   },
   {
     "stationuuid": "2815bbc7-2cbf-11e8-91bf-52543be04c81",
@@ -597,7 +651,7 @@
     "name": "dinamo.fm deep",
     "playUrl": "http://channels.dinamo.fm/deep-mp3",
     "streamUrl": "http://channels.dinamo.fm/deep-mp3",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://channels.dinamo.fm/deep-mp3",
     "url": "http://channels.dinamo.fm/deep-mp3",
     "url_resolved": "http://channels.dinamo.fm/deep-mp3",
     "homepage": "http://www.dinamo.fm/",
@@ -616,7 +670,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "https://channels.dinamo.fm/deep-mp3"
+    ]
   },
   {
     "stationuuid": "6f3d3422-9998-4079-8e1a-7d23cef150ea",
@@ -649,7 +706,7 @@
     "name": "Habertürk Radyo",
     "playUrl": "https://haberturkradyo.radyotvonline.net/haberturkradyo",
     "streamUrl": "https://haberturkradyo.radyotvonline.net/haberturkradyo",
-    "fallbackUrl": null,
+    "fallbackUrl": "http://haberturkradyo.radyotvonline.net/haberturkradyo",
     "url": "https://haberturkradyo.radyotvonline.net/haberturkradyo",
     "url_resolved": "https://haberturkradyo.radyotvonline.net/haberturkradyo",
     "homepage": "https://www.haberturkradyo.com.tr/",
@@ -668,7 +725,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Haber & Spor",
-    "categoryGroupId": "haber_spor"
+    "categoryGroupId": "haber_spor",
+    "fallbackUrls": [
+      "http://haberturkradyo.radyotvonline.net/haberturkradyo"
+    ]
   },
   {
     "stationuuid": "960c341d-0601-11e8-ae97-52543be04c81",
@@ -694,7 +754,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Haber & Spor",
-    "categoryGroupId": "haber_spor"
+    "categoryGroupId": "haber_spor",
+    "fallbackUrls": [
+      "http://ntvrdwmp.radyotvonline.com/"
+    ]
   },
   {
     "stationuuid": "ff3b8372-1f59-4b18-a4fc-2240b8ab5417",
@@ -751,11 +814,11 @@
   {
     "stationuuid": "ccfd28c8-9f0a-11e9-a787-52543be04c81",
     "name": "Borusan Klasik",
-    "playUrl": "http://27783.live.streamtheworld.com:3690/BORUSAN_KLASIKAAC_SC",
-    "streamUrl": "http://27783.live.streamtheworld.com:3690/BORUSAN_KLASIKAAC_SC",
+    "playUrl": "http://23543.live.streamtheworld.com/BORUSAN_KLASIKAAC_SC",
+    "streamUrl": "http://23543.live.streamtheworld.com/BORUSAN_KLASIKAAC_SC",
     "fallbackUrl": null,
-    "url": "http://27783.live.streamtheworld.com:3690/BORUSAN_KLASIKAAC_SC",
-    "url_resolved": "http://27783.live.streamtheworld.com:3690/BORUSAN_KLASIKAAC_SC",
+    "url": "http://23543.live.streamtheworld.com/BORUSAN_KLASIKAAC_SC",
+    "url_resolved": "http://23543.live.streamtheworld.com/BORUSAN_KLASIKAAC_SC",
     "homepage": "https://karnaval.com/radyolar/borusanklasik",
     "favicon": "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=300&q=80",
     "tags": "Dans, Caz & Klasik, Klasik / Enstrümantal",
@@ -767,12 +830,13 @@
     "state": "Türkiye",
     "language": "turkish",
     "votes": 44880,
-    "codec": "AAC+",
+    "codec": "AAC",
     "bitrate": 64,
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "hls": false
   },
   {
     "stationuuid": "a4a06619-c8fc-43aa-b574-48b350b5e213",
@@ -824,14 +888,17 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Yabancı Pop",
-    "categoryGroupId": "yabanci_pop"
+    "categoryGroupId": "yabanci_pop",
+    "fallbackUrls": [
+      "http://voyagewmp.radyotvonline.com/"
+    ]
   },
   {
     "stationuuid": "354ffe25-8a45-4534-888b-c900054c1ba7",
     "name": "JoyTürk Rock",
     "playUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC?/",
     "streamUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC?/",
-    "fallbackUrl": "http://21633.live.streamtheworld.com/JOYTURK_ROCK128AAC.aac?/;stream.mp3;http://23613.live.streamtheworld.com/JOYTURK_ROCK128AAC.aac",
+    "fallbackUrl": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC",
     "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC?/",
     "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC?/",
     "homepage": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC?/",
@@ -850,14 +917,18 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Rock & Rap",
-    "categoryGroupId": "rock_rap"
+    "categoryGroupId": "rock_rap",
+    "fallbackUrls": [
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC",
+      "http://21633.live.streamtheworld.com/JOYTURK_ROCK128AAC.aac?/;stream.mp3"
+    ]
   },
   {
     "stationuuid": "e97c64f6-04c9-4268-a18f-e77fd6ce1416",
     "name": "Aşk FM",
     "playUrl": "http://yayin.asymedya.com:8020/;",
     "streamUrl": "http://yayin.asymedya.com:8020/;",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://stream.netradyom.com/radio/8000/radio.mp3",
     "url": "http://yayin.asymedya.com:8020/;",
     "url_resolved": "http://yayin.asymedya.com:8020/;",
     "homepage": "https://askfm.com.tr/",
@@ -876,7 +947,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Arabesk",
-    "categoryGroupId": "arabesk"
+    "categoryGroupId": "arabesk",
+    "fallbackUrls": [
+      "https://stream.netradyom.com/radio/8000/radio.mp3"
+    ]
   },
   {
     "stationuuid": "b3e6320b-0ffc-4d4e-a999-2467897b17e6",
@@ -909,7 +983,7 @@
     "name": "TRT Türkü",
     "playUrl": "https://rd-trtturku.medya.trt.com.tr/master_128.m3u8",
     "streamUrl": "https://rd-trtturku.medya.trt.com.tr/master_128.m3u8",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://rd-trtturku.medya.trt.com.tr/master.m3u8",
     "url": "https://rd-trtturku.medya.trt.com.tr/master_128.m3u8",
     "url_resolved": "https://rd-trtturku.medya.trt.com.tr/master_128.m3u8",
     "homepage": "https://www.trtdinle.com/channel/trt-turku-turk-halk-muzigi",
@@ -928,14 +1002,17 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Halk & Yöresel",
-    "categoryGroupId": "halk_yoresel"
+    "categoryGroupId": "halk_yoresel",
+    "fallbackUrls": [
+      "https://rd-trtturku.medya.trt.com.tr/master.m3u8"
+    ]
   },
   {
     "stationuuid": "8b4be047-aeac-4ccf-8eb5-35bc2f9740df",
     "name": "Türkü Radyo",
     "playUrl": "http://radyo.turkuradyo.net:4591/turkuradyo",
     "streamUrl": "http://radyo.turkuradyo.net:4591/turkuradyo",
-    "fallbackUrl": "https://eu8.fastcast4u.com/proxy/ugur4129?mp=/1",
+    "fallbackUrl": "https://yayin.turkhosted.com/4591/stream",
     "url": "http://radyo.turkuradyo.net:4591/turkuradyo",
     "url_resolved": "http://radyo.turkuradyo.net:4591/turkuradyo",
     "homepage": "",
@@ -954,7 +1031,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Halk & Yöresel",
-    "categoryGroupId": "halk_yoresel"
+    "categoryGroupId": "halk_yoresel",
+    "fallbackUrls": [
+      "https://yayin.turkhosted.com/4591/stream"
+    ]
   },
   {
     "stationuuid": "360028f5-46ba-11ea-a860-52543be04c81",
@@ -1039,7 +1119,7 @@
     "name": "Baba Radyo",
     "playUrl": "http://46.20.7.116/",
     "streamUrl": "http://46.20.7.116/",
-    "fallbackUrl": null,
+    "fallbackUrl": "http://46.20.7.116:80/;",
     "url": "http://46.20.7.116/",
     "url_resolved": "http://46.20.7.116/",
     "homepage": "",
@@ -1058,7 +1138,11 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Arabesk",
-    "categoryGroupId": "arabesk"
+    "categoryGroupId": "arabesk",
+    "fallbackUrls": [
+      "http://46.20.7.116:80/;",
+      "http://46.20.7.116/babaradyoaac"
+    ]
   },
   {
     "stationuuid": "9626456e-0601-11e8-ae97-52543be04c81",
@@ -1091,7 +1175,7 @@
     "name": "GENÇ KRAL FM",
     "playUrl": "https://anadolu.liderhost.com.tr:10853/;",
     "streamUrl": "https://anadolu.liderhost.com.tr:10853/;",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://anadolu.liderhost.com.tr/8090/stream:8090/stream",
     "url": "https://anadolu.liderhost.com.tr:10853/;",
     "url_resolved": "https://anadolu.liderhost.com.tr:10853/;",
     "homepage": "https://anadolu.liderhost.com.tr:10853/;",
@@ -1110,7 +1194,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
-    "categoryGroupId": "turkce_pop"
+    "categoryGroupId": "turkce_pop",
+    "fallbackUrls": [
+      "https://anadolu.liderhost.com.tr/8090/stream:8090/stream"
+    ]
   },
   {
     "stationuuid": "7ab25d55-40ef-4dcc-8e85-1dd99650d830",
@@ -1214,7 +1301,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Dini",
-    "categoryGroupId": "dini"
+    "categoryGroupId": "dini",
+    "fallbackUrls": [
+      "https://yayin2.canliyayin.org:10910/stream?"
+    ]
   },
   {
     "stationuuid": "d6a8ae1d-75fc-490f-a9fe-4fcaacaf9ba6",
@@ -1273,7 +1363,7 @@
     "name": "Radyo Fıtrat",
     "playUrl": "http://radyofitrat.radyotvonline.net/",
     "streamUrl": "http://radyofitrat.radyotvonline.net/",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://radyofitrat.radyotvonline.net/",
     "url": "http://radyofitrat.radyotvonline.net/",
     "url_resolved": "http://radyofitrat.radyotvonline.net/",
     "homepage": "http://www.radyofitrat.com/",
@@ -1292,14 +1382,17 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dini",
-    "categoryGroupId": "dini"
+    "categoryGroupId": "dini",
+    "fallbackUrls": [
+      "https://radyofitrat.radyotvonline.net/"
+    ]
   },
   {
     "stationuuid": "3f3b3c42-3b2b-4384-a12a-bd14acd51461",
     "name": "dinamo.fm fluent",
     "playUrl": "http://channels.dinamo.fm/fluent-mp3",
     "streamUrl": "http://channels.dinamo.fm/fluent-mp3",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://channels.dinamo.fm/fluent-mp3",
     "url": "http://channels.dinamo.fm/fluent-mp3",
     "url_resolved": "http://channels.dinamo.fm/fluent-mp3",
     "homepage": "http://www.dinamo.fm/",
@@ -1318,14 +1411,17 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "https://channels.dinamo.fm/fluent-mp3"
+    ]
   },
   {
     "stationuuid": "7f29690c-2cc0-11e8-91bf-52543be04c81",
     "name": "dinamo.fm locodyno",
     "playUrl": "http://channels.dinamo.fm/locodyno-mp3",
     "streamUrl": "http://channels.dinamo.fm/locodyno-mp3",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://channels.dinamo.fm/locodyno-mp3",
     "url": "http://channels.dinamo.fm/locodyno-mp3",
     "url_resolved": "http://channels.dinamo.fm/locodyno-mp3",
     "homepage": "http://www.dinamo.fm/",
@@ -1344,14 +1440,17 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "https://channels.dinamo.fm/locodyno-mp3"
+    ]
   },
   {
     "stationuuid": "ce11fd33-2cbf-11e8-91bf-52543be04c81",
     "name": "dinamo.fm smog",
     "playUrl": "http://channels.dinamo.fm/smog-mp3",
     "streamUrl": "http://channels.dinamo.fm/smog-mp3",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://channels.dinamo.fm/smog-mp3",
     "url": "http://channels.dinamo.fm/smog-mp3",
     "url_resolved": "http://channels.dinamo.fm/smog-mp3",
     "homepage": "http://www.dinamo.fm/",
@@ -1370,7 +1469,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "https://channels.dinamo.fm/smog-mp3"
+    ]
   },
   {
     "stationuuid": "f0be7682-2aab-45b6-b66a-d4380897a6bc",
@@ -1455,7 +1557,7 @@
     "name": "Power Dance",
     "playUrl": "https://listen.powerapp.com.tr/powerdance/mpeg/icecast.audio",
     "streamUrl": "https://listen.powerapp.com.tr/powerdance/mpeg/icecast.audio",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://listen.powerapp.com.tr/powerdance/abr/playlist.m3u8",
     "url": "https://listen.powerapp.com.tr/powerdance/mpeg/icecast.audio",
     "url_resolved": "https://listen.powerapp.com.tr/powerdance/mpeg/icecast.audio",
     "homepage": "http://www.powerfm.com.tr/",
@@ -1474,7 +1576,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "https://listen.powerapp.com.tr/powerdance/abr/playlist.m3u8"
+    ]
   },
   {
     "stationuuid": "3951ff60-8bd1-11e9-ad01-52543be04c81",
@@ -1585,7 +1690,7 @@
     "name": "Sezen Radyo",
     "playUrl": "http://radyo1.radyo-dinle.tc:8038/",
     "streamUrl": "http://radyo1.radyo-dinle.tc:8038/",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://radyo1.radyo-dinle.tc:7018/;",
     "url": "http://radyo1.radyo-dinle.tc:8038/",
     "url_resolved": "http://radyo1.radyo-dinle.tc:8038/",
     "homepage": "https://www.sezenradyo.com/",
@@ -1604,7 +1709,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "https://radyo1.radyo-dinle.tc:7018/;"
+    ]
   },
   {
     "stationuuid": "238b318c-0d7d-4f3b-98e6-b9f29bac7888",
@@ -1663,7 +1771,7 @@
     "name": "HAYATMİX",
     "playUrl": "https://hayatmix.yayin.com.tr/mp3",
     "streamUrl": "https://hayatmix.yayin.com.tr/mp3",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://hayatmix.net/stream",
     "url": "https://hayatmix.yayin.com.tr/mp3",
     "url_resolved": "https://hayatmix.yayin.com.tr/mp3",
     "homepage": "",
@@ -1682,7 +1790,11 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "fallbackUrls": [
+      "https://hayatmix.net/stream",
+      "http://hayatmix.net/yayin.mp3/"
+    ]
   },
   {
     "stationuuid": "a42161db-0b63-4c66-8980-51208450d8dc",
@@ -1871,7 +1983,7 @@
     "name": "Apaçık Radyo",
     "playUrl": "http://stream.34bit.net/ar.aac",
     "streamUrl": "http://stream.34bit.net/ar.aac",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://stream.34bit.net/ar.aac",
     "url": "http://stream.34bit.net/ar.aac",
     "url_resolved": "http://stream.34bit.net/ar.aac",
     "homepage": "http://www.apacikradyo.com.tr/",
@@ -1890,7 +2002,11 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Haber & Spor",
-    "categoryGroupId": "haber_spor"
+    "categoryGroupId": "haber_spor",
+    "fallbackUrls": [
+      "https://stream.34bit.net/ar.aac",
+      "http://stream.34bit.net/ar.mp3"
+    ]
   },
   {
     "stationuuid": "3be05f55-f76e-4388-a769-c3c202910338",
@@ -1916,7 +2032,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "fallbackUrls": [
+      "https://gece.radioca.st/"
+    ]
   },
   {
     "stationuuid": "0377dd73-ac4e-4ab4-88ae-ac81c70676be",
@@ -1942,16 +2061,19 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "fallbackUrls": [
+      "https://kiyi.radioca.st/"
+    ]
   },
   {
     "stationuuid": "c1b41b98-7a4a-4b2f-8d68-3322fdd428e1",
     "name": "Kıyı Türkçe",
-    "playUrl": "https://kiyiturk.radioca.st/stream",
-    "streamUrl": "https://kiyiturk.radioca.st/stream",
-    "fallbackUrl": "https://kiyiturk.radioca.st/",
-    "url": "https://kiyiturk.radioca.st/stream",
-    "url_resolved": "https://kiyiturk.radioca.st/stream",
+    "playUrl": "https://kiyiturk.radioca.st/",
+    "streamUrl": "https://kiyiturk.radioca.st/",
+    "fallbackUrl": null,
+    "url": "https://kiyiturk.radioca.st/",
+    "url_resolved": "https://kiyiturk.radioca.st/",
     "homepage": "https://kiyimuzik.com/",
     "favicon": "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fkiyimuzik.com%2Fwp-content%2Fuploads%2F2019%2F07%2Fkiyi_radyo_logo.png&f=1&nofb=1&ipt=423a3e527aca8329cc1b4cce32694ac0cfa31811f92db41e100b719b331b0590",
     "tags": "Türkçe Pop",
@@ -1968,7 +2090,8 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Türkçe Pop",
-    "categoryGroupId": "turkce_pop"
+    "categoryGroupId": "turkce_pop",
+    "hls": false
   },
   {
     "stationuuid": "78a6ca57-471d-4b78-8c13-c5e2ef5f4c8e",
@@ -2020,7 +2143,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Rock & Rap",
-    "categoryGroupId": "rock_rap"
+    "categoryGroupId": "rock_rap",
+    "fallbackUrls": [
+      "https://kiyi.radioca.st/"
+    ]
   },
   {
     "stationuuid": "255fb3fd-103a-475a-80e1-c55c6ada09ef",
@@ -2072,14 +2198,17 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Dans, Caz & Klasik",
-    "categoryGroupId": "dans_caz_klasik"
+    "categoryGroupId": "dans_caz_klasik",
+    "fallbackUrls": [
+      "http://caz.radioca.st/"
+    ]
   },
   {
     "stationuuid": "24a3740f-4a8e-46e5-8b39-c8b4a2730ded",
     "name": "Retro Türk",
     "playUrl": "http://23543.live.streamtheworld.com/RETROTURKAAC_SC",
     "streamUrl": "http://23543.live.streamtheworld.com/RETROTURKAAC_SC",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://23543.live.streamtheworld.com/RETROTURKAAC_SC",
     "url": "http://23543.live.streamtheworld.com/RETROTURKAAC_SC",
     "url_resolved": "http://23543.live.streamtheworld.com/RETROTURKAAC_SC",
     "homepage": "https://www.karnaval.com/",
@@ -2098,7 +2227,11 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Nostalji & TSM",
-    "categoryGroupId": "nostalji_tsm"
+    "categoryGroupId": "nostalji_tsm",
+    "fallbackUrls": [
+      "https://23543.live.streamtheworld.com/RETROTURKAAC_SC",
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/RETROTURK128AAC.aac"
+    ]
   },
   {
     "stationuuid": "afb22103-298e-4407-bc40-6a16cbb50465",
@@ -2207,11 +2340,11 @@
   {
     "stationuuid": "6f5d171b-91a2-4fce-81ff-b7581b7bde32",
     "name": "X Radio",
-    "playUrl": "http://yayin.radyomadyo.com:8770/",
-    "streamUrl": "http://yayin.radyomadyo.com:8770/",
-    "fallbackUrl": null,
-    "url": "http://yayin.radyomadyo.com:8770/",
-    "url_resolved": "http://yayin.radyomadyo.com:8770/",
+    "playUrl": "https://stream.xradio.com.tr:8770/stream",
+    "streamUrl": "https://stream.xradio.com.tr:8770/stream",
+    "fallbackUrl": "http://stream.xradio.com.tr:8770/",
+    "url": "https://stream.xradio.com.tr:8770/stream",
+    "url_resolved": "https://stream.xradio.com.tr:8770/stream",
     "homepage": "https://xradio.com.tr/",
     "favicon": "https://xradio.com.tr/favicon.ico",
     "tags": "Yabancı Pop, Yabancı Pop / Hit",
@@ -2223,12 +2356,16 @@
     "state": "Türkiye",
     "language": "turkish",
     "votes": 24250,
-    "codec": "AAC+",
+    "codec": "AAC",
     "bitrate": 128,
-    "isHttps": false,
+    "isHttps": true,
     "requiresProxy": true,
     "categoryGroup": "Yabancı Pop",
-    "categoryGroupId": "yabanci_pop"
+    "categoryGroupId": "yabanci_pop",
+    "fallbackUrls": [
+      "http://stream.xradio.com.tr:8770/"
+    ],
+    "hls": false
   },
   {
     "stationuuid": "8e09058e-0731-42c6-b9c9-0a0eb3728522",
@@ -2391,7 +2528,7 @@
     "name": "KİSS LOVE RADYO TURKEY",
     "playUrl": "https://anadolu.liderhost.com.tr:10964/",
     "streamUrl": "https://anadolu.liderhost.com.tr:10964/",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://anadolu.liderhost.com.tr:10964/;",
     "url": "https://anadolu.liderhost.com.tr:10964/",
     "url_resolved": "https://anadolu.liderhost.com.tr:10964/",
     "homepage": "https://anadolu.liderhost.com.tr:10964/",
@@ -2410,14 +2547,17 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Slow",
-    "categoryGroupId": "slow"
+    "categoryGroupId": "slow",
+    "fallbackUrls": [
+      "https://anadolu.liderhost.com.tr:10964/;"
+    ]
   },
   {
     "stationuuid": "40ad551a-86df-4c4b-91d5-22aee0b6d57a",
     "name": "KİSS TÜRK SLOW",
     "playUrl": "http://dijimedya.radyotvonline.net/turkslow",
     "streamUrl": "http://dijimedya.radyotvonline.net/turkslow",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://dijimedya.radyotvonline.net/turkslow",
     "url": "http://dijimedya.radyotvonline.net/turkslow",
     "url_resolved": "http://dijimedya.radyotvonline.net/turkslow",
     "homepage": "http://dijimedya.radyotvonline.net/turkslow",
@@ -2436,7 +2576,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Slow",
-    "categoryGroupId": "slow"
+    "categoryGroupId": "slow",
+    "fallbackUrls": [
+      "https://dijimedya.radyotvonline.net/turkslow"
+    ]
   },
   {
     "stationuuid": "e2091ce6-2152-4fea-ac8b-45b19adda1c7",
@@ -2779,11 +2922,11 @@
   {
     "stationuuid": "306970f9-8063-481d-9f6b-00b99833d206",
     "name": "Radyo Banko",
-    "playUrl": "http://yayin.netradyom.com:9910/RADYOBANKO",
-    "streamUrl": "http://yayin.netradyom.com:9910/RADYOBANKO",
+    "playUrl": "https://stream.netradyom.com/listen/radyobanko/radio.mp3",
+    "streamUrl": "https://stream.netradyom.com/listen/radyobanko/radio.mp3",
     "fallbackUrl": null,
-    "url": "http://yayin.netradyom.com:9910/RADYOBANKO",
-    "url_resolved": "http://yayin.netradyom.com:9910/RADYOBANKO",
+    "url": "https://stream.netradyom.com/listen/radyobanko/radio.mp3",
+    "url_resolved": "https://stream.netradyom.com/listen/radyobanko/radio.mp3",
     "homepage": "http://radyobanko.com/",
     "favicon": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&q=80",
     "tags": "Halk & Yöresel, Karadeniz / Yöresel, Ankara",
@@ -2795,12 +2938,13 @@
     "state": "Ankara",
     "language": "turkish",
     "votes": 24030,
-    "codec": "AAC+",
+    "codec": "AAC",
     "bitrate": 32,
-    "isHttps": false,
+    "isHttps": true,
     "requiresProxy": true,
     "categoryGroup": "Halk & Yöresel",
-    "categoryGroupId": "halk_yoresel"
+    "categoryGroupId": "halk_yoresel",
+    "hls": false
   },
   {
     "stationuuid": "c83e6f0f-cfb3-48a1-9cb8-34d61645bd20",
@@ -2859,7 +3003,7 @@
     "name": "RADYO KOÇ",
     "playUrl": "https://stores.powerapp.com.tr/kocschool/mpeg/icecast.audio",
     "streamUrl": "https://stores.powerapp.com.tr/kocschool/mpeg/icecast.audio",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://listen.powerapp.com.tr/kocschool/mpeg/icecast.audio",
     "url": "https://stores.powerapp.com.tr/kocschool/mpeg/icecast.audio",
     "url_resolved": "https://stores.powerapp.com.tr/kocschool/mpeg/icecast.audio",
     "homepage": "https://stores.powerapp.com.tr/kocschool/mpeg/icecast.audio",
@@ -2878,7 +3022,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Halk & Yöresel",
-    "categoryGroupId": "halk_yoresel"
+    "categoryGroupId": "halk_yoresel",
+    "fallbackUrls": [
+      "https://listen.powerapp.com.tr/kocschool/mpeg/icecast.audio"
+    ]
   },
   {
     "stationuuid": "c9e14543-dbaf-4173-9d3a-68344f1a1776",
@@ -3008,7 +3155,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Dini",
-    "categoryGroupId": "dini"
+    "categoryGroupId": "dini",
+    "fallbackUrls": [
+      "https://sslyayin.netyayin.net:10962/320.mp3"
+    ]
   },
   {
     "stationuuid": "0b70b296-3335-4d7d-bb55-a60d2c4071b1",
@@ -3067,7 +3217,7 @@
     "name": "Bloomberg HT Radyo",
     "playUrl": "https://ciner-live.ercdn.net/bloombergradyo/bloombergradyo_1.m3u8",
     "streamUrl": "https://ciner-live.ercdn.net/bloombergradyo/bloombergradyo_1.m3u8",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://bloomberghtradyo.radyotvonline.net/bloomberghtradyo",
     "url": "https://ciner-live.ercdn.net/bloombergradyo/bloombergradyo_1.m3u8",
     "url_resolved": "https://ciner-live.ercdn.net/bloombergradyo/bloombergradyo_1.m3u8",
     "homepage": "",
@@ -3086,7 +3236,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Haber & Spor",
-    "categoryGroupId": "haber_spor"
+    "categoryGroupId": "haber_spor",
+    "fallbackUrls": [
+      "https://bloomberghtradyo.radyotvonline.net/bloomberghtradyo"
+    ]
   },
   {
     "stationuuid": "59e304ef-8fc2-4f9b-9731-9ef95dd19c6a",
@@ -3665,7 +3818,7 @@
     "name": "RADYO DURAK",
     "playUrl": "https://radyo.yayindakiler.com:8018/;",
     "streamUrl": "https://radyo.yayindakiler.com:8018/;",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://yayin.radyodurak.com:8016/stream",
     "url": "https://radyo.yayindakiler.com:8018/;",
     "url_resolved": "https://radyo.yayindakiler.com:8018/;",
     "homepage": "http://www.radyodurak.net/",
@@ -3684,14 +3837,17 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "fallbackUrls": [
+      "https://yayin.radyodurak.com:8016/stream"
+    ]
   },
   {
     "stationuuid": "f4b4718c-aca0-45dd-bdce-b104dbc0b657",
     "name": "Radyo Ekin",
     "playUrl": "https://yayin.turkhosted.com/6006/stream",
     "streamUrl": "https://yayin.turkhosted.com/6006/stream",
-    "fallbackUrl": null,
+    "fallbackUrl": "http://yayin.turkhosted.com:6006/",
     "url": "https://yayin.turkhosted.com/6006/stream",
     "url_resolved": "https://yayin.turkhosted.com/6006/stream",
     "homepage": "https://www.radyoekin.net/",
@@ -3710,14 +3866,17 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Halk & Yöresel",
-    "categoryGroupId": "halk_yoresel"
+    "categoryGroupId": "halk_yoresel",
+    "fallbackUrls": [
+      "http://yayin.turkhosted.com:6006/"
+    ]
   },
   {
     "stationuuid": "e211532e-a87f-42d9-907c-f2fa08898348",
     "name": "Radyo Megasite",
     "playUrl": "http://yayin.netradyom.com:7900/;stream.mp3",
     "streamUrl": "http://yayin.netradyom.com:7900/;stream.mp3",
-    "fallbackUrl": "https://stream.netradyom.com/listen/megasite/radio.mp3;http://mega.netradyom.com:7900/radio.mp3",
+    "fallbackUrl": "https://stream.netradyom.com/listen/megasite/radio.mp3",
     "url": "http://yayin.netradyom.com:7900/;stream.mp3",
     "url_resolved": "http://yayin.netradyom.com:7900/;stream.mp3",
     "homepage": "http://yayin.netradyom.com:7900/;stream.mp3",
@@ -3736,7 +3895,10 @@
     "isHttps": false,
     "requiresProxy": true,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "fallbackUrls": [
+      "https://stream.netradyom.com/listen/megasite/radio.mp3"
+    ]
   },
   {
     "stationuuid": "cddbc845-cd60-40ee-8962-fdefef7c7b48",
@@ -3821,7 +3983,7 @@
     "name": "Radyo Sinerji",
     "playUrl": "https://radio.guventechnology.com/9994/stream",
     "streamUrl": "https://radio.guventechnology.com/9994/stream",
-    "fallbackUrl": null,
+    "fallbackUrl": "https://radio.guventechnology.com:9994/;",
     "url": "https://radio.guventechnology.com/9994/stream",
     "url_resolved": "https://radio.guventechnology.com/9994/stream",
     "homepage": "https://www.radyosinerji.com/",
@@ -3840,7 +4002,10 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "fallbackUrls": [
+      "https://radio.guventechnology.com:9994/;"
+    ]
   },
   {
     "stationuuid": "22d9ea0f-9fcc-4a6c-9924-4396e3f51efd",
@@ -3949,11 +4114,11 @@
   {
     "stationuuid": "d4d626b7-5342-4a79-9d88-9d3620568e4a",
     "name": "Yeniköy FM",
-    "playUrl": "https://anadolu.liderhost.com.tr:10924/stream",
-    "streamUrl": "https://anadolu.liderhost.com.tr:10924/stream",
+    "playUrl": "https://anadolu.liderhost.com.tr:10924/;",
+    "streamUrl": "https://anadolu.liderhost.com.tr:10924/;",
     "fallbackUrl": null,
-    "url": "https://anadolu.liderhost.com.tr:10924/stream",
-    "url_resolved": "https://anadolu.liderhost.com.tr:10924/stream",
+    "url": "https://anadolu.liderhost.com.tr:10924/;",
+    "url_resolved": "https://anadolu.liderhost.com.tr:10924/;",
     "homepage": "https://www.yenikoyfm.com/",
     "favicon": "https://www.yenikoyfm.com/uploads/site/logo.png",
     "tags": "Yerel & Genel, Genel / Karışık",
@@ -3970,7 +4135,8 @@
     "isHttps": true,
     "requiresProxy": false,
     "categoryGroup": "Yerel & Genel",
-    "categoryGroupId": "yerel_genel"
+    "categoryGroupId": "yerel_genel",
+    "hls": false
   },
   {
     "stationuuid": "3fdf15a4-685f-422c-bfee-49af64f5dbd1",

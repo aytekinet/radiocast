@@ -1,21 +1,16 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import {
-  Play,
   RefreshCw,
   Mic,
   ArrowRight,
   AlertCircle,
-  Clock,
   ChevronRight,
 } from 'lucide-react';
 import { RadioStation, Playlist, PodcastShow, PodcastEpisode } from '../types';
 import { PlaybackStatus } from '../services/audioEngine';
 import { ALL_COUNTRIES } from '../constants/categories';
-import { getLocalCuratedPodcasts } from '../services/podcastApi';
-import { getAllPodcastProgress, PodcastProgressEntry } from '../services/storage';
+import { getLocalCuratedPodcasts, fetchRecentPodcastsFromApi } from '../services/podcastApi';
 import {
-  computePodcastProgress,
-  formatTimeMMSS,
   formatVerifiedDate,
   isGenericPlaceholderDescription,
 } from '../utils/formatters';
@@ -70,19 +65,26 @@ export const DiscoverView: React.FC<DiscoverViewProps> = React.memo(({
   onNavigateToRadios,
   onNavigateToPodcasts,
   onOpenPodcastShow,
-  onPlayPodcastEpisode,
   countryError,
   countryFetchedAt,
 }) => {
   const [showAll20, setShowAll20] = useState(false);
-  const [progressMap, setProgressMap] = useState<Record<string, PodcastProgressEntry>>(() =>
-    getAllPodcastProgress()
-  );
+  const [liveRecentPodcasts, setLiveRecentPodcasts] = useState<PodcastShow[] | null>(null);
 
   useEffect(() => {
-    const sync = () => setProgressMap(getAllPodcastProgress());
-    window.addEventListener('podcastProgressChanged', sync);
-    return () => window.removeEventListener('podcastProgressChanged', sync);
+    let active = true;
+    fetchRecentPodcastsFromApi(12)
+      .then((items) => {
+        if (active && items && items.length > 0) {
+          setLiveRecentPodcasts(items);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to local curated list
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const countryObj = useMemo(
@@ -112,39 +114,16 @@ export const DiscoverView: React.FC<DiscoverViewProps> = React.memo(({
 
   const visibleStations = showAll20 ? popularStations : popularStations.slice(0, 10);
 
-  // Verified local podcast catalog (no fake future dates!)
+  // Prefer fresh server podcasts from /api/podcasts/recent; fall back to local curated catalog offline
   const featuredPodcasts = useMemo(() => {
-    const list = getLocalCuratedPodcasts();
-    return [...list]
+    const source =
+      liveRecentPodcasts && liveRecentPodcasts.length > 0
+        ? liveRecentPodcasts
+        : getLocalCuratedPodcasts();
+    return [...source]
       .sort((a, b) => (b.releaseDateMillis || 0) - (a.releaseDateMillis || 0))
       .slice(0, 8);
-  }, []);
-
-  // Compact Continue Listening item for returning users
-  const resumeItem = useMemo(() => {
-    const entries = Object.entries(progressMap)
-      .filter(([, entry]) => {
-        if (!entry || !entry.episode || entry.completed) return false;
-        const p = computePodcastProgress({
-          savedSeconds: entry.timeSeconds,
-          mediaDurationSeconds: entry.durationSeconds,
-          episodeDurationSeconds: entry.episode.durationSeconds,
-          completed: entry.completed,
-        });
-        return p.hasProgress && p.savedSeconds > 10;
-      })
-      .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
-    if (!entries.length) return null;
-    const [, entry] = entries[0];
-    if (!entry.episode) return null;
-    const progress = computePodcastProgress({
-      savedSeconds: entry.timeSeconds,
-      mediaDurationSeconds: entry.durationSeconds,
-      episodeDurationSeconds: entry.episode.durationSeconds,
-      completed: entry.completed,
-    });
-    return { episode: entry.episode, progress };
-  }, [progressMap]);
+  }, [liveRecentPodcasts]);
 
   const updatedLabel = useMemo(() => {
     if (!countryFetchedAt || selectedCountry.toUpperCase() === 'TR') return '';
@@ -201,51 +180,6 @@ export const DiscoverView: React.FC<DiscoverViewProps> = React.memo(({
           )}
         </div>
       </div>
-
-      {/* Single compact Continue Listening row for returning users */}
-      {resumeItem && onPlayPodcastEpisode && (
-        <section
-          aria-label="Kaldığın yerden devam et"
-          className="border-y border-[var(--border-subtle)] py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            {resumeItem.episode.coverUrl ? (
-              <img
-                src={resumeItem.episode.coverUrl}
-                alt=""
-                className="w-11 h-11 rounded-md object-cover border border-[var(--border-subtle)] shrink-0"
-              />
-            ) : (
-              <span className="w-11 h-11 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center shrink-0">
-                <Mic className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
-              </span>
-            )}
-            <div className="min-w-0">
-              <div className="text-[12px] font-medium text-[var(--accent)] flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
-                <span>Kaldığın yerden devam et</span>
-              </div>
-              <div className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
-                {resumeItem.episode.title}
-              </div>
-              <div className="text-[13px] text-[var(--text-secondary)] tnum">
-                {resumeItem.progress.isValidDuration && resumeItem.progress.pct !== null
-                  ? `${formatTimeMMSS(resumeItem.progress.savedSeconds)} / ${formatTimeMMSS(resumeItem.progress.durationSeconds)} · %${resumeItem.progress.pct} · ${formatTimeMMSS(resumeItem.progress.remainingSeconds)} kalan`
-                  : formatTimeMMSS(resumeItem.progress.savedSeconds)}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onPlayPodcastEpisode(resumeItem.episode)}
-            className="h-10 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] text-[14px] font-semibold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer tnum"
-          >
-            <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
-            <span>Devam et · {formatTimeMMSS(resumeItem.progress.savedSeconds)}</span>
-          </button>
-        </section>
-      )}
 
       {/* Desktop Split Grid: Popular Stations Left, Recent Podcasts Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -325,7 +259,6 @@ export const DiscoverView: React.FC<DiscoverViewProps> = React.memo(({
                     <StationCard
                       key={sid || `${station.name}-${idx}`}
                       station={station}
-                      rank={idx + 1}
                       compact
                       isCurrentStation={Boolean(curId && curId === sid)}
                       isPlaying={isPlaying}

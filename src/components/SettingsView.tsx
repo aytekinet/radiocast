@@ -118,12 +118,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const handleResetWithConfirm = () => {
-    const isConfirmed = window.confirm(
-      'Tüm favoriler, çalma listeleri ve uygulama ayarlarınız sıfırlanacaktır. Bu işlemi onaylıyor musunuz?'
-    );
-    if (isConfirmed) {
-      onResetAllData();
-    }
+    onResetAllData();
   };
 
   return (
@@ -308,6 +303,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div
                 className={`w-4 h-4 rounded-md bg-white transition-transform ${
                   settings.lowDataMode ? 'translate-x-5' : 'translate-x-0.5'
+                }`}
+              />
+            </button>
+          </div>
+
+          <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                Araçta devam et
+              </div>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                Uygulama yeniden açıldığında son dinlenen radyoyu tek dokunuşla açma kısayolu sunar. Web tarayıcıları kapalı uygulamayı Bluetooth bağlantısında otomatik başlatamaz.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(settings.carResumeEnabled)}
+              onClick={() => onUpdateSettings({ carResumeEnabled: !settings.carResumeEnabled })}
+              className={`w-11 h-6 rounded-lg border p-0.5 transition-colors relative shrink-0 cursor-pointer ${
+                settings.carResumeEnabled
+                  ? 'bg-emerald-500 border-emerald-500'
+                  : 'bg-zinc-200 dark:bg-[#222226] border-zinc-300 dark:border-zinc-700'
+              }`}
+            >
+              <div
+                className={`w-4 h-4 rounded-md bg-white transition-transform ${
+                  settings.carResumeEnabled ? 'translate-x-5' : 'translate-x-0.5'
                 }`}
               />
             </button>

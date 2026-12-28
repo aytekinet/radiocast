@@ -429,7 +429,7 @@ async function runAutomaticStreamTests() {
     }
 
     // Verify format detection
-    const formatsDetected = candidates.map(c => c.isHls ? 'HLS' : (c.codec || 'MP3')).filter((v, idx, a) => a.indexOf(v) === idx).join(', ');
+    const formatsDetected = candidates.map(c => c.isHls ? 'HLS' : (c.audioCodec || 'MP3')).filter((v, idx, a) => a.indexOf(v) === idx).join(', ');
 
     console.log(`[PASS] #${i + 1} ${station.name} (${station.country}): ${candidates.length} aday, 1. tercih: [${firstCandidate.source}] ${firstCandidate.url.slice(0, 50)}... (Biçimler: ${formatsDetected})`);
     passedStations++;

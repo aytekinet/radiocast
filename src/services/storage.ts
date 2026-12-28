@@ -171,6 +171,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lowDataMode: false,
   defaultCountry: 'TR',
   autoPlayLastStation: false,
+  carResumeEnabled: false,
   volume: 0.8,
   locale: 'tr',
   podcastAutoNext: true,

@@ -1,8 +1,38 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, AlertCircle, ChevronRight } from 'lucide-react';
+import {
+  RefreshCw,
+  AlertCircle,
+  Search,
+  X,
+  Sparkles,
+  Music,
+  Newspaper,
+  Trophy,
+  Flame,
+  Heart,
+  Globe,
+  Compass,
+  Disc,
+  Guitar,
+  Mic,
+  Zap,
+  Music2,
+  Sun,
+  Radio,
+  GraduationCap,
+  Smile,
+  MapPin,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { RadioStation, Playlist } from '../types';
 import { PlaybackStatus } from '../services/audioEngine';
-import { ALL_COUNTRIES, GENRE_CATEGORIES, getSubcategoriesForGroup } from '../constants/categories';
+import {
+  ALL_COUNTRIES,
+  RADIO_TILE_CATEGORIES,
+  matchesCategory,
+} from '../constants/categories';
+import { turkishMatchScore, normalizeTurkishText } from '../utils/turkishSearch';
 import { CountryPicker } from './CountryPicker';
 import { StationCard } from './StationCard';
 
@@ -29,6 +59,40 @@ interface CountriesViewProps {
   onRetryCountry?: () => void;
 }
 
+const CATEGORY_ICON_MAP: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
+  Sparkles,
+  Music,
+  Newspaper,
+  Trophy,
+  Flame,
+  Heart,
+  Globe,
+  Compass,
+  Disc,
+  Guitar,
+  Mic,
+  Zap,
+  Music2,
+  Piano: Music,
+  Sun,
+  Radio,
+  GraduationCap,
+  Smile,
+  MapPin,
+};
+
+function deduplicateStationsList(list: RadioStation[]): RadioStation[] {
+  const seen = new Set<string>();
+  const out: RadioStation[] = [];
+  for (const s of list) {
+    const key = (s.id || s.stationuuid || `${normalizeTurkishText(s.name)}__${s.url}`).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+  }
+  return out;
+}
+
 export const CountriesView: React.FC<CountriesViewProps> = ({
   selectedCountry,
   onSelectCountry,
@@ -51,41 +115,109 @@ export const CountriesView: React.FC<CountriesViewProps> = ({
   countryError,
   onRetryCountry,
 }) => {
-  const [expandedMainId, setExpandedMainId] = useState<string>('');
+  const [inlineQuery, setInlineQuery] = useState('');
+  const [showAllMobileCategories, setShowAllMobileCategories] = useState(false);
 
+  const countryCode = selectedCountry.toUpperCase();
   const countryObj = useMemo(
     () =>
-      ALL_COUNTRIES.find((c) => c.code === selectedCountry.toUpperCase()) || {
-        code: selectedCountry.toUpperCase(),
-        name: selectedCountry.toUpperCase(),
+      ALL_COUNTRIES.find((c) => c.code === countryCode) || {
+        code: countryCode,
+        name: countryCode,
       },
-    [selectedCountry]
+    [countryCode]
   );
 
-  // Strictly scope displayed list to selectedCountry — zero stale flash!
-  const scopedStations = useMemo(() => {
-    const cc = selectedCountry.toUpperCase();
-    return stations.filter((s) => (s.countrycode || s.countryCode || '').toUpperCase() === cc);
-  }, [stations, selectedCountry]);
+  // Deduplicated full station pool for the selected country (used for accurate category counts)
+  const countryPool = useMemo(() => {
+    const scoped = allStations.filter(
+      (s) => (s.countrycode || s.countryCode || '').toUpperCase() === countryCode
+    );
+    return deduplicateStationsList(scoped);
+  }, [allStations, countryCode]);
 
-  const mainCategories = useMemo(
-    () => GENRE_CATEGORIES.filter((c) => c.id !== 'all'),
-    []
+  // Accurate per-category counts (hide categories with 0 stations!)
+  const categoryTilesWithCounts = useMemo(() => {
+    return RADIO_TILE_CATEGORIES.map((tile) => ({
+      ...tile,
+      count: countryPool.filter((s) => matchesCategory(s, tile.id)).length,
+    })).filter((tile) => tile.count > 0);
+  }, [countryPool]);
+
+  const frequentTiles = useMemo(
+    () => categoryTilesWithCounts.filter((t) => t.frequent).slice(0, 6),
+    [categoryTilesWithCounts]
   );
 
-  const activeMain = useMemo(
-    () => mainCategories.find((m) => m.id === expandedMainId) || null,
-    [mainCategories, expandedMainId]
-  );
+  const hasExtraCategories = categoryTilesWithCounts.length > frequentTiles.length;
 
-  const activeSubCategories = useMemo(
-    () => (activeMain ? getSubcategoriesForGroup(activeMain.id) : []),
-    [activeMain]
-  );
+  // Strictly scoped list filtered by category (from parent) + inline query
+  const displayedStations = useMemo(() => {
+    const scoped = deduplicateStationsList(
+      stations.filter((s) => (s.countrycode || s.countryCode || '').toUpperCase() === countryCode)
+    );
+    const q = inlineQuery.trim();
+    if (!q) return scoped;
+    return scoped
+      .map((station) => ({
+        station,
+        score: turkishMatchScore(station.name, q),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (b.station.votes || 0) - (a.station.votes || 0);
+      })
+      .map((x) => x.station);
+  }, [stations, countryCode, inlineQuery]);
+
+  const activeCategoryLabel = useMemo(() => {
+    if (!selectedCategory || selectedCategory === 'all') return '';
+    return RADIO_TILE_CATEGORIES.find((t) => t.id === selectedCategory)?.label || '';
+  }, [selectedCategory]);
+
+  const renderTileButton = (tile: (typeof categoryTilesWithCounts)[number]) => {
+    const Icon = CATEGORY_ICON_MAP[tile.iconName] || Radio;
+    const isActive = selectedCategory === tile.id;
+    return (
+      <button
+        key={tile.id}
+        type="button"
+        onClick={() => {
+          setSelectedCategory(isActive ? '' : tile.id);
+        }}
+        aria-pressed={isActive}
+        className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-colors cursor-pointer min-h-[48px] ${
+          isActive
+            ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
+            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+        }`}
+      >
+        <Icon
+          className={`w-4 h-4 shrink-0 ${
+            isActive ? 'text-[var(--accent-contrast)]' : 'text-[var(--accent)]'
+          }`}
+          strokeWidth={1.5}
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-semibold leading-tight truncate">
+            {tile.label}
+          </span>
+          <span
+            className={`block text-[11px] tnum leading-tight mt-0.5 ${
+              isActive ? 'text-[var(--accent-contrast)]/80' : 'text-[var(--text-muted)]'
+            }`}
+          >
+            {tile.count} istasyon
+          </span>
+        </span>
+      </button>
+    );
+  };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      {/* Header row with unified searchable CountryPicker */}
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header row with single CountryPicker (DesktopHeader hides its picker on Radios) */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[var(--text-primary)]">
@@ -93,106 +225,101 @@ export const CountriesView: React.FC<CountriesViewProps> = ({
           </h1>
           <p className="text-[14px] text-[var(--text-secondary)]">
             {countryObj.name} ({countryObj.code})
-            {!isLoading && !countryError ? ` · ${scopedStations.length} istasyon` : ''}
+            {!isLoading && !countryError ? (
+              <>
+                {' · '}
+                <span className="tnum">{displayedStations.length}</span> istasyon
+              </>
+            ) : (
+              ''
+            )}
           </p>
         </div>
 
         <CountryPicker
           selectedCountry={selectedCountry}
           onSelectCountry={(code) => {
-            setExpandedMainId('');
+            setInlineQuery('');
+            setShowAllMobileCategories(false);
             setSelectedCategory('');
             onSelectCountry(code);
           }}
         />
       </div>
 
-      {/* Simple clean category navigation (only for TR where structured categories exist) */}
-      {selectedCountry.toUpperCase() === 'TR' && (
-        <div className="space-y-2 border-y border-[var(--border-subtle)] py-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                setExpandedMainId('');
-                setSelectedCategory('');
-              }}
-              className={`text-[14px] cursor-pointer pb-0.5 border-b-2 transition-colors ${
-                !selectedCategory
-                  ? 'border-[var(--accent)] text-[var(--accent)] font-semibold'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Tümü
-            </button>
-            {mainCategories.map((main) => {
-              const isOpen = expandedMainId === main.id;
-              const subs = getSubcategoriesForGroup(main.id);
-              return (
-                <button
-                  key={main.id}
-                  type="button"
-                  onClick={() => {
-                    if (isOpen) {
-                      setExpandedMainId('');
-                      setSelectedCategory('');
-                    } else {
-                      setExpandedMainId(main.id);
-                      if (subs.length === 1) {
-                        setSelectedCategory(subs[0].id);
-                      } else {
-                        setSelectedCategory(main.id);
-                      }
-                    }
-                  }}
-                  className={`text-[14px] cursor-pointer pb-0.5 border-b-2 transition-colors inline-flex items-center gap-1 ${
-                    isOpen
-                      ? 'border-[var(--accent)] text-[var(--accent)] font-semibold'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span>{main.name}</span>
-                  {subs.length > 1 && (
-                    <ChevronRight
-                      className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-90' : ''}`}
-                      strokeWidth={1.5}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+      {/* Inline station search within active country */}
+      <div className="relative max-w-md">
+        <Search
+          className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          strokeWidth={1.5}
+        />
+        <input
+          type="search"
+          value={inlineQuery}
+          onChange={(e) => setInlineQuery(e.target.value)}
+          placeholder={`${countryObj.name} içinde istasyon ara…`}
+          aria-label={`${countryObj.name} içinde istasyon ara`}
+          className="w-full h-10 pl-9 pr-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[14px] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] [&::-webkit-search-cancel-button]:hidden"
+        />
+        {inlineQuery && (
+          <button
+            type="button"
+            onClick={() => setInlineQuery('')}
+            aria-label="İstasyon aramasını temizle"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <X className="w-4 h-4" strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
 
-          {activeMain && activeSubCategories.length > 1 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
+      {/* Clean icon + label + accurate count category grid (hides empty categories) */}
+      {!isLoading && !countryError && categoryTilesWithCounts.length > 0 && (
+        <section aria-label="Radyo kategorileri" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[14px] font-semibold text-[var(--text-secondary)]">
+              {activeCategoryLabel ? `Kategori: ${activeCategoryLabel}` : 'Kategoriler'}
+            </h2>
+            {selectedCategory && selectedCategory !== 'all' && (
               <button
                 type="button"
-                onClick={() => setSelectedCategory(activeMain.id)}
-                className={`text-[13px] cursor-pointer ${
-                  selectedCategory === activeMain.id
-                    ? 'text-[var(--accent)] font-semibold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
+                onClick={() => setSelectedCategory('')}
+                className="text-[13px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
               >
-                Tüm {activeMain.name}
+                Tümüne dön
               </button>
-              {activeSubCategories.map((sub) => (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(sub.id)}
-                  className={`text-[13px] cursor-pointer ${
-                    selectedCategory === sub.id
-                      ? 'text-[var(--accent)] font-semibold'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {sub.name}
-                </button>
-              ))}
-            </div>
+            )}
+          </div>
+
+          {/* Mobile: 2-column grid with 6 frequent categories + toggle */}
+          <div className="grid grid-cols-2 gap-2 md:hidden">
+            {(showAllMobileCategories ? categoryTilesWithCounts : frequentTiles).map(renderTileButton)}
+          </div>
+          {hasExtraCategories && (
+            <button
+              type="button"
+              onClick={() => setShowAllMobileCategories((v) => !v)}
+              className="md:hidden w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[13px] font-semibold text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {showAllMobileCategories ? (
+                <>
+                  <span>Daha az kategori</span>
+                  <ChevronUp className="w-4 h-4" strokeWidth={1.5} />
+                </>
+              ) : (
+                <>
+                  <span>Tüm kategoriler ({categoryTilesWithCounts.length})</span>
+                  <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
+                </>
+              )}
+            </button>
           )}
-        </div>
+
+          {/* Desktop: 4–5 column grid showing all non-empty categories */}
+          <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+            {categoryTilesWithCounts.map(renderTileButton)}
+          </div>
+        </section>
       )}
 
       {/* Results list */}
@@ -223,28 +350,45 @@ export const CountriesView: React.FC<CountriesViewProps> = ({
             </div>
           ))}
         </div>
-      ) : scopedStations.length === 0 ? (
+      ) : displayedStations.length === 0 ? (
         <div className="py-12 text-center space-y-2 border-b border-[var(--border-subtle)]">
           <p className="text-[15px] font-medium text-[var(--text-primary)]">
-            {countryObj.name} için istasyon bulunamadı.
+            {inlineQuery.trim()
+              ? `“${inlineQuery.trim()}” ile eşleşen istasyon bulunamadı.`
+              : `${countryObj.name} için istasyon bulunamadı.`}
           </p>
           <p className="text-[13px] text-[var(--text-muted)]">
-            Başka bir kategori seçebilir veya yeniden deneyebilirsiniz.
+            {inlineQuery.trim()
+              ? 'Arama terimini değiştirip tekrar deneyebilirsiniz.'
+              : 'Başka bir kategori seçebilir veya yeniden deneyebilirsiniz.'}
           </p>
-          {onRetryCountry && (
+          {(inlineQuery.trim() || selectedCategory) ? (
             <button
               type="button"
-              onClick={onRetryCountry}
-              className="mt-2 h-10 px-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer"
+              onClick={() => {
+                setInlineQuery('');
+                setSelectedCategory('');
+              }}
+              className="mt-2 h-10 px-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[14px] font-semibold cursor-pointer"
             >
-              <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
-              <span>Tekrar dene</span>
+              Filtreleri temizle
             </button>
+          ) : (
+            onRetryCountry && (
+              <button
+                type="button"
+                onClick={onRetryCountry}
+                className="mt-2 h-10 px-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
+                <span>Tekrar dene</span>
+              </button>
+            )
           )}
         </div>
       ) : (
         <div>
-          {scopedStations.map((station, idx) => {
+          {displayedStations.map((station, idx) => {
             const sid = station.id || station.stationuuid;
             const curId = currentStation?.id || currentStation?.stationuuid;
             return (
@@ -255,7 +399,7 @@ export const CountriesView: React.FC<CountriesViewProps> = ({
                 isPlaying={isPlaying}
                 playbackStatus={playbackStatus}
                 isFavorite={favorites.some((f) => (f.id || f.stationuuid) === sid)}
-                onPlay={(st) => onPlayStation(st, scopedStations)}
+                onPlay={(st) => onPlayStation(st, displayedStations)}
                 onToggleFavorite={onToggleFavorite}
                 playlists={playlists}
                 onAddToPlaylist={onAddToPlaylist}
@@ -263,7 +407,7 @@ export const CountriesView: React.FC<CountriesViewProps> = ({
             );
           })}
 
-          {hasMore && allStations.length >= 25 && (
+          {hasMore && allStations.length >= 25 && !inlineQuery.trim() && (
             <div className="pt-6 text-center">
               <button
                 type="button"

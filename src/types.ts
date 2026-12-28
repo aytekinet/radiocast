@@ -5,6 +5,7 @@ export interface RadioStation {
   playUrl?: string;
   streamUrl?: string; // url_resolved || url
   fallbackUrl?: string | null;
+  fallbackUrls?: string[];
   url: string;
   url_resolved: string;
   homepage: string;
@@ -58,10 +59,23 @@ export interface AppSettings {
   lowDataMode: boolean;
   defaultCountry: string;
   autoPlayLastStation: boolean;
+  carResumeEnabled?: boolean;
   volume: number;
   locale?: 'tr' | 'en' | 'ru';
   podcastAutoNext?: boolean;
   clock24h?: boolean;
+}
+
+export type StreamTransport = 'hls' | 'progressive';
+
+export interface StreamCandidate {
+  url: string;
+  transport: StreamTransport;
+  audioCodec?: string;
+  source: 'cache' | 'resolved' | 'direct' | 'upgraded_https' | 'proxy' | 'fallback' | 'ondemand' | 'offline';
+  priority: number;
+  /** Backwards-compatible alias derived from transport === 'hls' */
+  isHls: boolean;
 }
 
 export interface RadioGroup {
@@ -76,6 +90,8 @@ export interface ReconnectState {
   attempt: number;
   maxAttempts: number;
   nextRetrySeconds: number;
+  waitingForOnline?: boolean;
+  exhausted?: boolean;
 }
 
 export interface SleepTimerState {

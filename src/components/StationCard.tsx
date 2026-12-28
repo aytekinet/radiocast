@@ -210,8 +210,9 @@ export const StationCard: React.FC<StationCardProps> = React.memo(({
 
         <button
           type="button"
+          tabIndex={-1}
+          aria-hidden="true"
           onClick={() => onPlay(station)}
-          aria-label={playAriaLabel}
           className={`w-10 h-10 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer border ${
             isLivePlaying
               ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'

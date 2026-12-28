@@ -23,6 +23,7 @@ export type PodcastFeedErrorCode =
 
 export interface PodcastEpisode {
   id: string;
+  guid?: string;
   showTitle?: string;
   title: string;
   description: string;
@@ -35,6 +36,9 @@ export interface PodcastEpisode {
 
 export interface PodcastFeedResponse {
   success: boolean;
+  notModified?: boolean;
+  etag?: string;
+  lastModified?: string;
   podcast: {
     id?: string;
     title: string;
@@ -303,18 +307,24 @@ export function parseRssXmlContent(xmlText: string, feedUrl: string): {
         epCover = item['itunes:image']['@_href'];
       }
 
-      const rawGuid = extractXmlTextValue(item.guid) || audioUrl;
+      const rawGuid = extractXmlTextValue(item.guid) || audioUrl.split('?')[0];
       const episodeId = `ep-${rawGuid.replace(/[^a-zA-Z0-9_-]/g, '').slice(-42) || idx}`;
+
+      // Reject absurd future timestamps (>48h ahead) from polluting recency sort
+      const maxFutureMs = Date.now() + 48 * 60 * 60 * 1000;
+      const safePubMillis = pubDateMillis > 0 && pubDateMillis <= maxFutureMs ? pubDateMillis : 0;
+      const safeFormattedDate = safePubMillis > 0 ? formattedDate : '';
 
       episodes.push({
         id: episodeId,
+        guid: rawGuid,
         showTitle: channelTitle,
         title,
         description,
         audioUrl,
         durationSeconds,
-        publishedDate: formattedDate,
-        pubDateMillis,
+        publishedDate: safeFormattedDate,
+        pubDateMillis: safePubMillis,
         coverUrl: epCover
       });
 
@@ -359,7 +369,10 @@ export function parseRssXmlContent(xmlText: string, feedUrl: string): {
   }
 }
 
-export async function fetchAndParsePodcastRss(feedUrl: string): Promise<PodcastFeedResponse> {
+export async function fetchAndParsePodcastRss(
+  feedUrl: string,
+  options: { etag?: string; lastModified?: string; timeoutMs?: number } = {}
+): Promise<PodcastFeedResponse> {
   const fetchStartTime = Date.now();
 
   if (!feedUrl || typeof feedUrl !== 'string') {
@@ -419,14 +432,18 @@ export async function fetchAndParsePodcastRss(feedUrl: string): Promise<PodcastF
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10_000);
+    const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 10_000);
+
+    const headers: Record<string, string> = {
+      'User-Agent': 'RadioCast/2.0 (+https://radiocast.app)',
+      'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*',
+      'Accept-Language': 'tr-TR,tr;q=0.9,en;q=0.7'
+    };
+    if (options.etag) headers['If-None-Match'] = options.etag;
+    if (options.lastModified) headers['If-Modified-Since'] = options.lastModified;
 
     const response = await fetch(trimmedUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*',
-        'Accept-Language': 'tr-TR,tr;q=0.9,en;q=0.7'
-      },
+      headers,
       signal: controller.signal,
       redirect: 'follow'
     });
@@ -435,6 +452,28 @@ export async function fetchAndParsePodcastRss(feedUrl: string): Promise<PodcastF
     const fetchDurationMs = Date.now() - fetchStartTime;
 
     const finalUrl = response.url || trimmedUrl;
+    const responseEtag = response.headers.get('etag') || undefined;
+    const responseLastModified = response.headers.get('last-modified') || undefined;
+
+    if (response.status === 304) {
+      return {
+        success: true,
+        notModified: true,
+        etag: responseEtag || options.etag,
+        lastModified: responseLastModified || options.lastModified,
+        podcast: null,
+        episodes: [],
+        count: 0,
+        diagnostics: {
+          fetchDurationMs,
+          parseDurationMs: 0,
+          totalItems: 0,
+          validAudioItems: 0,
+          parseFormat: 'unknown',
+          finalUrl
+        }
+      };
+    }
 
     if (!response.ok) {
       let errorCode: PodcastFeedErrorCode = 'FEED_HTTP_ERROR';
@@ -545,6 +584,8 @@ export async function fetchAndParsePodcastRss(feedUrl: string): Promise<PodcastF
 
     return {
       success: true,
+      etag: responseEtag,
+      lastModified: responseLastModified,
       podcast: parsed.podcast,
       episodes: parsed.episodes,
       count: parsed.episodes.length,

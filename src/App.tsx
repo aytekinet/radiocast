@@ -37,6 +37,7 @@ import {
   getStoredFavoriteEpisodes,
   toggleFavoritePodcastEpisode,
   addRecentCountry,
+  getRecentlyPlayed,
 } from './services/storage';
 import {
   parseHashState,
@@ -67,7 +68,7 @@ import { SearchResultsView } from './components/SearchResultsView';
 import { HistoryView } from './components/HistoryView';
 import { IOSInstallGuideModal } from './components/IOSInstallGuideModal';
 import { ListeningWrappedModal } from './components/ListeningWrappedModal';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, Radio, Play, X } from 'lucide-react';
 
 const LEGAL_ROUTES = [
   'copyright',
@@ -579,9 +580,21 @@ export default function App() {
   const [reconnectState, setReconnectState] = useState<ReconnectState>({
     isReconnecting: false,
     attempt: 0,
-    maxAttempts: 6,
+    maxAttempts: 5,
     nextRetrySeconds: 0,
   });
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [dismissedCarResume, setDismissedCarResume] = useState(false);
+
+  const lastPlayedRadio = useMemo(() => {
+    try {
+      const list = getRecentlyPlayed();
+      const found = list.find((item) => item.type === 'radio' && item.radioStation);
+      return found?.radioStation || null;
+    } catch {
+      return null;
+    }
+  }, []);
 
   const sleepOnEpisodeEndRef = useRef(sleepOnEpisodeEnd);
   sleepOnEpisodeEndRef.current = sleepOnEpisodeEnd;
@@ -752,6 +765,9 @@ export default function App() {
       onSleepTimerTick: (state) => {
         setSleepTimerSeconds(state.active ? state.remainingSeconds : null);
         setIsFadingOut(Boolean(state.isFadingOut));
+      },
+      onAutoplayBlockedChange: (blocked) => {
+        setAutoplayBlocked(blocked);
       },
     });
   }, [canGoNext, canGoPrevious, currentItem?.type, showToast]);
@@ -1261,6 +1277,55 @@ export default function App() {
             </div>
           )}
 
+          {/* One-tap Car Resume / Autoplay recovery shortcut (never autoplays unprompted) */}
+          {((settings.carResumeEnabled && !currentItem && lastPlayedRadio && !dismissedCarResume) ||
+            autoplayBlocked) && (
+            <div className="mb-6 p-3.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-[13px] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Radio className="w-4 h-4 text-[var(--accent)] shrink-0" strokeWidth={1.5} />
+                <div className="min-w-0">
+                  <span className="block font-semibold truncate">
+                    {autoplayBlocked
+                      ? 'Tarayıcı otomatik başlatmayı engelledi'
+                      : `Son dinlenen: ${lastPlayedRadio?.name || ''}`}
+                  </span>
+                  <span className="text-[12px] text-[var(--text-secondary)]">
+                    {autoplayBlocked
+                      ? 'Yayını başlatmak için aşağıdaki düğmeye dokunun.'
+                      : 'Tek dokunuşla devam edebilirsiniz.'}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (autoplayBlocked && currentItem) {
+                      audioEngine.resume();
+                    } else if (lastPlayedRadio) {
+                      handlePlayStation(lastPlayedRadio);
+                    }
+                    setDismissedCarResume(true);
+                  }}
+                  className="h-9 px-3.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" strokeWidth={1.5} />
+                  <span>Son radyoyu aç</span>
+                </button>
+                {!autoplayBlocked && (
+                  <button
+                    type="button"
+                    onClick={() => setDismissedCarResume(true)}
+                    aria-label="Kısayolu gizle"
+                    className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Dedicated Full Search Results View */}
           <div className={activeTab === 'search' ? 'block' : 'hidden'}>
             <SearchResultsView
@@ -1492,6 +1557,7 @@ export default function App() {
         onNavigateToPodcastShow={handleNavigateToPodcastShow}
         onOpenBigScreen={() => setIsBigScreenOpen(true)}
         reconnectState={reconnectState}
+        autoplayBlocked={autoplayBlocked}
         activeQueueLabel={activeQueueLabel}
       />
 
@@ -1549,7 +1615,7 @@ export default function App() {
         onSetEndOfEpisodeTimer={handleSetEndOfEpisodeTimer}
       />
 
-      {/* Big Screen Presentation Modal (secondary action) */}
+      {/* Car Mode / Big Screen Modal (secondary action) */}
       <BigScreenModal
         isOpen={isBigScreenOpen}
         onClose={() => setIsBigScreenOpen(false)}
@@ -1558,8 +1624,27 @@ export default function App() {
         volume={volume}
         isMuted={isMuted}
         onPlayPause={handlePlayPause}
+        onNext={canGoNext ? handleNext : undefined}
+        onPrevious={canGoPrevious ? handlePrevious : undefined}
+        isFavorite={
+          currentItem?.type === 'podcast' && currentItem.podcastEpisode
+            ? favoriteEpisodes.some((e) => e.id === currentItem.podcastEpisode?.id)
+            : currentStation
+            ? favorites.some(
+                (f) => (f.id || f.stationuuid) === (currentStation.id || currentStation.stationuuid)
+              )
+            : false
+        }
+        onToggleFavorite={() => {
+          if (currentItem?.type === 'podcast' && currentItem.podcastEpisode) {
+            handleToggleFavoriteEpisode(currentItem.podcastEpisode);
+          } else if (currentStation) {
+            handleToggleFavorite(currentStation);
+          }
+        }}
         onVolumeChange={handleVolumeChange}
         onToggleMute={handleToggleMute}
+        reconnectState={reconnectState}
         themePalette={settings.themePalette}
         clock24h={settings.clock24h ?? true}
       />

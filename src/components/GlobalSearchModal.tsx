@@ -15,7 +15,7 @@ interface GlobalSearchModalProps {
   onPlayStation: (station: RadioStation, queue?: RadioStation[]) => void;
   onPlayPodcastEpisode: (episode: PodcastEpisode) => void;
   onSelectCountry: (countryCode: string) => void;
-  onNavigateToSearch?: (query: string, type?: 'all' | 'radio' | 'podcast') => void;
+  onNavigateToSearch?: (query: string, type?: 'all' | 'radio' | 'podcast' | 'episode') => void;
 }
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({

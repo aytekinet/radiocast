@@ -69,6 +69,7 @@ export const ALL_TURKISH_STATIONS: RadioStation[] = (allTurkishStationsJson as R
         streamUrl: s.streamUrl || s.playUrl || verified.streamUrl || verified.playUrl,
         url_resolved: s.url_resolved || verified.url_resolved || verified.playUrl,
         fallbackUrl: s.fallbackUrl || verified.fallbackUrl,
+        fallbackUrls: (s.fallbackUrls && s.fallbackUrls.length > 0) ? s.fallbackUrls : verified.fallbackUrls,
         favicon: verified.favicon || s.favicon,
         mainCategory: s.mainCategory || verified.mainCategory,
         categoryGroup: s.categoryGroup || verified.categoryGroup,
@@ -146,8 +147,7 @@ const VERIFIED_STATION_STREAM_MAP: Record<string, string[]> = {
     'https://dygedge2.radyotvonline.net/ntvradyo/playlist.m3u8'
   ],
   slowturk: [
-    'https://radyo.duhnet.tv/ak_dtvh_slowturk',
-    'https://radyo.duhnet.tv/slowturk'
+    'https://stream.radyotvonline.net/hls/play/slowturk.m3u8'
   ],
   radyoseymen: [
     'https://yayin.radyoseymen.com.tr:1070/stream'
@@ -173,12 +173,11 @@ const VERIFIED_STATION_STREAM_MAP: Record<string, string[]> = {
     'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_ITUNES.mp3'
   ],
   powerfm: [
-    'https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8',
-    'https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8'
+    'https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio'
   ],
   radyod: [
-    'https://ssldyg.radyotvonline.com/radyod/radyod.stream/playlist.m3u8',
-    'https://moondigitaledge.radyotvonline.net/radyod/playlist.m3u8'
+    'https://moondigitaledge2.radyotvonline.net/radyod/playlist.m3u8',
+    'https://radyo.duhnet.tv/radyod'
   ],
   radyo45lik: [
     'https://stream.radyo45lik.com:4545/'
@@ -193,7 +192,7 @@ export function getCandidateUrlsForStation(station: RadioStation): string[] {
   const add = (u?: string | null) => {
     if (u && typeof u === 'string') {
       const trimmed = u.trim();
-      if (trimmed && !urls.includes(trimmed)) {
+      if (trimmed && !/chat_sound\.mp3|embed\.tawk\.to/i.test(trimmed) && !urls.includes(trimmed)) {
         urls.push(trimmed);
       }
     }
@@ -210,12 +209,14 @@ export function getCandidateUrlsForStation(station: RadioStation): string[] {
   }
 
   // 2. Collect candidate URLs from station object
+  const splitFb = (station.fallbackUrl || '').split(/;(?=https?:\/\/)/i).map((x) => x.trim()).filter(Boolean);
   const allCandidates = [
     station.url_resolved,
     station.playUrl,
     station.streamUrl,
     station.url,
-    station.fallbackUrl
+    ...(Array.isArray(station.fallbackUrls) ? station.fallbackUrls : []),
+    ...splitFb
   ];
 
   if (isHttpsPage) {

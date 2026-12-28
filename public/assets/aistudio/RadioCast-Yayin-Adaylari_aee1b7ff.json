@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-28",
+  "build": "index-CDcVRVaI.js",
+  "mode": "review_only",
+  "stations": [
+    {
+      "stationuuid": "97f3bb39-24a0-461d-b282-b0ccae5a12c4",
+      "name": "Slow Türk",
+      "publisher": "https://www.slowturk.com.tr/",
+      "previous": {
+        "playUrl": "https://radyo.duhnet.tv/ak_dtvh_slowturk",
+        "fallbackUrl": "https://radyo.duhnet.tv/slowturk",
+        "observed": "404 / 404"
+      },
+      "verifiedCandidate": {
+        "url": "https://stream.radyotvonline.net/hls/play/slowturk.m3u8",
+        "transport": "hls",
+        "audioCodec": "aac",
+        "statusChain": [
+          200,
+          200,
+          200
+        ],
+        "probe": "ffprobe AAC",
+        "testedOrigin": "https://radiocastlive.vercel.app"
+      },
+      "recommendedAction": "replace_stale_primary_after_recheck"
+    },
+    {
+      "stationuuid": "v-power-fm",
+      "name": "Power FM",
+      "publisher": "https://www.powerapp.com.tr/radios/powerfm/",
+      "previous": {
+        "playUrl": "https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8",
+        "fallbackUrl": "https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8",
+        "observed": "404 / 404"
+      },
+      "verifiedCandidate": {
+        "url": "https://live.powerapp.com.tr/powerfmadver/abr/playlist.m3u8",
+        "transport": "hls",
+        "audioCodec": "aac",
+        "statusChain": [
+          200,
+          200,
+          200
+        ],
+        "probe": "ffprobe AAC",
+        "testedOrigin": "https://radiocastlive.vercel.app"
+      },
+      "recommendedAction": "replace_stale_primary_after_recheck"
+    },
+    {
+      "stationuuid": "v-radyo-d",
+      "name": "Radyo D",
+      "publisher": "https://www.radyod.com/",
+      "previous": {
+        "playUrl": "https://ssldyg.radyotvonline.com/radyod/radyod.stream/playlist.m3u8",
+        "fallbackUrl": "https://moondigitaledge.radyotvonline.net/radyod/playlist.m3u8",
+        "observed": "503 / 200→501"
+      },
+      "verifiedCandidate": {
+        "url": "https://moondigitaledge2.radyotvonline.net/radyod/playlist.m3u8",
+        "transport": "hls",
+        "audioCodec": "aac",
+        "statusChain": [
+          200,
+          200,
+          200
+        ],
+        "probe": "ffprobe AAC",
+        "testedOrigin": "https://radiocastlive.vercel.app"
+      },
+      "recommendedAction": "replace_stale_primary_after_recheck"
+    },
+    {
+      "stationuuid": "c143d7ad-2cc0-4a9d-8a1c-d16a3c7f5a86",
+      "name": "PowerTürk",
+      "publisher": "https://www.powerapp.com.tr/radios/powerturk/",
+      "previous": {
+        "playUrl": "https://live.powerapp.com.tr/powerturk/abr/playlist.m3u8",
+        "fallbackUrl": "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio",
+        "observed": "200→403 / 200 AAC"
+      },
+      "verifiedCandidate": {
+        "url": "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio",
+        "transport": "progressive",
+        "audioCodec": "aac",
+        "statusChain": [
+          200
+        ],
+        "probe": "ffprobe AAC",
+        "testedOrigin": "https://radiocastlive.vercel.app"
+      },
+      "recommendedAction": "keep_as_separate_progressive_fallback"
+    }
+  ]
+}

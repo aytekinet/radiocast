@@ -31,6 +31,35 @@ export const GENRE_CATEGORIES: GenreCategory[] = [
   { id: 'yerel_genel', name: 'Yerel & Genel', tag: 'yerel_genel', tags: ['local', 'variety', 'culture'], iconName: 'Radio', color: 'bg-emerald-500/10' }
 ];
 
+export interface RadioCategoryTileDef {
+  id: string;
+  label: string;
+  iconName: string;
+  frequent?: boolean;
+}
+
+export const RADIO_TILE_CATEGORIES: RadioCategoryTileDef[] = [
+  { id: 'populer', label: 'Popüler', iconName: 'Sparkles', frequent: true },
+  { id: 'turkce_pop', label: 'Türkçe Pop', iconName: 'Music', frequent: true },
+  { id: 'haber_ekonomi', label: 'Haber', iconName: 'Newspaper', frequent: true },
+  { id: 'spor', label: 'Spor', iconName: 'Trophy', frequent: true },
+  { id: 'arabesk', label: 'Arabesk', iconName: 'Flame', frequent: true },
+  { id: 'slow', label: 'Slow', iconName: 'Heart', frequent: true },
+  { id: 'yabanci_pop', label: 'Yabancı Pop', iconName: 'Globe' },
+  { id: 'halk_yoresel', label: 'Halk & Yöresel', iconName: 'Compass' },
+  { id: 'nostalji_tsm', label: 'Nostalji & TSM', iconName: 'Disc' },
+  { id: 'rock_alternatif', label: 'Rock', iconName: 'Guitar' },
+  { id: 'rap_hiphop', label: 'Rap', iconName: 'Mic' },
+  { id: 'elektronik_dans', label: 'Dans', iconName: 'Zap' },
+  { id: 'caz_blues', label: 'Caz', iconName: 'Music2' },
+  { id: 'klasik_muzik', label: 'Klasik', iconName: 'Piano' },
+  { id: 'dini', label: 'Dini', iconName: 'Sun' },
+  { id: 'kurtce', label: 'Kürtçe', iconName: 'Radio' },
+  { id: 'kampus_universite', label: 'Kampüs', iconName: 'GraduationCap' },
+  { id: 'cocuk_aile', label: 'Çocuk', iconName: 'Smile' },
+  { id: 'yerel_genel', label: 'Yerel & Genel', iconName: 'MapPin' },
+];
+
 export const SUBCATEGORIES: SubCategoryDef[] = [
   // 05 HALK YÖRESEL
   { id: 'karadeniz_yoresel', name: 'Karadeniz / Yöresel', mainCategory: 'Karadeniz / Yöresel', parentGroupId: 'halk_yoresel' },
@@ -174,7 +203,8 @@ export function normalizeName(name: string): string {
 
 // International / foreign station tag fallback (ONLY used when station lacks catalog categoryGroupId)
 const GLOBAL_TAG_KEYWORDS: Record<string, string[]> = {
-  turkce_pop: ['turkish pop', 'turkce pop', 'pop'],
+  // Never match bare 'pop' on foreign stations — require explicit Turkish markers!
+  turkce_pop: ['turkish pop', 'turkce pop', 'turk pop', 'turkey pop'],
   yabanci_pop: ['top 40', 'top40', 'pop', 'hits', 'chart', 'mainstream', 'hot ac', 'contemporary'],
   slow: ['slow', 'love', 'romantic', 'ballad', 'soft', 'easy listening', 'chill'],
   arabesk: ['arabesk', 'oriental', 'arab', 'fantasy'],
@@ -256,6 +286,13 @@ export function matchesCategory(station: RadioStation, categoryId: string): bool
   // 3. Global / Radio-Browser foreign stations fallback
   const tagsNorm = normalizeName(station.tags || '');
   const nameNorm = normalizeName(station.name || '');
+  const cc = (station.countrycode || station.countryCode || '').toUpperCase();
+
+  // Foreign stations must NEVER match turkce_pop unless explicitly tagged Turkish pop
+  if (categoryId === 'turkce_pop' && cc && cc !== 'TR') {
+    const trKw = GLOBAL_TAG_KEYWORDS.turkce_pop;
+    return trKw.some((k) => tagsNorm.includes(k) || nameNorm.includes(k));
+  }
 
   const keywords = GLOBAL_TAG_KEYWORDS[categoryId];
   if (keywords && keywords.some((k) => tagsNorm.includes(k) || nameNorm.includes(k))) {

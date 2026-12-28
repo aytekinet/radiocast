@@ -1,7 +1,48 @@
 import { PodcastShow, PodcastEpisode } from '../types';
 import { CURATED_TURKISH_PODCASTS } from '../data/curatedTurkishPodcasts';
 import GENERATED_CATALOG from '../data/generatedPodcastCatalog.json';
-import { isTurkishPodcastStrict, isExplicitForeignText } from './turkishPodcastFilter';
+import { isTurkishPodcastStrict } from './turkishPodcastFilter';
+import { matchesPodcastCategory, sanitizeEpisodeTimestamp } from '../utils/podcastCategories';
+
+export type PodcastCatalogSort = 'newest' | 'editorial' | 'az';
+
+export interface EpisodeSearchHit {
+  id: string;
+  showId: string;
+  showTitle: string;
+  publisher?: string;
+  feedUrl?: string;
+  title: string;
+  description: string;
+  snippet?: string;
+  audioUrl: string;
+  durationSeconds: number;
+  publishedDate: string;
+  pubDateMillis: number;
+  coverUrl: string;
+  category: string;
+  language?: string;
+}
+
+export interface EpisodeSearchResponse {
+  success: boolean;
+  items: EpisodeSearchHit[];
+  total: number;
+  indexedShows?: number;
+  indexedEpisodes?: number;
+  lastUpdatedAt?: number;
+  error?: string;
+}
+
+async function safeParseJson(res: Response): Promise<any | null> {
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (!ct.includes('json')) return null;
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
 
 export function getLocalCuratedPodcasts(): PodcastShow[] {
   const curated: PodcastShow[] = CURATED_TURKISH_PODCASTS.map((p) => ({
@@ -224,14 +265,162 @@ function addOrMergePodcast(map: Map<string, PodcastShow>, p: PodcastShow, skipTu
 let cachedMultiKeywordShows: PodcastShow[] | null = null;
 let lastFetchTime = 0;
 
-export async function fetchAllClientPodcasts(query = '', category = 'all'): Promise<PodcastShow[]> {
+export async function fetchRecentPodcastsFromApi(limit = 12): Promise<PodcastShow[]> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch('/api/podcasts/recent', {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timeout);
+    if (!res.ok) return [];
+    const data = await safeParseJson(res);
+    if (!data || !data.success || !Array.isArray(data.items)) return [];
+
+    const mapped: PodcastShow[] = data.items
+      .map((item: any) => ({
+        id: item.id,
+        title: item.title,
+        publisher: item.author || item.publisher || 'Yayıncı',
+        coverUrl: item.image || item.coverUrl || '',
+        category: (Array.isArray(item.categories) && item.categories[0]) || item.category || 'Podcast',
+        description: item.description || '',
+        feedUrl: item.feedUrl,
+        releaseDateMillis: sanitizeEpisodeTimestamp(item.releaseDateMillis || item.lastVerifiedEpisodeDate),
+        episodes: [],
+      }))
+      .filter(isTurkishPodcastShow);
+
+    mapped.sort((a, b) => (b.releaseDateMillis || 0) - (a.releaseDateMillis || 0));
+    return mapped.slice(0, limit);
+  } catch {
+    return [];
+  }
+}
+
+export async function searchPodcastEpisodes(params: {
+  query: string;
+  sort?: 'relevant' | 'newest';
+  duration?: 'all' | 'short' | 'medium' | 'long';
+  date?: 'all' | '7d' | '30d' | '1y';
+  category?: string;
+  lang?: string;
+  limit?: number;
+  offset?: number;
+  signal?: AbortSignal;
+}): Promise<EpisodeSearchResponse> {
+  const q = (params.query || '').trim();
+  if (!q) {
+    return { success: true, items: [], total: 0 };
+  }
+
+  const sp = new URLSearchParams();
+  sp.set('q', q);
+  if (params.sort) sp.set('sort', params.sort);
+  if (params.duration && params.duration !== 'all') sp.set('duration', params.duration);
+  if (params.date && params.date !== 'all') sp.set('date', params.date);
+  if (params.category && params.category !== 'all') sp.set('category', params.category);
+  if (params.lang && params.lang !== 'all') sp.set('lang', params.lang);
+  if (params.limit) sp.set('limit', String(params.limit));
+  if (params.offset) sp.set('offset', String(params.offset));
+
+  try {
+    const res = await fetch(`/api/podcasts/episodes/search?${sp.toString()}`, {
+      signal: params.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) {
+      return {
+        success: false,
+        items: [],
+        total: 0,
+        error: 'Bölüm araması şu anda kullanılamıyor.',
+      };
+    }
+    const data = await safeParseJson(res);
+    if (!data || !data.success || !Array.isArray(data.items)) {
+      return {
+        success: false,
+        items: [],
+        total: 0,
+        error: 'Bölüm araması şu anda kullanılamıyor.',
+      };
+    }
+
+    const items: EpisodeSearchHit[] = data.items.map((ep: any) => ({
+      id: ep.id,
+      showId: ep.showId,
+      showTitle: ep.showTitle || 'Podcast',
+      publisher: ep.publisher || '',
+      feedUrl: ep.feedUrl || '',
+      title: ep.title || 'Bölüm',
+      description: ep.description || '',
+      snippet: ep.snippet || '',
+      audioUrl: ep.audioUrl || '',
+      durationSeconds: typeof ep.durationSeconds === 'number' && Number.isFinite(ep.durationSeconds) && ep.durationSeconds > 0
+        ? Math.round(ep.durationSeconds)
+        : 0,
+      publishedDate: ep.publishedDate || '',
+      pubDateMillis: sanitizeEpisodeTimestamp(ep.pubDateMillis),
+      coverUrl: ep.coverUrl || '',
+      category: ep.category || 'Podcast',
+      language: ep.language || '',
+    }));
+
+    return {
+      success: true,
+      items,
+      total: typeof data.total === 'number' ? data.total : items.length,
+      indexedShows: data.indexedShows,
+      indexedEpisodes: data.indexedEpisodes,
+      lastUpdatedAt: data.lastUpdatedAt,
+    };
+  } catch (err: any) {
+    if (err?.name === 'AbortError' || params.signal?.aborted) {
+      throw err;
+    }
+    return {
+      success: false,
+      items: [],
+      total: 0,
+      error: 'Bölüm araması şu anda kullanılamıyor.',
+    };
+  }
+}
+
+export async function fetchAllClientPodcasts(
+  query = '',
+  category = 'all',
+  sort: PodcastCatalogSort = 'newest'
+): Promise<PodcastShow[]> {
   const normQuery = query.toLowerCase().trim();
   const normCat = category.toLowerCase().trim();
+
+  const sortFullCatalog = (list: PodcastShow[]) => {
+    const out = [...list];
+    if (sort === 'az') {
+      out.sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+    } else if (sort === 'editorial') {
+      const curatedIds = new Set(CURATED_TURKISH_PODCASTS.map((p) => p.id));
+      out.sort((a, b) => {
+        const aC = curatedIds.has(a.id) ? 1 : 0;
+        const bC = curatedIds.has(b.id) ? 1 : 0;
+        if (bC !== aC) return bC - aC;
+        return sanitizeEpisodeTimestamp(b.releaseDateMillis) - sanitizeEpisodeTimestamp(a.releaseDateMillis);
+      });
+    } else {
+      out.sort(
+        (a, b) => sanitizeEpisodeTimestamp(b.releaseDateMillis) - sanitizeEpisodeTimestamp(a.releaseDateMillis)
+      );
+    }
+    return out;
+  };
 
   // 1. If specific search query provided
   if (normQuery && normQuery !== 'podcast' && normQuery !== 'popular') {
     const directResults = await fetchITunesPodcastsDirect(normQuery, 'TR', 200);
-    const localMatches = getLocalCuratedPodcasts().filter(p =>
+    const localMatches = getLocalCuratedPodcasts().filter((p) =>
       p.title.toLowerCase().includes(normQuery) ||
       p.publisher.toLowerCase().includes(normQuery) ||
       p.description.toLowerCase().includes(normQuery) ||
@@ -242,12 +431,10 @@ export async function fetchAllClientPodcasts(query = '', category = 'all'): Prom
     for (const p of [...directResults, ...localMatches]) {
       addOrMergePodcast(mergedMap, p);
     }
-    const results = Array.from(mergedMap.values());
-    results.sort((a, b) => (b.releaseDateMillis || 0) - (a.releaseDateMillis || 0));
-    return results;
+    return sortFullCatalog(Array.from(mergedMap.values()));
   }
 
-  // 2. If specific category selected
+  // 2. If specific category selected — use canonical English->Turkish category mapper!
   if (normCat && normCat !== 'all') {
     const categorySearchTerms: Record<string, string> = {
       haber: 'haber gündem son dakika',
@@ -258,38 +445,36 @@ export async function fetchAllClientPodcasts(query = '', category = 'all'): Prom
       tarih: 'tarih geçmiş hikaye anadolu',
       ekonomi: 'ekonomi finans borsa iş girişimcilik',
       spor: 'spor futbol basketbol süper lig',
-      sanat: 'sanat edebiyat sinema tiyatro'
+      sanat: 'sanat edebiyat sinema tiyatro',
     };
     const catSearchQuery = categorySearchTerms[normCat] || normCat;
 
     const directResults = await fetchITunesPodcastsDirect(catSearchQuery, 'TR', 200);
-    const localMatches = getLocalCuratedPodcasts().filter(p =>
-      p.category.toLowerCase().includes(normCat) || p.title.toLowerCase().includes(normCat)
+    const localMatches = getLocalCuratedPodcasts().filter((p) =>
+      matchesPodcastCategory([p.category, p.title], normCat)
     );
 
     const mergedMap = new Map<string, PodcastShow>();
     for (const p of [...directResults, ...localMatches]) {
       addOrMergePodcast(mergedMap, p);
     }
-    const results = Array.from(mergedMap.values());
-    results.sort((a, b) => (b.releaseDateMillis || 0) - (a.releaseDateMillis || 0));
-    return results;
+    return sortFullCatalog(Array.from(mergedMap.values()));
   }
 
-  // 3. Category 'all' (Tüm Podcastler): Return broad Turkish multi-keyword podcasts (1000+)
+  // 3. Category 'all': Return broad Turkish multi-keyword podcasts
   const NOW = Date.now();
   if (cachedMultiKeywordShows && (NOW - lastFetchTime) < 15 * 60 * 1000) {
-    return cachedMultiKeywordShows;
+    return sortFullCatalog(cachedMultiKeywordShows);
   }
 
   const broadKeywords = [
     'türkçe podcast', 'felsefe', 'haber', 'gündem', 'teknoloji', 'bilim', 'psikoloji',
     'tarih', 'mizah', 'ekonomi', 'spor', 'sanat', 'edebiyat',
-    'müzik', 'bilişim', 'eğitim', 'finans', 'sohbet', 'türkiye'
+    'müzik', 'bilişim', 'eğitim', 'finans', 'sohbet', 'türkiye',
   ];
 
   const results = await Promise.allSettled(
-    broadKeywords.map(kw => fetchITunesPodcastsDirect(kw, 'TR', 100))
+    broadKeywords.map((kw) => fetchITunesPodcastsDirect(kw, 'TR', 100))
   );
 
   const mergedMap = new Map<string, PodcastShow>();
@@ -306,12 +491,9 @@ export async function fetchAllClientPodcasts(query = '', category = 'all'): Prom
   }
 
   const allShows = Array.from(mergedMap.values());
-  // Sort ALL podcasts strictly by recency (newest releaseDateMillis first)
-  allShows.sort((a, b) => (b.releaseDateMillis || 0) - (a.releaseDateMillis || 0));
-
   cachedMultiKeywordShows = allShows;
   lastFetchTime = NOW;
-  return cachedMultiKeywordShows;
+  return sortFullCatalog(allShows);
 }
 
 export async function fetchPodcastCatalog(params: {
@@ -319,39 +501,46 @@ export async function fetchPodcastCatalog(params: {
   offset?: number;
   category?: string;
   query?: string;
+  sort?: PodcastCatalogSort;
 } = {}): Promise<PodcastCatalogResponse> {
   const limit = params.limit || 50;
   const offset = params.offset || 0;
   const category = params.category || 'all';
   const query = params.query ? params.query.toLowerCase().trim() : '';
+  const sort: PodcastCatalogSort = params.sort === 'az' ? 'az' : params.sort === 'editorial' ? 'editorial' : 'newest';
 
-  // 1. Try server API backend first with a fast timeout (3.5s)
+  // 1. Try server API backend first (full catalog filtered & sorted before pagination)
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
+    const timeout = setTimeout(() => controller.abort(), 4500);
 
-    const url = `/api/podcasts/catalog?limit=${limit}&offset=${offset}&category=${encodeURIComponent(category)}&q=${encodeURIComponent(params.query || '')}`;
-    const res = await fetch(url, { signal: controller.signal });
+    const url = `/api/podcasts/catalog?limit=${limit}&offset=${offset}&category=${encodeURIComponent(category)}&q=${encodeURIComponent(params.query || '')}&sort=${sort}`;
+    const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
     clearTimeout(timeout);
 
     if (res.ok) {
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (data && data.success && Array.isArray(data.items) && data.items.length >= 1) {
         const shows: PodcastShow[] = data.items.map((item: any) => ({
           id: item.id,
           title: item.title,
           publisher: item.author || 'Yayıncı',
-          coverUrl: item.image || 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=400&q=80',
+          coverUrl: item.image || '',
           category: item.categories?.[0] || 'Podcast',
           description: item.description || '',
           feedUrl: item.feedUrl,
-          releaseDateMillis: item.releaseDateMillis || 0,
-          episodes: []
+          releaseDateMillis: sanitizeEpisodeTimestamp(item.releaseDateMillis || item.lastVerifiedEpisodeDate),
+          episodes: [],
         }));
 
-        // Always strictly filter out non-Turkish podcasts!
         const filteredItems = shows.filter(isTurkishPodcastShow);
-        filteredItems.sort((a, b) => (b.releaseDateMillis || 0) - (a.releaseDateMillis || 0));
+        if (sort === 'az') {
+          filteredItems.sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+        } else if (sort === 'newest') {
+          filteredItems.sort(
+            (a, b) => sanitizeEpisodeTimestamp(b.releaseDateMillis) - sanitizeEpisodeTimestamp(a.releaseDateMillis)
+          );
+        }
 
         return {
           items: filteredItems,
@@ -359,16 +548,16 @@ export async function fetchPodcastCatalog(params: {
           total: data.total || filteredItems.length,
           limit: data.limit || limit,
           offset: data.offset || offset,
-          hasMore: data.hasMore ?? false
+          hasMore: data.hasMore ?? false,
         };
       }
     }
-  } catch (err) {
-    console.warn('Backend catalog API unavailable or timed out, using dynamic client catalog:', err);
+  } catch {
+    // Fall back to client catalog below
   }
 
-  // 2. Dynamic multi-keyword Turkish podcasts client catalog (1000+ items live guaranteed on Vercel)
-  const allShows = await fetchAllClientPodcasts(query, category);
+  // 2. Dynamic multi-keyword Turkish podcasts client catalog (filtered & sorted before pagination)
+  const allShows = await fetchAllClientPodcasts(query, category, sort);
   const paged = allShows.slice(offset, offset + limit);
 
   return {
@@ -377,7 +566,7 @@ export async function fetchPodcastCatalog(params: {
     total: allShows.length,
     limit,
     offset,
-    hasMore: (offset + limit) < allShows.length
+    hasMore: offset + limit < allShows.length,
   };
 }
 
@@ -627,7 +816,7 @@ async function fetchAndParseRssFeed(feedUrl: string, show: PodcastShow): Promise
     clearTimeout(timeoutId);
 
     if (res.ok) {
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (data && data.success && Array.isArray(data.episodes) && data.episodes.length > 0) {
         const episodes = data.episodes.map((ep: any, idx: number) => {
           const pubMillis = safeParseEpisodeDateMillis(ep);
@@ -719,31 +908,7 @@ async function fetchAndParseRssFeed(feedUrl: string, show: PodcastShow): Promise
     }
   } catch {}
 
-  // 4. Client-side CORS Proxies Fallback
-  const corsProxies = [
-    `https://corsproxy.io/?${encodeURIComponent(feedUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`,
-    `https://thingproxy.freeboard.io/fetch/${feedUrl}`,
-    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(feedUrl)}`
-  ];
-
-  for (const proxyUrl of corsProxies) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
-      const proxyRes = await fetch(proxyUrl, { signal: controller.signal });
-      clearTimeout(timeoutId);
-
-      if (proxyRes.ok) {
-        const xmlText = await proxyRes.text();
-        const episodes = parseXmlClientSide(xmlText, show);
-        if (episodes.length > 0) {
-          return { episodes, success: true };
-        }
-      }
-    } catch {}
-  }
-
+  // No unauthorized third-party CORS proxies — report explicit failure if first-party backend and direct RSS fail.
   return { episodes: [], success: false, errorCode: 'FEED_FETCH_FAILED' };
 }
 

@@ -1,17 +1,40 @@
-import { RadioStation, PodcastEpisode, PlayableItem, Audiobook, AudiobookTrack, ReconnectState, SleepTimerState } from '../types';
+import {
+  RadioStation,
+  PodcastEpisode,
+  PlayableItem,
+  Audiobook,
+  AudiobookTrack,
+  ReconnectState,
+  SleepTimerState,
+  StreamCandidate,
+} from '../types';
 import { registerStationClick } from './radioApi';
-import { getPodcastProgress, savePodcastProgress, getPodcastProgressEntry, addRecentlyPlayed } from './storage';
+import {
+  getPodcastProgressEntry,
+  savePodcastProgress,
+  addRecentlyPlayed,
+} from './storage';
 import { getOfflineAudioUrl } from './offlineStorage';
-import { 
-  getSmartCandidatesForStation, 
-  saveWorkingStream, 
-  invalidateWorkingStream, 
+import {
+  getSmartCandidatesForStation,
+  saveWorkingStream,
+  invalidateWorkingStream,
   isRealAudioProgressing,
-  fetchOnDemandRadioBrowserAlternatives
+  fetchOnDemandRadioBrowserAlternatives,
+  detectStreamTransport,
+  computeReconnectDelayMs,
+  RECONNECT_BASE_DELAYS_SEC,
 } from './smartStreamSelector';
 import Hls from 'hls.js';
 
-export type PlaybackStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'buffering' | 'ended' | 'error';
+export type PlaybackStatus =
+  | 'idle'
+  | 'connecting'
+  | 'playing'
+  | 'paused'
+  | 'buffering'
+  | 'ended'
+  | 'error';
 
 export interface AudioEngineCallbacks {
   onStatusChange?: (status: PlaybackStatus) => void;
@@ -24,6 +47,7 @@ export interface AudioEngineCallbacks {
   onPrevious?: () => void;
   onReconnectChange?: (state: ReconnectState) => void;
   onSleepTimerTick?: (state: SleepTimerState) => void;
+  onAutoplayBlockedChange?: (blocked: boolean) => void;
 }
 
 export interface AudioEngineDebugInfo {
@@ -31,6 +55,7 @@ export interface AudioEngineDebugInfo {
   mode: string | null;
   currentTitle: string;
   currentUrl: string;
+  currentTransport: string;
   candidateIndex: number;
   totalCandidates: number;
   candidates: string[];
@@ -44,8 +69,11 @@ export interface AudioEngineDebugInfo {
   errorMessage: string | null;
   startupDurationMs: number | null;
   sessionId: number;
+  attemptId: number;
   reconnectAttempt: number;
   isReconnecting: boolean;
+  waitingForOnline: boolean;
+  autoplayBlocked: boolean;
   sleepTimerRemainingSec: number;
 }
 
@@ -54,44 +82,58 @@ class AudioEngine {
   private currentItem: PlayableItem | null = null;
   private status: PlaybackStatus = 'idle';
   private callbacks: AudioEngineCallbacks = {};
-  
+
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
-  private watchdogStartTime: number = 0;
-  private watchdogDurationMs: number = 5500;
+  private watchdogStartTime = 0;
+  private readonly startupWatchdogMs = 5500;
+  private readonly stallWatchdogMs = 7000;
+  private stallTimer: ReturnType<typeof setTimeout> | null = null;
+  private stallAnchorTime = -1;
+  private stablePlaybackResetTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly stablePlaybackResetMs = 20000;
+  private lastProgressWallClock = 0;
+
   private progressSaveTimer: ReturnType<typeof setInterval> | null = null;
-  
-  private candidates: string[] = [];
-  private candidateIndex: number = 0;
+
+  private candidates: StreamCandidate[] = [];
+  private candidateIndex = 0;
   private playbackRate = 1.0;
   private podcastPlaybackRate = 1.0;
-  private hlsInstance: any = null;
-  private clickTimestamp: number = 0;
+  private hlsInstance: Hls | null = null;
+  private clickTimestamp = 0;
   private startupDurationMs: number | null = null;
-  private hasTriedOnDemandAlternatives: boolean = false;
+  private hasTriedOnDemandAlternatives = false;
 
-  private currentSessionId: number = 0;
-  private activeMediaSessionId: number = 0;
-  private intentionalStop: boolean = false;
+  private currentSessionId = 0;
+  private activeMediaSessionId = 0;
+  private currentAttemptId = 0;
+  private intentionalStop = false;
+  private desiredPlayback = false;
+  private autoplayBlocked = false;
+
   private timeUpdateListeners = new Set<(curr: number, dur: number) => void>();
   private statusListeners = new Set<(status: PlaybackStatus) => void>();
   private itemListeners = new Set<(item: PlayableItem | null) => void>();
-  private lastPositionUpdate: number = 0;
+  private lastPositionUpdate = 0;
 
-  // 3-stage fast exponential reconnect for live radio
-  private reconnectAttempt: number = 0;
-  private readonly maxReconnectAttempts: number = 3;
-  private readonly reconnectDelaysSec: number[] = [1, 2, 4];
+  // 5-stage exponential reconnect with jitter for live radio (1, 2, 4, 8, 15s)
+  private reconnectAttempt = 0;
+  private readonly maxReconnectAttempts = RECONNECT_BASE_DELAYS_SEC.length;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectCountdownTimer: ReturnType<typeof setInterval> | null = null;
-  private reconnectNextInSec: number = 0;
-  private isReconnecting: boolean = false;
+  private reconnectNextInSec = 0;
+  private reconnectScheduledAt = 0;
+  private reconnectDelayMs = 0;
+  private isReconnecting = false;
+  private waitingForOnline = false;
+  private exhaustedReconnect = false;
 
   // Sleep timer with 30s gradual fade-out
   private sleepTimerInterval: ReturnType<typeof setInterval> | null = null;
-  private sleepTimerEndAt: number = 0;
-  private sleepTimerTotalDurationMinutes: number = 0;
-  private originalVolumeBeforeFade: number = 0.8;
-  private isFadingOut: boolean = false;
+  private sleepTimerEndAt = 0;
+  private sleepTimerTotalDurationMinutes = 0;
+  private originalVolumeBeforeFade = 0.8;
+  private isFadingOut = false;
 
   public subscribeTimeUpdate(listener: (curr: number, dur: number) => void): () => void {
     this.timeUpdateListeners.add(listener);
@@ -144,37 +186,93 @@ class AudioEngine {
 
       this.setupAudioListeners();
       this.setupPermanentMediaSessionHandlers();
+      this.setupEnvironmentListeners();
     } else {
       this.audio = {} as HTMLAudioElement;
     }
   }
 
+  private isNavigatorOnline(): boolean {
+    if (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean') {
+      return true;
+    }
+    return navigator.onLine;
+  }
+
+  private setupEnvironmentListeners() {
+    if (typeof window === 'undefined') return;
+
+    window.addEventListener('offline', () => {
+      if (this.currentItem?.type !== 'radio' || !this.desiredPlayback || this.intentionalStop) {
+        return;
+      }
+      // Pause reconnect budget while offline instead of wasting attempts
+      this.clearReconnectTimers();
+      this.clearStallTimer();
+      this.waitingForOnline = true;
+      this.isReconnecting = true;
+      this.reconnectNextInSec = 0;
+      this.emitReconnectState();
+    });
+
+    window.addEventListener('online', () => {
+      if (this.currentItem?.type !== 'radio' || !this.desiredPlayback || this.intentionalStop) {
+        return;
+      }
+      if (this.waitingForOnline || this.isReconnecting || this.status === 'error' || this.status === 'buffering') {
+        this.waitingForOnline = false;
+        this.exhaustedReconnect = false;
+        this.clearReconnectTimers();
+        this.clearStallTimer();
+        this.candidateIndex = 0;
+        this.setStatus('connecting');
+        this.emitReconnectState();
+        this.startPlaybackCurrentCandidate(this.currentSessionId);
+      }
+    });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (!this.desiredPlayback || this.intentionalStop || this.currentItem?.type !== 'radio') {
+          return;
+        }
+        const now = Date.now();
+        // Check real elapsed wall-clock time if backgrounded during reconnect
+        if (this.isReconnecting && !this.waitingForOnline && this.reconnectScheduledAt > 0) {
+          if (now - this.reconnectScheduledAt >= this.reconnectDelayMs) {
+            this.clearReconnectTimers();
+            this.reconnectAttempt++;
+            this.candidateIndex = 0;
+            this.startPlaybackCurrentCandidate(this.currentSessionId);
+          }
+          return;
+        }
+        // Check if live radio silently stalled while tab was backgrounded
+        if (
+          (this.status === 'buffering' || this.status === 'connecting') &&
+          this.lastProgressWallClock > 0 &&
+          now - this.lastProgressWallClock > this.stallWatchdogMs
+        ) {
+          this.tryNextCandidate(this.currentSessionId, this.currentAttemptId);
+        }
+      });
+    }
+  }
+
   private setupPermanentMediaSessionHandlers() {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') {
+    if (
+      typeof navigator === 'undefined' ||
+      !('mediaSession' in navigator) ||
+      typeof navigator.mediaSession.setActionHandler !== 'function'
+    ) {
       return;
     }
 
     try {
+      // Single unified play path routed through state machine (no raw audio.play() bypass)
       navigator.mediaSession.setActionHandler('play', () => {
-        try {
-          navigator.mediaSession.playbackState = 'playing';
-        } catch {
-          // ignore
-        }
-        try {
-          if (this.audio && this.audio.src) {
-            const p = this.audio.play();
-            if (p !== undefined) {
-              p.catch(() => {
-                this.resume();
-              });
-            }
-          } else {
-            this.resume();
-          }
-        } catch {
-          this.resume();
-        }
+        this.resume();
       });
     } catch {
       // ignore
@@ -182,16 +280,6 @@ class AudioEngine {
 
     try {
       navigator.mediaSession.setActionHandler('pause', () => {
-        try {
-          navigator.mediaSession.playbackState = 'paused';
-        } catch {
-          // ignore
-        }
-        try {
-          this.audio.pause();
-        } catch {
-          // ignore
-        }
         this.pause();
       });
     } catch {
@@ -212,15 +300,97 @@ class AudioEngine {
     this.updateMediaSessionHandlers();
   }
 
+  private setAutoplayBlocked(blocked: boolean) {
+    if (this.autoplayBlocked === blocked) return;
+    this.autoplayBlocked = blocked;
+    if (this.callbacks.onAutoplayBlockedChange) {
+      this.callbacks.onAutoplayBlockedChange(blocked);
+    }
+  }
+
+  public isAutoplayBlocked(): boolean {
+    return this.autoplayBlocked;
+  }
+
   private confirmWorkingStreamSuccess() {
     this.clearWatchdogTimer();
+    this.setAutoplayBlocked(false);
+    this.waitingForOnline = false;
+    this.exhaustedReconnect = false;
+
     if (this.currentItem?.type === 'radio' && this.currentItem.radio) {
       const stationId = this.currentItem.radio.id || this.currentItem.radio.stationuuid;
-      const currentUrl = this.candidates[this.candidateIndex];
-      if (stationId && currentUrl) {
-        const isHls = currentUrl.includes('.m3u8') || Boolean(this.hlsInstance);
-        saveWorkingStream(stationId, currentUrl, isHls, this.currentItem.radio.codec);
+      const cand = this.candidates[this.candidateIndex];
+      if (stationId && cand) {
+        saveWorkingStream(
+          stationId,
+          cand.url,
+          cand.transport,
+          cand.audioCodec || this.currentItem.radio.codec
+        );
       }
+    }
+  }
+
+  private scheduleStablePlaybackReset(sessionId: number) {
+    this.clearStablePlaybackResetTimer();
+    if (this.currentItem?.type !== 'radio') return;
+    this.stablePlaybackResetTimer = setTimeout(() => {
+      if (
+        sessionId === this.currentSessionId &&
+        this.status === 'playing' &&
+        !this.audio.paused &&
+        this.desiredPlayback
+      ) {
+        this.reconnectAttempt = 0;
+        this.isReconnecting = false;
+        this.waitingForOnline = false;
+        this.exhaustedReconnect = false;
+        this.reconnectNextInSec = 0;
+        this.emitReconnectState();
+      }
+    }, this.stablePlaybackResetMs);
+  }
+
+  private clearStablePlaybackResetTimer() {
+    if (this.stablePlaybackResetTimer) {
+      clearTimeout(this.stablePlaybackResetTimer);
+      this.stablePlaybackResetTimer = null;
+    }
+  }
+
+  private startStallWatchdog(sessionId: number, attemptId: number) {
+    this.clearStallTimer();
+    if (this.currentItem?.type !== 'radio') return;
+    this.stallAnchorTime = Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0;
+    this.lastProgressWallClock = Date.now();
+    this.stallTimer = setTimeout(() => {
+      if (
+        sessionId !== this.currentSessionId ||
+        attemptId !== this.currentAttemptId ||
+        !this.desiredPlayback ||
+        this.intentionalStop
+      ) {
+        return;
+      }
+      const nowTime = Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0;
+      const progressed = nowTime > this.stallAnchorTime + 0.15;
+      if (!progressed && (this.status === 'buffering' || this.status === 'connecting')) {
+        if (!this.isNavigatorOnline()) {
+          this.waitingForOnline = true;
+          this.isReconnecting = true;
+          this.emitReconnectState();
+          return;
+        }
+        this.tryNextCandidate(sessionId, attemptId);
+      }
+    }, this.stallWatchdogMs);
+  }
+
+  private clearStallTimer() {
+    if (this.stallTimer) {
+      clearTimeout(this.stallTimer);
+      this.stallTimer = null;
     }
   }
 
@@ -239,16 +409,20 @@ class AudioEngine {
     const handleActivePlaybackState = () => {
       if (!this.isEventForCurrentSession()) return;
       if (!this.audio.paused && (this.status === 'connecting' || this.status === 'buffering')) {
+        this.clearStallTimer();
+        this.lastProgressWallClock = Date.now();
         this.confirmWorkingStreamSuccess();
         this.setStatus('playing');
+        this.scheduleStablePlaybackReset(this.currentSessionId);
       }
     };
 
-    this.audio.addEventListener('loadedmetadata', () => {
+    const syncVerifiedPodcastDuration = () => {
       if (!this.isEventForCurrentSession()) return;
-      const finiteDur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-        ? Math.round(this.audio.duration)
-        : 0;
+      const finiteDur =
+        Number.isFinite(this.audio.duration) && this.audio.duration > 0
+          ? Math.round(this.audio.duration)
+          : 0;
       if (this.currentItem?.type === 'podcast' && this.currentItem.podcastEpisode && finiteDur > 0) {
         const ep = this.currentItem.podcastEpisode;
         if (ep.durationSeconds !== finiteDur) {
@@ -257,48 +431,40 @@ class AudioEngine {
             podcastEpisode: { ...ep, durationSeconds: finiteDur },
           };
           const existing = getPodcastProgressEntry(ep.id);
-          savePodcastProgress(ep.id, existing?.timeSeconds || 0, finiteDur, undefined, this.currentItem.podcastEpisode, {
-            mediaVerifiedDuration: true,
-          });
+          savePodcastProgress(
+            ep.id,
+            existing?.timeSeconds || 0,
+            finiteDur,
+            undefined,
+            this.currentItem.podcastEpisode,
+            { mediaVerifiedDuration: true }
+          );
           this.emitItemChange();
         }
-        this.timeUpdateListeners.forEach((listener) => listener(this.audio.currentTime || 0, finiteDur));
+        this.timeUpdateListeners.forEach((listener) =>
+          listener(this.audio.currentTime || 0, finiteDur)
+        );
       }
-    });
+    };
 
-    this.audio.addEventListener('durationchange', () => {
-      if (!this.isEventForCurrentSession()) return;
-      const finiteDur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-        ? Math.round(this.audio.duration)
-        : 0;
-      if (this.currentItem?.type === 'podcast' && this.currentItem.podcastEpisode && finiteDur > 0) {
-        const ep = this.currentItem.podcastEpisode;
-        if (ep.durationSeconds !== finiteDur) {
-          this.currentItem = {
-            ...this.currentItem,
-            podcastEpisode: { ...ep, durationSeconds: finiteDur },
-          };
-          const existing = getPodcastProgressEntry(ep.id);
-          savePodcastProgress(ep.id, existing?.timeSeconds || 0, finiteDur, undefined, this.currentItem.podcastEpisode, {
-            mediaVerifiedDuration: true,
-          });
-          this.emitItemChange();
-        }
-        this.timeUpdateListeners.forEach((listener) => listener(this.audio.currentTime || 0, finiteDur));
-      }
-    });
+    this.audio.addEventListener('loadedmetadata', syncVerifiedPodcastDuration);
+    this.audio.addEventListener('durationchange', syncVerifiedPodcastDuration);
 
     this.audio.addEventListener('waiting', () => {
       if (!this.isEventForCurrentSession()) return;
-      if (this.status === 'playing') {
+      this.clearStablePlaybackResetTimer();
+      if (this.status === 'playing' || this.desiredPlayback) {
         this.setStatus('buffering');
+        this.startStallWatchdog(this.currentSessionId, this.currentAttemptId);
       }
     });
 
     this.audio.addEventListener('stalled', () => {
       if (!this.isEventForCurrentSession()) return;
-      if (this.status === 'playing') {
+      this.clearStablePlaybackResetTimer();
+      if (this.status === 'playing' || this.desiredPlayback) {
         this.setStatus('buffering');
+        this.startStallWatchdog(this.currentSessionId, this.currentAttemptId);
       }
     });
 
@@ -322,8 +488,11 @@ class AudioEngine {
     this.audio.addEventListener('playing', () => {
       if (!this.isEventForCurrentSession()) return;
       this.clearWatchdogTimer();
+      this.clearStallTimer();
+      this.lastProgressWallClock = Date.now();
       this.confirmWorkingStreamSuccess();
       this.setStatus('playing');
+      this.scheduleStablePlaybackReset(this.currentSessionId);
 
       if (this.clickTimestamp > 0) {
         this.startupDurationMs = Date.now() - this.clickTimestamp;
@@ -341,7 +510,14 @@ class AudioEngine {
 
     this.audio.addEventListener('pause', () => {
       if (this.activeMediaSessionId !== this.currentSessionId) return;
-      if (this.status !== 'error' && this.status !== 'connecting' && this.status !== 'idle' && this.status !== 'ended') {
+      this.clearStablePlaybackResetTimer();
+      this.clearStallTimer();
+      if (
+        this.status !== 'error' &&
+        this.status !== 'connecting' &&
+        this.status !== 'idle' &&
+        this.status !== 'ended'
+      ) {
         this.setStatus('paused');
         this.saveCurrentProgress();
         this.stopProgressSaveLoop();
@@ -362,13 +538,15 @@ class AudioEngine {
 
     this.audio.addEventListener('timeupdate', () => {
       if (!this.isEventForCurrentSession()) return;
+      this.lastProgressWallClock = Date.now();
       if (isRealAudioProgressing(this.audio)) {
         handleActivePlaybackState();
       }
       const curr = this.audio.currentTime || 0;
-      const finiteDur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-        ? this.audio.duration
-        : (this.currentItem?.podcastEpisode?.durationSeconds || 0);
+      const finiteDur =
+        Number.isFinite(this.audio.duration) && this.audio.duration > 0
+          ? this.audio.duration
+          : this.currentItem?.podcastEpisode?.durationSeconds || 0;
       if (this.callbacks.onTimeUpdate && this.currentItem?.type !== 'radio') {
         this.callbacks.onTimeUpdate(curr, finiteDur);
       }
@@ -384,14 +562,29 @@ class AudioEngine {
 
     this.audio.addEventListener('ended', () => {
       if (!this.isEventForCurrentSession()) return;
+      this.clearStablePlaybackResetTimer();
+      this.clearStallTimer();
+
+      // Unexpected `ended` on a LIVE RADIO stream is a disconnect — reconnect, NEVER say "Bölüm bitti"!
+      if (this.currentItem?.type === 'radio') {
+        if (this.desiredPlayback && !this.intentionalStop) {
+          this.tryNextCandidate(this.currentSessionId, this.currentAttemptId);
+        }
+        return;
+      }
+
+      this.desiredPlayback = false;
       this.stopProgressSaveLoop();
       this.setStatus('ended');
       if (this.currentItem?.type === 'podcast' && this.currentItem.podcastEpisode) {
         const ep = this.currentItem.podcastEpisode;
-        const dur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-          ? Math.round(this.audio.duration)
-          : (ep.durationSeconds || 0);
-        savePodcastProgress(ep.id, dur, dur, true, { ...ep, durationSeconds: dur }, { mediaVerifiedDuration: dur > 0 });
+        const dur =
+          Number.isFinite(this.audio.duration) && this.audio.duration > 0
+            ? Math.round(this.audio.duration)
+            : ep.durationSeconds || 0;
+        savePodcastProgress(ep.id, dur, dur, true, { ...ep, durationSeconds: dur }, {
+          mediaVerifiedDuration: dur > 0,
+        });
       }
       if (this.callbacks.onEnded) {
         this.callbacks.onEnded();
@@ -402,8 +595,7 @@ class AudioEngine {
       if (!this.isEventForCurrentSession()) return;
       if (!this.audio.getAttribute('src') && !this.hlsInstance) return;
       if (this.status === 'idle' || this.status === 'paused' || this.status === 'ended') return;
-      const activeSession = this.currentSessionId;
-      this.tryNextCandidate(activeSession);
+      this.tryNextCandidate(this.currentSessionId, this.currentAttemptId);
     });
   }
 
@@ -428,11 +620,17 @@ class AudioEngine {
 
   private cleanupPlayback() {
     this.clearWatchdogTimer();
+    this.clearStallTimer();
+    this.clearStablePlaybackResetTimer();
     this.destroyHls();
     this.stopProgressSaveLoop();
 
-    if (this.audio) {
-      this.audio.pause();
+    if (this.audio && typeof this.audio.pause === 'function') {
+      try {
+        this.audio.pause();
+      } catch {
+        // ignore
+      }
     }
   }
 
@@ -488,28 +686,37 @@ class AudioEngine {
     if (this.currentItem?.type === 'podcast' && this.currentItem.podcastEpisode) {
       const ep = this.currentItem.podcastEpisode;
       const currTime = Math.floor(this.audio.currentTime || 0);
-      const finiteMediaDur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-        ? Math.round(this.audio.duration)
-        : 0;
-      const dur = finiteMediaDur > 0 ? finiteMediaDur : (ep.durationSeconds || 0);
+      const finiteMediaDur =
+        Number.isFinite(this.audio.duration) && this.audio.duration > 0
+          ? Math.round(this.audio.duration)
+          : 0;
+      const dur = finiteMediaDur > 0 ? finiteMediaDur : ep.durationSeconds || 0;
       if (currTime > 1) {
         const isCompleted = dur > 0 && currTime <= dur + 5 ? currTime >= dur * 0.92 : false;
-        savePodcastProgress(ep.id, currTime, dur, isCompleted, dur > 0 ? { ...ep, durationSeconds: dur } : ep, {
-          mediaVerifiedDuration: finiteMediaDur > 0,
-        });
+        savePodcastProgress(
+          ep.id,
+          currTime,
+          dur,
+          isCompleted,
+          dur > 0 ? { ...ep, durationSeconds: dur } : ep,
+          { mediaVerifiedDuration: finiteMediaDur > 0 }
+        );
       }
     }
   }
 
   /**
-   * Play Radio Station with Intelligent Stream Selection
+   * Play Radio Station with typed transport-aware stream selection
    */
   public playStation(station: RadioStation) {
     this.saveCurrentProgress();
     this.currentSessionId++;
     const sessionId = this.currentSessionId;
     this.activeMediaSessionId = sessionId;
+    this.currentAttemptId++;
     this.intentionalStop = false;
+    this.desiredPlayback = true;
+    this.setAutoplayBlocked(false);
     this.hasTriedOnDemandAlternatives = false;
 
     this.clickTimestamp = Date.now();
@@ -524,8 +731,7 @@ class AudioEngine {
     this.setStatus('connecting');
     this.emitItemChange();
 
-    const smartCandidates = getSmartCandidatesForStation(station);
-    this.candidates = smartCandidates.map(c => c.url);
+    this.candidates = getSmartCandidatesForStation(station);
 
     if (this.candidates.length === 0) {
       this.handlePlaybackFailure(sessionId);
@@ -550,22 +756,26 @@ class AudioEngine {
     this.currentSessionId++;
     const sessionId = this.currentSessionId;
     this.activeMediaSessionId = sessionId;
+    this.currentAttemptId++;
     this.intentionalStop = false;
+    this.desiredPlayback = true;
+    this.setAutoplayBlocked(false);
 
     this.clickTimestamp = Date.now();
     this.clearReconnectState();
     this.cleanupPlayback();
 
     const entry = getPodcastProgressEntry(episode.id);
-    const verifiedDuration = entry?.durationSeconds && entry.durationSeconds > 0
-      ? entry.durationSeconds
-      : (episode.durationSeconds || 0);
-    const hydratedEpisode: PodcastEpisode = verifiedDuration > 0 && verifiedDuration !== episode.durationSeconds
-      ? { ...episode, durationSeconds: verifiedDuration }
-      : episode;
+    const verifiedDuration =
+      entry?.durationSeconds && entry.durationSeconds > 0
+        ? entry.durationSeconds
+        : episode.durationSeconds || 0;
+    const hydratedEpisode: PodcastEpisode =
+      verifiedDuration > 0 && verifiedDuration !== episode.durationSeconds
+        ? { ...episode, durationSeconds: verifiedDuration }
+        : episode;
 
     this.currentItem = { type: 'podcast', podcastEpisode: hydratedEpisode };
-    // Restore podcast playback rate separately from live radio
     this.playbackRate = this.podcastPlaybackRate;
     if (this.audio) this.audio.playbackRate = this.podcastPlaybackRate;
 
@@ -576,26 +786,30 @@ class AudioEngine {
     if (sessionId !== this.currentSessionId) return;
 
     const cleanUrl = (episode.audioUrl || '').trim();
-    const rawCandidates: string[] = [];
+    const list: StreamCandidate[] = [];
+    const pushUrl = (u: string, source: StreamCandidate['source'], priority: number) => {
+      if (!u || list.some((c) => c.url === u)) return;
+      const transport = detectStreamTransport(u);
+      list.push({ url: u, transport, source, priority, isHls: transport === 'hls' });
+    };
 
-    if (offlineBlobUrl) {
-      rawCandidates.push(offlineBlobUrl);
-    }
-
+    if (offlineBlobUrl) pushUrl(offlineBlobUrl, 'cache', 1);
     if (cleanUrl) {
       if (cleanUrl.startsWith('http://')) {
-        rawCandidates.push(cleanUrl.replace(/^http:\/\//i, 'https://'));
+        pushUrl(cleanUrl.replace(/^http:\/\//i, 'https://'), 'upgraded_https', 10);
       }
-      rawCandidates.push(cleanUrl);
+      pushUrl(cleanUrl, 'direct', 15);
     }
 
-    this.candidates = rawCandidates.filter((u, idx, self) => u && self.indexOf(u) === idx);
+    this.candidates = list;
     this.candidateIndex = 0;
 
-    const isCompleted = Boolean(entry?.completed || (verifiedDuration > 0 && entry && entry.timeSeconds >= verifiedDuration * 0.92));
-    const savedTime = isCompleted ? 0 : (entry?.timeSeconds || 0);
+    const isCompleted = Boolean(
+      entry?.completed ||
+        (verifiedDuration > 0 && entry && entry.timeSeconds >= verifiedDuration * 0.92)
+    );
+    const savedTime = isCompleted ? 0 : entry?.timeSeconds || 0;
 
-    // Do NOT overwrite existing saved progress with 0 on episode load.
     this.startPlaybackCurrentCandidate(sessionId, savedTime);
   }
 
@@ -607,7 +821,10 @@ class AudioEngine {
     this.currentSessionId++;
     const sessionId = this.currentSessionId;
     this.activeMediaSessionId = sessionId;
+    this.currentAttemptId++;
     this.intentionalStop = false;
+    this.desiredPlayback = true;
+    this.setAutoplayBlocked(false);
 
     this.clickTimestamp = Date.now();
     this.clearReconnectState();
@@ -615,7 +832,7 @@ class AudioEngine {
 
     this.currentItem = {
       type: 'audiobook',
-      audiobookTrack: { book, track }
+      audiobookTrack: { book, track },
     };
     this.playbackRate = this.podcastPlaybackRate;
     if (this.audio) this.audio.playbackRate = this.podcastPlaybackRate;
@@ -624,25 +841,32 @@ class AudioEngine {
     this.emitItemChange();
 
     const cleanUrl = (track.listenUrl || '').trim();
-    const rawCandidates: string[] = [];
+    const list: StreamCandidate[] = [];
+    const pushUrl = (u: string, source: StreamCandidate['source'], priority: number) => {
+      if (!u || list.some((c) => c.url === u)) return;
+      const transport = detectStreamTransport(u);
+      list.push({ url: u, transport, source, priority, isHls: transport === 'hls' });
+    };
 
     if (cleanUrl) {
       if (cleanUrl.startsWith('http://')) {
-        rawCandidates.push(cleanUrl.replace(/^http:\/\//i, 'https://'));
+        pushUrl(cleanUrl.replace(/^http:\/\//i, 'https://'), 'upgraded_https', 10);
       }
-      rawCandidates.push(cleanUrl);
+      pushUrl(cleanUrl, 'direct', 15);
     }
 
-    this.candidates = rawCandidates.filter((u, idx, self) => u && self.indexOf(u) === idx);
+    this.candidates = list;
     this.candidateIndex = 0;
 
     this.startPlaybackCurrentCandidate(sessionId);
   }
 
   private async startPlaybackCurrentCandidate(sessionId: number, seekToSeconds = 0) {
-    if (sessionId !== this.currentSessionId) return;
+    if (sessionId !== this.currentSessionId || this.intentionalStop) return;
 
+    const attemptId = ++this.currentAttemptId;
     this.clearWatchdogTimer();
+    this.clearStallTimer();
     this.destroyHls();
 
     if (this.candidateIndex >= this.candidates.length) {
@@ -650,14 +874,16 @@ class AudioEngine {
       return;
     }
 
-    const currentUrl = this.candidates[this.candidateIndex];
+    const candidate = this.candidates[this.candidateIndex];
+    const currentUrl = candidate.url;
 
     this.watchdogStartTime = Date.now();
+    this.lastProgressWallClock = Date.now();
     this.watchdogTimer = setTimeout(() => {
-      if (sessionId === this.currentSessionId) {
-        this.tryNextCandidate(sessionId);
+      if (sessionId === this.currentSessionId && attemptId === this.currentAttemptId) {
+        this.tryNextCandidate(sessionId, attemptId);
       }
-    }, this.watchdogDurationMs);
+    }, this.startupWatchdogMs);
 
     let playableUrl = currentUrl;
 
@@ -667,28 +893,31 @@ class AudioEngine {
       } else if (
         window.location.protocol === 'https:' &&
         playableUrl.startsWith('http://') &&
-        !playableUrl.includes('/api/radio/') &&
-        !playableUrl.includes('corsproxy.io') &&
-        !playableUrl.includes('allorigins.win')
+        !playableUrl.includes('/api/radio/')
       ) {
-        // Direct HTTP is blocked on HTTPS pages (Mixed Content). Route through proxy.
-        playableUrl = `/api/radio/proxy?url=${encodeURIComponent(playableUrl)}`;
-        playableUrl = window.location.origin + playableUrl;
+        // Direct HTTP is blocked on HTTPS pages (Mixed Content). Route through first-party proxy.
+        playableUrl = `${window.location.origin}/api/radio/proxy?url=${encodeURIComponent(playableUrl)}`;
       }
     }
 
-    const isHls = playableUrl.toLowerCase().includes('.m3u8') || (this.currentItem?.type === 'radio' && this.currentItem.radio?.hls);
+    // Use candidate's own transport — NEVER blindly inherit station.hls onto progressive AAC/MP3 URLs!
+    const isHls = candidate.transport === 'hls';
 
-    this.audio.pause();
+    if (this.audio && typeof this.audio.pause === 'function') {
+      this.audio.pause();
+    }
     const targetRate = this.currentItem?.type === 'radio' ? 1.0 : this.podcastPlaybackRate;
     this.playbackRate = targetRate;
-    this.audio.playbackRate = targetRate;
+    if (this.audio) this.audio.playbackRate = targetRate;
 
-    if (seekToSeconds > 0) {
+    if (seekToSeconds > 0 && this.audio) {
       const handleLoadedMeta = () => {
         if (sessionId !== this.currentSessionId || this.intentionalStop) return;
         try {
-          const maxDur = Number.isFinite(this.audio.duration) && this.audio.duration > 0 ? this.audio.duration : seekToSeconds;
+          const maxDur =
+            Number.isFinite(this.audio.duration) && this.audio.duration > 0
+              ? this.audio.duration
+              : seekToSeconds;
           this.audio.currentTime = Math.max(0, Math.min(seekToSeconds, maxDur));
         } catch {
           // Ignore range error
@@ -698,24 +927,43 @@ class AudioEngine {
       this.audio.addEventListener('loadedmetadata', handleLoadedMeta);
     }
 
+    const handlePlayRejection = (err: any) => {
+      if (
+        sessionId !== this.currentSessionId ||
+        attemptId !== this.currentAttemptId ||
+        this.intentionalStop
+      ) {
+        return;
+      }
+      if (err?.name === 'AbortError') return;
+      if (err?.name === 'NotAllowedError') {
+        // Browser autoplay policy blocked playback — do NOT burn through candidates!
+        this.clearWatchdogTimer();
+        this.clearStallTimer();
+        this.clearReconnectTimers();
+        this.isReconnecting = false;
+        this.desiredPlayback = false;
+        this.setAutoplayBlocked(true);
+        this.setStatus('paused');
+        this.emitReconnectState();
+        return;
+      }
+      console.warn('[AudioEngine] Playback error on candidate:', currentUrl, err?.message || err);
+      this.tryNextCandidate(sessionId, attemptId);
+    };
+
     const safePlay = () => {
-      if (sessionId !== this.currentSessionId) return;
+      if (sessionId !== this.currentSessionId || attemptId !== this.currentAttemptId) return;
       const p = this.audio.play();
       if (p !== undefined) {
-        p.catch((err) => {
-          if (sessionId !== this.currentSessionId) return;
-          console.warn('[AudioEngine] Playback error on candidate:', currentUrl, err?.message || err);
-          if (err.name !== 'AbortError') {
-            this.tryNextCandidate(sessionId);
-          }
-        });
+        p.catch(handlePlayRejection);
       }
     };
 
     if (isHls) {
       if (Hls.isSupported()) {
         let manifestParsed = false;
-        this.hlsInstance = new Hls({
+        const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: true,
           manifestLoadingTimeOut: 4500,
@@ -727,41 +975,49 @@ class AudioEngine {
           maxBufferLength: 8,
           maxMaxBufferLength: 16,
           maxBufferSize: 10 * 1024 * 1024,
-          backBufferLength: 0
+          backBufferLength: 0,
         });
-        this.hlsInstance.loadSource(playableUrl);
-        this.hlsInstance.attachMedia(this.audio);
-        this.hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+        this.hlsInstance = hls;
+        hls.loadSource(playableUrl);
+        hls.attachMedia(this.audio);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
           manifestParsed = true;
-          if (sessionId === this.currentSessionId) {
+          if (sessionId === this.currentSessionId && attemptId === this.currentAttemptId) {
             safePlay();
           }
         });
-        this.hlsInstance.on(Hls.Events.ERROR, (_: any, data: any) => {
-          if (sessionId !== this.currentSessionId) return;
+        hls.on(Hls.Events.ERROR, (_: any, data: any) => {
+          if (sessionId !== this.currentSessionId || attemptId !== this.currentAttemptId) return;
           if (data.fatal) {
-            console.warn('[AudioEngine] Fatal HLS error on candidate:', currentUrl, data.type, data.details);
+            console.warn(
+              '[AudioEngine] Fatal HLS error on candidate:',
+              currentUrl,
+              data.type,
+              data.details
+            );
             this.destroyHls();
-            this.tryNextCandidate(sessionId);
+            this.tryNextCandidate(sessionId, attemptId);
           }
         });
-        // Preserve user/MediaSession gesture without prematurely failing before MANIFEST_PARSED
         const unlockPromise = this.audio.play();
         if (unlockPromise !== undefined) {
           unlockPromise.catch((err) => {
-            if (sessionId !== this.currentSessionId) return;
+            if (sessionId !== this.currentSessionId || attemptId !== this.currentAttemptId) return;
+            if (err?.name === 'NotAllowedError') {
+              handlePlayRejection(err);
+              return;
+            }
             if (manifestParsed && err?.name !== 'AbortError') {
-              this.tryNextCandidate(sessionId);
+              this.tryNextCandidate(sessionId, attemptId);
             }
           });
         }
       } else if (this.audio.canPlayType('application/vnd.apple.mpegurl')) {
-        // Native HLS for Safari (iOS and macOS)
         this.audio.src = playableUrl;
         safePlay();
       } else {
-        this.audio.src = playableUrl;
-        safePlay();
+        // Browser lacks HLS support — skip directly to next candidate instead of failing on progressive element
+        this.tryNextCandidate(sessionId, attemptId);
       }
     } else {
       this.audio.src = playableUrl;
@@ -769,17 +1025,20 @@ class AudioEngine {
     }
   }
 
-  private tryNextCandidate(sessionId: number) {
-    if (sessionId !== this.currentSessionId) return;
+  private tryNextCandidate(sessionId: number, attemptId?: number) {
+    if (sessionId !== this.currentSessionId || this.intentionalStop) return;
+    if (attemptId !== undefined && attemptId !== this.currentAttemptId) return;
 
     this.clearWatchdogTimer();
+    this.clearStallTimer();
     this.destroyHls();
 
-    // Invalidate cached stream if current candidate failed
     if (this.currentItem?.type === 'radio' && this.currentItem.radio) {
       const stationId = this.currentItem.radio.id || this.currentItem.radio.stationuuid;
-      const failedUrl = this.candidates[this.candidateIndex];
-      invalidateWorkingStream(stationId, failedUrl);
+      const failed = this.candidates[this.candidateIndex];
+      if (failed) {
+        invalidateWorkingStream(stationId, failed.url);
+      }
     }
 
     this.candidateIndex++;
@@ -791,17 +1050,32 @@ class AudioEngine {
       this.currentItem.radio?.stationuuid &&
       !this.hasTriedOnDemandAlternatives
     ) {
-      // On-demand alternative resolution from Radio Browser API for this specific station
       this.hasTriedOnDemandAlternatives = true;
       const uuid = this.currentItem.radio.stationuuid;
+      const guardedAttempt = this.currentAttemptId;
       fetchOnDemandRadioBrowserAlternatives(uuid)
-        .then((freshUrls) => {
-          if (sessionId !== this.currentSessionId) return;
-          const newUrls = freshUrls.filter((u) => !this.candidates.includes(u));
-          if (newUrls.length > 0) {
-            for (const u of newUrls) {
-              this.candidates.push(u);
-              this.candidates.push(`/api/radio/proxy?url=${encodeURIComponent(u)}`);
+        .then((freshCandidates) => {
+          if (
+            sessionId !== this.currentSessionId ||
+            guardedAttempt !== this.currentAttemptId ||
+            this.intentionalStop
+          ) {
+            return;
+          }
+          const newOnes = freshCandidates.filter(
+            (cand) => !this.candidates.some((c) => c.url === cand.url)
+          );
+          if (newOnes.length > 0) {
+            for (const cand of newOnes) {
+              this.candidates.push(cand);
+              this.candidates.push({
+                url: `/api/radio/proxy?url=${encodeURIComponent(cand.url)}`,
+                transport: cand.transport,
+                audioCodec: cand.audioCodec,
+                source: 'proxy',
+                priority: 35,
+                isHls: cand.transport === 'hls',
+              });
             }
             this.startPlaybackCurrentCandidate(sessionId);
           } else {
@@ -809,7 +1083,7 @@ class AudioEngine {
           }
         })
         .catch(() => {
-          if (sessionId === this.currentSessionId) {
+          if (sessionId === this.currentSessionId && !this.intentionalStop) {
             this.handlePlaybackFailure(sessionId);
           }
         });
@@ -819,22 +1093,41 @@ class AudioEngine {
   }
 
   private handlePlaybackFailure(sessionId: number) {
-    if (sessionId !== this.currentSessionId) return;
+    if (sessionId !== this.currentSessionId || this.intentionalStop) return;
 
     this.cleanupPlayback();
 
-    // If current item is a live radio station, attempt 6-stage exponential reconnect
-    if (this.currentItem?.type === 'radio' && this.reconnectAttempt < this.maxReconnectAttempts) {
-      this.scheduleReconnect(sessionId);
-      return;
+    if (this.currentItem?.type === 'radio' && this.desiredPlayback) {
+      if (!this.isNavigatorOnline()) {
+        this.waitingForOnline = true;
+        this.isReconnecting = true;
+        this.reconnectNextInSec = 0;
+        this.setStatus('connecting');
+        this.emitReconnectState();
+        return;
+      }
+
+      if (this.reconnectAttempt < this.maxReconnectAttempts) {
+        this.scheduleReconnect(sessionId);
+        return;
+      }
+
+      this.clearReconnectTimers();
+      this.isReconnecting = false;
+      this.waitingForOnline = false;
+      this.exhaustedReconnect = true;
+      this.reconnectNextInSec = 0;
+      this.emitReconnectState();
+    } else {
+      this.clearReconnectState();
     }
 
-    this.clearReconnectState();
     this.setStatus('error');
     this.updateMediaSessionHandlers();
-    const errMsg = this.currentItem?.type === 'radio'
-      ? 'Bu radyo istasyonunun yayın akışına şu anda ulaşılamıyor. Yayıncı sunucusu geçici olarak kapalı olabilir veya format tarayıcınızda desteklenmiyor.'
-      : 'Medya dosyası oynatılamadı. Lütfen internet bağlantınızı kontrol edin.';
+    const errMsg =
+      this.currentItem?.type === 'radio'
+        ? 'Bu radyo istasyonunun yayın akışına şu anda ulaşılamıyor. Yayıncı sunucusu geçici olarak kapalı olabilir veya format tarayıcınızda desteklenmiyor.'
+        : 'Medya dosyası oynatılamadı. Lütfen internet bağlantınızı kontrol edin.';
     if (this.callbacks.onError) {
       this.callbacks.onError(errMsg);
     }
@@ -843,35 +1136,52 @@ class AudioEngine {
   private scheduleReconnect(sessionId: number) {
     this.clearReconnectTimers();
     this.isReconnecting = true;
-    const delaySec = this.reconnectDelaysSec[this.reconnectAttempt] || 30;
-    this.reconnectNextInSec = delaySec;
+    this.waitingForOnline = false;
+    this.exhaustedReconnect = false;
+    const delayMs = computeReconnectDelayMs(this.reconnectAttempt);
+    this.reconnectDelayMs = delayMs;
+    this.reconnectScheduledAt = Date.now();
+    this.reconnectNextInSec = Math.max(1, Math.ceil(delayMs / 1000));
     this.setStatus('connecting');
 
     this.emitReconnectState();
 
     this.reconnectCountdownTimer = setInterval(() => {
-      if (sessionId !== this.currentSessionId) {
+      if (sessionId !== this.currentSessionId || this.intentionalStop) {
         this.clearReconnectState();
         return;
       }
-      this.reconnectNextInSec = Math.max(0, this.reconnectNextInSec - 1);
+      const remMs = Math.max(0, this.reconnectScheduledAt + this.reconnectDelayMs - Date.now());
+      this.reconnectNextInSec = Math.ceil(remMs / 1000);
       this.emitReconnectState();
-    }, 1000);
+    }, 500);
 
     this.reconnectTimer = setTimeout(() => {
-      if (sessionId !== this.currentSessionId) return;
+      if (sessionId !== this.currentSessionId || this.intentionalStop) return;
+      if (!this.isNavigatorOnline()) {
+        this.clearReconnectTimers();
+        this.waitingForOnline = true;
+        this.isReconnecting = true;
+        this.reconnectNextInSec = 0;
+        this.emitReconnectState();
+        return;
+      }
       this.clearReconnectTimers();
       this.reconnectAttempt++;
       this.candidateIndex = 0;
       this.startPlaybackCurrentCandidate(sessionId);
-    }, delaySec * 1000);
+    }, delayMs);
   }
 
   public clearReconnectState() {
     this.clearReconnectTimers();
     this.isReconnecting = false;
+    this.waitingForOnline = false;
+    this.exhaustedReconnect = false;
     this.reconnectAttempt = 0;
     this.reconnectNextInSec = 0;
+    this.reconnectScheduledAt = 0;
+    this.reconnectDelayMs = 0;
     this.emitReconnectState();
   }
 
@@ -897,7 +1207,9 @@ class AudioEngine {
       isReconnecting: this.isReconnecting,
       attempt: this.reconnectAttempt,
       maxAttempts: this.maxReconnectAttempts,
-      nextRetrySeconds: this.reconnectNextInSec
+      nextRetrySeconds: this.reconnectNextInSec,
+      waitingForOnline: this.waitingForOnline,
+      exhausted: this.exhaustedReconnect,
     };
   }
 
@@ -917,7 +1229,6 @@ class AudioEngine {
       const remainingMs = this.sleepTimerEndAt - Date.now();
       const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
 
-      // Gradual 30-second fade-out before expiration
       if (remainingSec <= 30 && remainingSec > 0) {
         this.isFadingOut = true;
         const ratio = remainingSec / 30;
@@ -930,20 +1241,13 @@ class AudioEngine {
 
       if (remainingSec <= 0) {
         this.cancelSleepTimer();
-        // Set intentionalStop guard so sleep timer expiration NEVER triggers auto-reconnect
         this.intentionalStop = true;
+        this.desiredPlayback = false;
         this.currentSessionId++;
         this.clearReconnectState();
-        this.clearWatchdogTimer();
+        this.cleanupPlayback();
         this.saveCurrentProgress();
-        this.stopProgressSaveLoop();
-        try {
-          this.audio.pause();
-        } catch {
-          // ignore
-        }
         this.setStatus('paused');
-        // Restore original volume so user is not stuck at 0!
         this.audio.volume = this.originalVolumeBeforeFade;
         this.isFadingOut = false;
         if (onComplete) onComplete();
@@ -981,15 +1285,18 @@ class AudioEngine {
         active: rem > 0,
         durationMinutes: this.sleepTimerTotalDurationMinutes,
         remainingSeconds: rem,
-        isFadingOut: this.isFadingOut
+        isFadingOut: this.isFadingOut,
       });
     }
   }
 
   public pause(): void {
     this.intentionalStop = true;
+    this.desiredPlayback = false;
     this.clearReconnectState();
     this.clearWatchdogTimer();
+    this.clearStallTimer();
+    this.clearStablePlaybackResetTimer();
     this.stopProgressSaveLoop();
     try {
       if ('mediaSession' in navigator) {
@@ -1010,7 +1317,9 @@ class AudioEngine {
 
   public cancelConnection(): void {
     this.intentionalStop = true;
+    this.desiredPlayback = false;
     this.currentSessionId++;
+    this.currentAttemptId++;
     this.clearReconnectState();
     this.cleanupPlayback();
     this.setStatus('paused');
@@ -1018,43 +1327,61 @@ class AudioEngine {
 
   public resume(): void {
     if (!this.currentItem) return;
-    if (this.status === 'playing') return;
+    if (this.status === 'playing' && !this.audio.paused) return;
 
     this.intentionalStop = false;
+    this.desiredPlayback = true;
+    this.setAutoplayBlocked(false);
     this.clearReconnectState();
-    try {
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'playing';
-      }
-    } catch {
-      // ignore
+
+    // Live radio: always reconnect cleanly to the live edge when paused/dropped/error
+    if (this.currentItem.type === 'radio' && this.currentItem.radio) {
+      this.playStation(this.currentItem.radio);
+      return;
     }
 
     if (this.audio.src && this.status !== 'error' && this.status !== 'ended') {
       const sessionId = ++this.currentSessionId;
       this.activeMediaSessionId = sessionId;
+      const attemptId = ++this.currentAttemptId;
       this.setStatus('connecting');
       const p = this.audio.play();
       if (p !== undefined) {
         p.then(() => {
-          if (sessionId !== this.currentSessionId || this.intentionalStop) return;
+          if (
+            sessionId !== this.currentSessionId ||
+            attemptId !== this.currentAttemptId ||
+            this.intentionalStop
+          ) {
+            return;
+          }
           this.setStatus('playing');
         }).catch((err: any) => {
-          if (sessionId !== this.currentSessionId || this.intentionalStop) return;
-          console.warn('[AudioEngine] Playback error on resume:', err?.message || err);
-          if (err.name !== 'NotAllowedError' && err.name !== 'AbortError') {
-            this.tryNextCandidate(sessionId);
+          if (
+            sessionId !== this.currentSessionId ||
+            attemptId !== this.currentAttemptId ||
+            this.intentionalStop
+          ) {
+            return;
+          }
+          if (err?.name === 'NotAllowedError') {
+            this.desiredPlayback = false;
+            this.setAutoplayBlocked(true);
+            this.setStatus('paused');
+          } else if (err?.name !== 'AbortError') {
+            this.tryNextCandidate(sessionId, attemptId);
           } else {
             this.setStatus('paused');
           }
         });
       }
-    } else if (this.currentItem.type === 'radio' && this.currentItem.radio) {
-      this.playStation(this.currentItem.radio);
     } else if (this.currentItem.type === 'podcast' && this.currentItem.podcastEpisode) {
       this.playPodcastEpisode(this.currentItem.podcastEpisode);
     } else if (this.currentItem.type === 'audiobook' && this.currentItem.audiobookTrack) {
-      this.playAudiobookTrack(this.currentItem.audiobookTrack.track, this.currentItem.audiobookTrack.book);
+      this.playAudiobookTrack(
+        this.currentItem.audiobookTrack.track,
+        this.currentItem.audiobookTrack.book
+      );
     }
   }
 
@@ -1070,14 +1397,15 @@ class AudioEngine {
 
   public seek(seconds: number) {
     if (this.audio && Number.isFinite(seconds) && this.currentItem?.type !== 'radio') {
-      const dur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-        ? this.audio.duration
-        : (this.currentItem?.podcastEpisode?.durationSeconds || seconds);
+      const dur =
+        Number.isFinite(this.audio.duration) && this.audio.duration > 0
+          ? this.audio.duration
+          : this.currentItem?.podcastEpisode?.durationSeconds || seconds;
       const target = Math.max(0, Math.min(seconds, dur));
       try {
         this.audio.currentTime = target;
       } catch {
-        // ignore if metadata not yet loaded
+        // ignore
       }
       this.saveCurrentProgress();
     }
@@ -1085,13 +1413,13 @@ class AudioEngine {
 
   public seekRelative(deltaSeconds: number) {
     if (this.audio && Number.isFinite(deltaSeconds) && this.currentItem?.type !== 'radio') {
-      const dur = Number.isFinite(this.audio.duration) && this.audio.duration > 0
-        ? this.audio.duration
-        : (this.currentItem?.podcastEpisode?.durationSeconds || 0);
+      const dur =
+        Number.isFinite(this.audio.duration) && this.audio.duration > 0
+          ? this.audio.duration
+          : this.currentItem?.podcastEpisode?.durationSeconds || 0;
       const curr = this.audio.currentTime || 0;
-      const target = dur > 0
-        ? Math.max(0, Math.min(curr + deltaSeconds, dur))
-        : Math.max(0, curr + deltaSeconds);
+      const target =
+        dur > 0 ? Math.max(0, Math.min(curr + deltaSeconds, dur)) : Math.max(0, curr + deltaSeconds);
       try {
         this.audio.currentTime = target;
       } catch {
@@ -1104,7 +1432,6 @@ class AudioEngine {
   public setPlaybackRate(rate: number) {
     const safeRate = Math.max(0.5, Math.min(3.0, rate));
     if (this.currentItem?.type === 'radio') {
-      // Never change live radio playback speed
       this.playbackRate = 1.0;
       if (this.audio) this.audio.playbackRate = 1.0;
       return;
@@ -1125,11 +1452,14 @@ class AudioEngine {
 
   public stop() {
     this.intentionalStop = true;
+    this.desiredPlayback = false;
     this.currentSessionId++;
+    this.currentAttemptId++;
+    this.setAutoplayBlocked(false);
     this.clearReconnectState();
     this.saveCurrentProgress();
     this.cleanupPlayback();
-    if (this.audio) {
+    if (this.audio && typeof this.audio.removeAttribute === 'function') {
       this.audio.removeAttribute('src');
       this.audio.load();
     }
@@ -1179,9 +1509,10 @@ class AudioEngine {
   }
 
   public getDebugInfo(): AudioEngineDebugInfo {
-    const remainingWatchdog = this.watchdogStartTime > 0 
-      ? Math.max(0, Math.ceil((this.watchdogDurationMs - (Date.now() - this.watchdogStartTime)) / 1000))
-      : 0;
+    const remainingWatchdog =
+      this.watchdogStartTime > 0
+        ? Math.max(0, Math.ceil((this.startupWatchdogMs - (Date.now() - this.watchdogStartTime)) / 1000))
+        : 0;
 
     let currentTitle = 'Yok';
     if (this.currentItem?.type === 'radio') {
@@ -1192,32 +1523,44 @@ class AudioEngine {
       currentTitle = this.currentItem.audiobookTrack?.track.title || 'Sesli Kitap';
     }
 
+    const activeCand = this.candidates[this.candidateIndex];
+
     return {
       status: this.status,
       mode: this.currentItem ? this.currentItem.type : null,
       currentTitle,
-      currentUrl: this.candidates[this.candidateIndex] || 'Yok',
+      currentUrl: activeCand?.url || 'Yok',
+      currentTransport: activeCand?.transport || 'none',
       candidateIndex: this.candidateIndex,
       totalCandidates: this.candidates.length,
-      candidates: this.candidates,
+      candidates: this.candidates.map((c) => c.url),
       watchdogRemainingSec: this.status === 'connecting' ? remainingWatchdog : 0,
       volume: this.audio.volume,
       muted: this.audio.muted,
       readyState: this.audio.readyState,
       networkState: this.audio.networkState,
-      hlsActive: !!this.hlsInstance,
+      hlsActive: Boolean(this.hlsInstance),
       errorCode: this.audio.error ? this.audio.error.code : null,
       errorMessage: this.audio.error ? this.audio.error.message : null,
       startupDurationMs: this.startupDurationMs,
       sessionId: this.currentSessionId,
+      attemptId: this.currentAttemptId,
       reconnectAttempt: this.reconnectAttempt,
       isReconnecting: this.isReconnecting,
-      sleepTimerRemainingSec: this.getSleepTimerRemainingSec()
+      waitingForOnline: this.waitingForOnline,
+      autoplayBlocked: this.autoplayBlocked,
+      sleepTimerRemainingSec: this.getSleepTimerRemainingSec(),
     };
   }
 
-  private setMediaSessionHandler(action: MediaSessionAction, handler: MediaSessionActionHandler | null) {
-    if ('mediaSession' in navigator && typeof navigator.mediaSession.setActionHandler === 'function') {
+  private setMediaSessionHandler(
+    action: MediaSessionAction,
+    handler: MediaSessionActionHandler | null
+  ) {
+    if (
+      'mediaSession' in navigator &&
+      typeof navigator.mediaSession.setActionHandler === 'function'
+    ) {
       try {
         navigator.mediaSession.setActionHandler(action, handler);
       } catch {
@@ -1244,9 +1587,10 @@ class AudioEngine {
 
   private getArtworkList(rawUrl?: string): MediaImage[] {
     let resolvedUrl = '';
-    const origin = typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://radiocast.app';
+    const origin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://radiocast.app';
     const fallbackUrl = new URL('/favicon.svg', origin).href;
 
     if (rawUrl && typeof rawUrl === 'string' && rawUrl.trim()) {
@@ -1267,7 +1611,9 @@ class AudioEngine {
     const lower = resolvedUrl.toLowerCase();
     const type = lower.endsWith('.svg')
       ? 'image/svg+xml'
-      : (lower.endsWith('.jpg') || lower.endsWith('.jpeg') ? 'image/jpeg' : 'image/png');
+      : lower.endsWith('.jpg') || lower.endsWith('.jpeg')
+      ? 'image/jpeg'
+      : 'image/png';
 
     return [
       { src: resolvedUrl, sizes: '96x96', type },
@@ -1275,12 +1621,15 @@ class AudioEngine {
       { src: resolvedUrl, sizes: '192x192', type },
       { src: resolvedUrl, sizes: '256x256', type },
       { src: resolvedUrl, sizes: '384x384', type },
-      { src: resolvedUrl, sizes: '512x512', type }
+      { src: resolvedUrl, sizes: '512x512', type },
     ];
   }
 
   public clearPositionState() {
-    if ('mediaSession' in navigator && typeof (navigator.mediaSession as any).setPositionState === 'function') {
+    if (
+      'mediaSession' in navigator &&
+      typeof (navigator.mediaSession as any).setPositionState === 'function'
+    ) {
       try {
         (navigator.mediaSession as any).setPositionState();
       } catch {
@@ -1294,7 +1643,10 @@ class AudioEngine {
   }
 
   public updatePositionState() {
-    if (!('mediaSession' in navigator) || typeof (navigator.mediaSession as any).setPositionState !== 'function') {
+    if (
+      !('mediaSession' in navigator) ||
+      typeof (navigator.mediaSession as any).setPositionState !== 'function'
+    ) {
       return;
     }
     if (!this.currentItem || this.currentItem.type === 'radio') {
@@ -1302,7 +1654,6 @@ class AudioEngine {
       return;
     }
 
-    // Podcasts & Audiobooks
     try {
       const rawDur = this.audio.duration || this.currentItem.podcastEpisode?.durationSeconds || 0;
       const rawPos = this.audio.currentTime || 0;
@@ -1313,7 +1664,7 @@ class AudioEngine {
         (navigator.mediaSession as any).setPositionState({
           duration: rawDur,
           playbackRate: Math.max(0.25, Math.min(rate, 4.0)),
-          position
+          position,
         });
       }
     } catch {
@@ -1326,7 +1677,6 @@ class AudioEngine {
       return;
     }
 
-    // Next track handler: only enabled if onNext callback exists in current context
     if (typeof this.callbacks.onNext === 'function') {
       this.setMediaSessionHandler('nexttrack', () => {
         this.callbacks.onNext?.();
@@ -1335,7 +1685,6 @@ class AudioEngine {
       this.setMediaSessionHandler('nexttrack', null);
     }
 
-    // Previous track handler: only enabled if onPrevious callback exists in current context
     if (typeof this.callbacks.onPrevious === 'function') {
       this.setMediaSessionHandler('previoustrack', () => {
         this.callbacks.onPrevious?.();
@@ -1344,8 +1693,10 @@ class AudioEngine {
       this.setMediaSessionHandler('previoustrack', null);
     }
 
-    // Seeking handlers: only for podcasts / audiobooks
-    if (this.currentItem && (this.currentItem.type === 'podcast' || this.currentItem.type === 'audiobook')) {
+    if (
+      this.currentItem &&
+      (this.currentItem.type === 'podcast' || this.currentItem.type === 'audiobook')
+    ) {
       this.setMediaSessionHandler('seekbackward', (details: any) => {
         const offset = details?.seekOffset || 15;
         this.seekRelative(-offset);
@@ -1360,7 +1711,6 @@ class AudioEngine {
         }
       });
     } else {
-      // Live radio: explicitly remove seek actions so OS does not show seek buttons/scrubbing
       this.setMediaSessionHandler('seekbackward', null);
       this.setMediaSessionHandler('seekforward', null);
       this.setMediaSessionHandler('seekto', null);
@@ -1388,7 +1738,10 @@ class AudioEngine {
       rawCoverUrl = this.currentItem.podcastEpisode.coverUrl || rawCoverUrl;
     } else if (this.currentItem.type === 'audiobook' && this.currentItem.audiobookTrack) {
       title = this.currentItem.audiobookTrack.track.title || 'Sesli Kitap';
-      artist = this.currentItem.audiobookTrack.book.authors || this.currentItem.audiobookTrack.book.title || 'Sesli Kitap';
+      artist =
+        this.currentItem.audiobookTrack.book.authors ||
+        this.currentItem.audiobookTrack.book.title ||
+        'Sesli Kitap';
       rawCoverUrl = this.currentItem.audiobookTrack.book.cover || rawCoverUrl;
     }
 
@@ -1397,7 +1750,7 @@ class AudioEngine {
         title,
         artist,
         album,
-        artwork: this.getArtworkList(rawCoverUrl)
+        artwork: this.getArtworkList(rawCoverUrl),
       });
     } catch {
       // ignore metadata errors
@@ -1410,4 +1763,3 @@ class AudioEngine {
 }
 
 export const audioEngine = new AudioEngine();
-

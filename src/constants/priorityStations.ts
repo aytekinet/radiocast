@@ -128,8 +128,8 @@ export const EDITORIAL_PRIORITY_STATIONS: PriorityStationDef[] = [
     badgeBg: 'bg-black',
     badgeTextColor: 'text-[#F59E0B]',
     badgeText: 'POWER FM',
-    streamUrl: 'https://live.powerapp.com.tr/powerfm/abr/powerfm/128/playlist.m3u8',
-    fallbackUrl: 'https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8'
+    streamUrl: 'https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio',
+    fallbackUrl: null
   },
   {
     popularRank: 9,
@@ -170,8 +170,8 @@ export const EDITORIAL_PRIORITY_STATIONS: PriorityStationDef[] = [
     badgeBg: 'bg-[#BE185D]',
     badgeTextColor: 'text-white',
     badgeText: 'SLOW',
-    streamUrl: 'https://radyo.duhnet.tv/ak_dtvh_slowturk',
-    fallbackUrl: 'https://radyo.duhnet.tv/slowturk'
+    streamUrl: 'https://stream.radyotvonline.net/hls/play/slowturk.m3u8',
+    fallbackUrl: null
   },
   {
     popularRank: 12,
@@ -226,8 +226,8 @@ export const EDITORIAL_PRIORITY_STATIONS: PriorityStationDef[] = [
     badgeBg: 'bg-[#DC2626]',
     badgeTextColor: 'text-white',
     badgeText: 'Radyo D',
-    streamUrl: 'https://ssldyg.radyotvonline.com/radyod/radyod.stream/playlist.m3u8',
-    fallbackUrl: 'https://moondigitaledge.radyotvonline.net/radyod/playlist.m3u8'
+    streamUrl: 'https://moondigitaledge2.radyotvonline.net/radyod/playlist.m3u8',
+    fallbackUrl: 'https://radyo.duhnet.tv/radyod'
   },
   {
     popularRank: 16,
@@ -334,6 +334,7 @@ export function getEditorialPriorityStations(): RadioStation[] {
       url: foundByName?.url || p.streamUrl,
       url_resolved: foundByName?.url_resolved || p.streamUrl,
       fallbackUrl: foundByName?.fallbackUrl ?? p.fallbackUrl ?? null,
+      ...(foundByName?.fallbackUrls && foundByName.fallbackUrls.length > 0 ? { fallbackUrls: foundByName.fallbackUrls } : {}),
       homepage: foundByName?.homepage || '',
       favicon: foundByName?.favicon || p.favicon || '',
       tags: foundByName?.tags || p.tags,
